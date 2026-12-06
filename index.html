@@ -76,6 +76,43 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .plist .empty{justify-content:center;color:var(--soft);font-weight:400}
 .big:disabled{opacity:.4;cursor:default}
 .note{color:var(--soft);font-size:14px;text-align:center;margin-top:18px}
+.projrow{max-width:1100px;margin:0 auto 22px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.projrow span{flex:1 1 260px;color:var(--soft);font-size:15px}
+.btn.proj{border-color:var(--gold);color:var(--gold)}
+.note.sl{text-align:left;margin:-6px 0 12px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;max-width:min(560px,92vw);background:#0d2a30;color:#fff;padding:14px 18px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);font-size:15px}
+/* telão (monitor 2) */
+#tv{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0%,#15525c,#0a262b 75%);color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr);font-family:"Nunito Sans",sans-serif;overflow:hidden}
+.tvhead{display:flex;justify-content:space-between;align-items:center;gap:2vw;padding:2vh 2.5vw 1.5vh}
+.tvhead h1{margin:0;font:800 3vw/1.05 Cinzel,serif}
+#tvCount{font-weight:800;font-size:1.8vw;color:#f2c14e;white-space:nowrap}
+.tvbody{display:flex;gap:2vw;padding:0 2.5vw 3vh;min-height:0}
+.tvmain{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.tvgrp{font:800 1.4vw Cinzel,serif;color:#f2c14e;margin:1.2vh 0 .8vh}
+.tvgrid{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:.7vw}
+.tvt{min-height:var(--th);padding:.3vw .3vw;border-radius:.8vw;background:rgba(255,255,255,.09);border:.15vw solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;gap:.6vw;text-align:center;font-weight:800;font-size:var(--f);line-height:1.15}
+.tvt i{font-style:normal;opacity:.6;font-size:.8em}
+.tvt.used{background:#d7263d;border-color:#ff7a8a}
+.tvt.pop{animation:tvpop .7s}
+@keyframes tvpop{0%{transform:scale(1)}40%{transform:scale(1.15);box-shadow:0 0 3vw #ff7a8a}100%{transform:scale(1)}}
+.tvhome{text-align:center}.tvhome .logo{width:28vw}.tvhome .brand{font-size:7vw}
+.tvc{text-align:center}
+.tvq{font:800 16vw/1 Cinzel,serif;color:#f2c14e}
+.tvans{font:800 6.5vw/1.05 Cinzel,serif;margin:1vh 0}
+.tvref{font-size:2vw;color:#cfe3e1}
+.tvsmall{font-size:2.2vw;color:#cfe3e1}
+.tvclock{font-weight:800;font-size:4.5vw;color:#f2c14e;font-variant-numeric:tabular-nums}
+.tvlist{list-style:none;padding:0;margin:2.5vh auto 0;display:grid;gap:1.2vh;max-width:70vw;text-align:left}
+.tvlist li{background:rgba(255,255,255,.1);border-radius:1vw;padding:1.3vh 1.5vw;font-size:2.1vw;font-weight:700}
+.tvlist li b{color:#ff8b98;margin-right:1vw}.tvlist li.hide{opacity:.4;font-style:italic;font-weight:400}
+.tvscore{width:22vw;flex:none;align-self:center;background:rgba(0,0,0,.28);border-radius:1.2vw;padding:1.6vw}
+.tvscore h2{margin:0 0 1.2vh;font:800 2.2vw Cinzel,serif;color:#f2c14e}
+.tvscore ol{list-style:none;margin:0;padding:0;display:grid;gap:.9vh}
+.tvscore li{display:flex;align-items:center;gap:1vw;padding:.9vh 1vw;border-radius:.8vw;background:rgba(255,255,255,.08);font-size:1.6vw;font-weight:800}
+.tvscore li span{flex:1;overflow-wrap:anywhere}.tvscore li b{font-size:2.3vw;font-variant-numeric:tabular-nums}
+.tvscore li.lead{background:#f2c14e;color:#0d2a30}
+.tvscore li.pop{animation:tvpop .7s}
+#tvTip{position:fixed;bottom:1.5vh;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:10px 20px;font-size:16px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -108,6 +145,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <h1 class="brand">DINÂMICA<small>IGREJA</small></h1>
   </header>
   <div class="band">
+    <div class="projrow"><button class="big gold" data-proj>Projetar no monitor 2</button>
+      <span>Abre uma segunda janela para o telão. Arraste para o monitor 2 e clique nela para tela cheia. Tudo o que você marcar aqui aparece lá.</span></div>
     <nav class="menu" id="menu" aria-label="Escolha a dinâmica"></nav>
     <p class="note">Toque numa dinâmica para abrir. O que você marcar fica guardado neste aparelho até apertar “Recomeçar”.</p>
   </div>
@@ -121,9 +160,11 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <button class="btn" id="hideBtn" aria-pressed="false">Esconder nomes</button>
     <button class="btn" id="undo">Desfazer</button>
     <button class="btn" id="reset">Recomeçar</button>
+    <button class="btn proj" data-proj>Projetar no monitor 2</button>
     <button class="btn" id="full">Tela cheia</button>
   </div>
   <div class="wrap" id="gBody"></div>
+  <div class="wrap slot"></div>
 </section>
 
 <section id="who" hidden>
@@ -131,6 +172,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <button class="btn" id="back2">← Início</button>
     <h2>Quem sou eu?</h2>
     <span class="count" id="wCount"></span>
+    <button class="btn proj" data-proj>Projetar no monitor 2</button>
     <button class="btn" id="full2">Tela cheia</button>
   </div>
   <div class="wrap who">
@@ -142,6 +184,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <button class="big" id="wNext">Próximo personagem</button>
     </div>
     <p class="note">Leia as dicas uma de cada vez. Quem acertar com menos dicas ganha mais pontos.</p>
+    <div class="slot"></div>
   </div>
 </section>
 
@@ -150,6 +193,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <button class="btn" id="back3">← Início</button>
     <h2>Ache o verso</h2>
     <span class="count" id="vCount"></span>
+    <button class="btn proj" data-proj>Projetar no monitor 2</button>
     <button class="btn" id="full3">Tela cheia</button>
   </div>
   <div class="wrap who">
@@ -160,8 +204,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <button class="big" id="vNext">Próxima palavra</button>
     </div>
     <ol class="hints" id="vList"></ol>
-    <div class="score">
+    <div class="slot"><div class="score" id="score">
       <h3>Placar</h3>
+      <p class="note sl">O placar é o mesmo em todas as dinâmicas e aparece no monitor 2.</p>
       <form id="pForm" class="addp">
         <label for="pName" class="sr">Nome do membro</label>
         <input id="pName" placeholder="Nome do membro da igreja" maxlength="40" autocomplete="off">
@@ -169,25 +214,32 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       </form>
       <ul id="pList" class="plist"></ul>
       <div class="row"><button class="big" id="pZero" type="button">Zerar pontos</button></div>
-    </div>
+    </div></div>
     <p class="note" id="vMean"></p>
     <p class="note">Quem achar primeiro lê o verso em voz alta. Trechos da Almeida Revista e Atualizada; significados com base em estudos adventistas.</p>
   </div>
 </section>
 
+<section id="tv" hidden>
+  <div class="tvhead"><h1 id="tvTitle"></h1><span id="tvCount"></span></div>
+  <div class="tvbody"><div class="tvmain" id="tvMain"></div><aside class="tvscore" id="tvScore" hidden></aside></div>
+  <button id="tvTip">Clique aqui para tela cheia (ou aperte F11)</button>
+</section>
+<div id="toast" role="status" hidden></div>
+
 <script>
 {
 const LISTS={
-  livros:{n:1,title:"Livros da Bíblia",desc:"Os 66 livros. Livro falado fica vermelho e não vale mais.",w:"138px",groups:[
+  livros:{n:1,tv:[7,"1.3vw","5vh"],title:"Livros da Bíblia",desc:"Os 66 livros. Livro falado fica vermelho e não vale mais.",w:"138px",groups:[
     {name:"Antigo Testamento",items:["Gênesis","Êxodo","Levítico","Números","Deuteronômio","Josué","Juízes","Rute","1 Samuel","2 Samuel","1 Reis","2 Reis","1 Crônicas","2 Crônicas","Esdras","Neemias","Ester","Jó","Salmos","Provérbios","Eclesiastes","Cânticos","Isaías","Jeremias","Lamentações","Ezequiel","Daniel","Oséias","Joel","Amós","Obadias","Jonas","Miquéias","Naum","Habacuque","Sofonias","Ageu","Zacarias","Malaquias"]},
     {name:"Novo Testamento",items:["Mateus","Marcos","Lucas","João","Atos","Romanos","1 Coríntios","2 Coríntios","Gálatas","Efésios","Filipenses","Colossenses","1 Tessalonicenses","2 Tessalonicenses","1 Timóteo","2 Timóteo","Tito","Filemom","Hebreus","Tiago","1 Pedro","2 Pedro","1 João","2 João","3 João","Judas","Apocalipse"]}]},
-  pragas:{n:2,title:"Pragas do Egito",desc:"As 10 pragas de Êxodo 7 a 12.",w:"220px",big:1,groups:[
+  pragas:{n:2,tv:[5,"2.1vw","15vh"],title:"Pragas do Egito",desc:"As 10 pragas de Êxodo 7 a 12.",w:"220px",big:1,groups:[
     {name:"Êxodo 7 – 12",items:["Água em sangue","Rãs","Piolhos","Moscas","Peste nos animais","Úlceras","Chuva de pedras","Gafanhotos","Trevas","Morte dos primogênitos"]}]},
-  discipulos:{n:3,title:"12 Discípulos",desc:"Os doze apóstolos de Jesus.",w:"220px",big:1,groups:[
+  discipulos:{n:3,tv:[4,"2vw","11vh"],title:"12 Discípulos",desc:"Os doze apóstolos de Jesus.",w:"220px",big:1,groups:[
     {name:"Mateus 10:2 – 4",items:["Pedro","André","Tiago, filho de Zebedeu","João","Filipe","Bartolomeu","Tomé","Mateus","Tiago, filho de Alfeu","Tadeu","Simão, o Zelote","Judas Iscariotes"]}]},
-  mandamentos:{n:4,title:"10 Mandamentos",desc:"A lei de Deus em Êxodo 20.",w:"300px",big:1,groups:[
+  mandamentos:{n:4,tv:[2,"1.9vw","9vh"],title:"10 Mandamentos",desc:"A lei de Deus em Êxodo 20.",w:"300px",big:1,groups:[
     {name:"Êxodo 20:3 – 17",items:["Não terás outros deuses diante de mim","Não farás para ti imagem de escultura","Não tomarás o nome do Senhor em vão","Lembra-te do dia de sábado","Honra teu pai e tua mãe","Não matarás","Não adulterarás","Não furtarás","Não dirás falso testemunho","Não cobiçarás"]}]},
-  profetas:{n:6,title:"Profetas",desc:"Profetas e profetisas da Bíblia. Nome falado fica vermelho.",w:"170px",groups:[
+  profetas:{n:6,tv:[8,"1.5vw","6vh"],title:"Profetas",desc:"Profetas e profetisas da Bíblia. Nome falado fica vermelho.",w:"170px",groups:[
     {name:"Profetas maiores",items:["Isaías","Jeremias","Ezequiel","Daniel"]},
     {name:"Profetas menores",items:["Oséias","Joel","Amós","Obadias","Jonas","Miquéias","Naum","Habacuque","Sofonias","Ageu","Zacarias","Malaquias"]},
     {name:"Outros profetas e profetisas",items:["Enoque","Moisés","Arão","Miriã","Débora","Samuel","Natã","Gade","Aías","Elias","Eliseu","Micaías","Hulda","João Batista","Ana","Ágabo"]},
@@ -228,6 +280,9 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem("din-"+k));return v??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem("din-"+k,JSON.stringify(v))}catch(e){}};
+const TV=new URLSearchParams(location.search).has("telao");
+let bc=null;try{bc=new BroadcastChannel("dinamica-igreja")}catch(e){}
+let started=false;
 
 /* menu */
 const menuItems=[...Object.entries(LISTS).map(([k,l])=>[k,l.n,l.title,l.desc]),["quem-sou-eu",5,"Quem sou eu?","Dicas de personagens bíblicos, uma de cada vez."],["ache-o-verso",7,"Ache o verso","Palavras do Apocalipse: quem acha o verso primeiro?"]].sort((a,b)=>a[1]-b[1]);
@@ -246,7 +301,7 @@ function renderList(){
       return `<button class="tile${u?" used":""}" data-k="${k}" aria-pressed="${u}">${label}</button>`}).join("")+`</div>`).join("");
   const t=total();$("gCount").textContent=`${used.length} falados · ${t-used.length} disponíveis`;
   $("hideBtn").classList.toggle("on",hidden);$("hideBtn").setAttribute("aria-pressed",hidden);
-  $("undo").disabled=!used.length;
+  $("undo").disabled=!used.length;publish();
 }
 $("gBody").addEventListener("click",e=>{const b=e.target.closest(".tile");if(!b)return;const k=+b.dataset.k;
   used=used.includes(k)?used.filter(x=>x!==k):[...used,k];save(cur,used);renderList()});
@@ -265,31 +320,33 @@ function renderWho(){
   $("wCount").textContent=`Personagem ${pos+1} de ${WHO.length}`;
   $("wHints").innerHTML=hints.map((h,i)=>i<shown||revealed?`<li><b>Dica ${i+1}</b>${esc(h)}</li>`:`<li class="hide"><b>Dica ${i+1}</b>escondida</li>`).join("");
   $("wQ").hidden=revealed;$("wAns").hidden=!revealed;$("wAns").textContent=name;$("wRef").textContent=revealed?ref:"";
-  $("wHint").disabled=revealed||shown>=hints.length;
+  $("wHint").disabled=revealed||shown>=hints.length;publish();
 }
 $("wHint").onclick=()=>{shown++;renderWho()};
 $("wShow").onclick=()=>{revealed=true;renderWho()};
 $("wNext").onclick=()=>{pos++;if(pos>=order.length)shuffle();shown=1;revealed=false;renderWho()};
 
 /* ache o verso */
-let vPos=0,vShown=false,vT0=0,vTimer=0;
-function vStop(){clearInterval(vTimer);vTimer=0}
+let vPos=0,vShown=false,vT0=0,vStopAt=0,vTimer=0;
+const fmt=ms=>{const s=Math.max(0,Math.floor(ms/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
+const clockText=(t0,stop)=>t0?fmt((stop||Date.now())-t0):"0:00";
+function vStop(){clearInterval(vTimer);vTimer=0;if(vT0&&!vStopAt){vStopAt=Date.now();publish()}}
 function renderVerse(){
   const [w,mean,refs]=VERSO[vPos];
   $("vCount").textContent=`Palavra ${vPos+1} de ${VERSO.length}`;$("vWord").textContent=w;
   $("vList").innerHTML=vShown?refs.map(([r,t])=>`<li><b>${esc(r)}</b>“${esc(t)}”</li>`).join(""):"";
-  $("vMean").textContent=vShown?mean:"";$("vShow").disabled=vShown;
+  $("vMean").textContent=vShown?mean:"";$("vShow").disabled=vShown;$("vClock").textContent=clockText(vT0,vStopAt);publish();
 }
-$("vStart").onclick=()=>{vStop();vT0=Date.now();$("vClock").textContent="0:00";vTimer=setInterval(()=>{const s=Math.floor((Date.now()-vT0)/1000);$("vClock").textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`},250)};
+$("vStart").onclick=()=>{clearInterval(vTimer);vT0=Date.now();vStopAt=0;$("vClock").textContent="0:00";vTimer=setInterval(()=>{$("vClock").textContent=clockText(vT0,0)},250);publish()};
 $("vShow").onclick=()=>{vStop();vShown=true;renderVerse()};
-$("vNext").onclick=()=>{vStop();$("vClock").textContent="0:00";vPos=(vPos+1)%VERSO.length;vShown=false;renderVerse()};
+$("vNext").onclick=()=>{vStop();vT0=0;vStopAt=0;vPos=(vPos+1)%VERSO.length;vShown=false;renderVerse()};
 $("full3").onclick=fs;
 
 /* placar */
 let players=load("placar",[]);
 function renderPlayers(){
   const max=Math.max(0,...players.map(p=>p.pts));
-  $("pList").innerHTML=players.length?players.map((p,i)=>`<li class="${max>0&&p.pts===max?"lead":""}"><span class="nm">${esc(p.name)}</span><span class="pt">${p.pts}</span><button class="minus" data-a="-1" data-i="${i}" aria-label="Tirar 1 ponto de ${esc(p.name)}">−</button><button class="plus" data-a="1" data-i="${i}" aria-label="Dar 1 ponto para ${esc(p.name)}">+1</button><button class="del" data-a="x" data-i="${i}" aria-label="Remover ${esc(p.name)}">×</button></li>`).join(""):`<li class="empty">Adicione os nomes de quem vai jogar.</li>`;
+  $("pList").innerHTML=players.length?players.map((p,i)=>`<li class="${max>0&&p.pts===max?"lead":""}"><span class="nm">${esc(p.name)}</span><span class="pt">${p.pts}</span><button class="minus" data-a="-1" data-i="${i}" aria-label="Tirar 1 ponto de ${esc(p.name)}">−</button><button class="plus" data-a="1" data-i="${i}" aria-label="Dar 1 ponto para ${esc(p.name)}">+1</button><button class="del" data-a="x" data-i="${i}" aria-label="Remover ${esc(p.name)}">×</button></li>`).join(""):`<li class="empty">Adicione os nomes de quem vai jogar.</li>`;publish();
 }
 $("pForm").addEventListener("submit",e=>{e.preventDefault();const n=$("pName").value.trim();if(!n)return;players.push({name:n,pts:0});save("placar",players);$("pName").value="";$("pName").focus();renderPlayers()});
 $("pList").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;const i=+b.dataset.i,a=b.dataset.a;
@@ -305,16 +362,79 @@ renderPlayers();
 function fs(){/*tela cheia*/const d=document.documentElement;try{(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen())?.catch?.(()=>{})}catch(e){}}
 $("full").onclick=fs;$("full2").onclick=fs;
 $("back").onclick=$("back2").onclick=$("back3").onclick=()=>{location.hash="inicio"};
+let view="home";
 function route(){
   const h=location.hash.slice(1);
   $("home").hidden=$("game").hidden=$("who").hidden=$("verse").hidden=true;vStop();
-  if(LISTS[h]){cur=h;used=load(h,[]);hidden=load(h+"-hide",false);$("game").hidden=false;renderList()}
-  else if(h==="quem-sou-eu"){if(!order.length)shuffle();shown=1;revealed=false;$("who").hidden=false;renderWho()}
-  else if(h==="ache-o-verso"){vShown=false;$("vClock").textContent="0:00";$("verse").hidden=false;renderVerse()}
-  else $("home").hidden=false;
+  let sec="home";
+  if(LISTS[h]){view="list";sec="game";cur=h;used=load(h,[]);hidden=load(h+"-hide",false)}
+  else if(h==="quem-sou-eu"){view="who";sec="who";if(!order.length)shuffle();shown=1;revealed=false}
+  else if(h==="ache-o-verso"){view="verse";sec="verse";vShown=false;vT0=0;vStopAt=0}
+  else view="home";
+  $(sec).hidden=false;
+  const slot=document.querySelector(`#${sec} .slot`);if(slot)slot.appendChild($("score"));
+  if(view==="list")renderList();else if(view==="who")renderWho();else if(view==="verse")renderVerse();else publish();
   scrollTo(0,0);
 }
-addEventListener("hashchange",route);route();
+
+/* sincronização com o monitor 2 */
+function publish(){
+  if(TV||!started)return;
+  const st={view,cur,used,hidden,who:order.length?{i:order[pos],pos,shown,revealed}:null,verse:{pos:vPos,shown:vShown,t0:vT0,stop:vStopAt},players,ts:Date.now()};
+  save("live",st);try{bc&&bc.postMessage(st)}catch(e){}
+}
+function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true},7000)}
+async function openProj(){
+  const url=location.href.split(/[?#]/)[0]+"?telao";
+  let feat="popup,width=1280,height=720";
+  try{if("getScreenDetails" in window){const sd=await getScreenDetails();const o=sd.screens.find(x=>x!==sd.currentScreen);
+    if(o)feat=`popup,left=${o.availLeft},top=${o.availTop},width=${o.availWidth},height=${o.availHeight}`}}catch(e){}
+  let w=null;try{w=window.open(url,"dinamica-telao",feat)}catch(e){}
+  if(!w){toast("O navegador bloqueou a janela do telão. Permita pop-ups para este site e toque de novo. (No app do Claude isso não funciona: use o site do GitHub no computador.)");return}
+  publish();toast("Janela do telão aberta. Arraste para o monitor 2 e clique nela para ficar em tela cheia.");
+}
+document.addEventListener("click",e=>{if(e.target.closest("[data-proj]"))openProj()});
+if(bc&&!TV)bc.onmessage=e=>{if(e.data==="ola")publish()};
+
+/* tela do telão */
+let tvState=null,tvPrev={},tvTick=0;
+function renderTV(){
+  const s=tvState||{view:"home",players:[]};
+  let title="",count="",body="";
+  if(s.view==="list"&&LISTS[s.cur]){
+    const L=LISTS[s.cur],[c,f,th]=L.tv,u=new Set(s.used||[]),key=s.cur,old=new Set(tvPrev[key]||[]);let i=0;
+    title=`Dinâmica ${L.n} · ${L.title}`;const tot=L.groups.reduce((a,g)=>a+g.items.length,0);count=`${u.size} falados · ${tot-u.size} disponíveis`;
+    body=L.groups.map(g=>`<div class="tvgrp">${esc(g.name)}</div><div class="tvgrid" style="--c:${c};--f:${f};--th:${th}">`+g.items.map(it=>{const k=i++,on=u.has(k);
+      const label=s.hidden&&!on?`<i>${k+1}</i> ?`:(L.big?`<i>${k+1}</i> `:"")+esc(it);
+      return `<div class="tvt${on?" used":""}${on&&!old.has(k)&&tvPrev[key]?" pop":""}">${label}</div>`}).join("")+`</div>`).join("");
+    tvPrev[key]=[...u];
+  }else if(s.view==="who"&&s.who){
+    const [name,ref,hints]=WHO[s.who.i];title="Dinâmica 5 · Quem sou eu?";count=`Personagem ${s.who.pos+1} de ${WHO.length}`;
+    body=`<div class="tvc">${s.who.revealed?`<div class="tvans">${esc(name)}</div><div class="tvref">${esc(ref)}</div>`:`<div class="tvq">?</div>`}<ol class="tvlist">`+
+      hints.map((h,i)=>i<s.who.shown||s.who.revealed?`<li><b>Dica ${i+1}</b>${esc(h)}</li>`:`<li class="hide"><b>Dica ${i+1}</b>…</li>`).join("")+`</ol></div>`;
+  }else if(s.view==="verse"&&s.verse){
+    const [w,mean,refs]=VERSO[s.verse.pos];title="Dinâmica 7 · Ache o verso";count=`Palavra ${s.verse.pos+1} de ${VERSO.length}`;
+    body=`<div class="tvc"><div class="tvsmall">Ache no Apocalipse um verso com a palavra</div><div class="tvans">${esc(w)}</div><div class="tvclock" id="tvClock">${clockText(s.verse.t0,s.verse.stop)}</div>`+
+      (s.verse.shown?`<ol class="tvlist">${refs.map(([r,t])=>`<li><b>${esc(r)}</b>“${esc(t)}”</li>`).join("")}</ol><p class="tvsmall">${esc(mean)}</p>`:"")+`</div>`;
+  }else{
+    body=`<div class="tvhome">${document.querySelector(".logo").outerHTML}<h1 class="brand">DINÂMICA<small>IGREJA</small></h1></div>`;
+  }
+  $("tvTitle").textContent=title;$("tvCount").textContent=count;$("tvMain").innerHTML=body;
+  const ps=(s.players||[]).map((p,i)=>({...p,i})).sort((a,b)=>b.pts-a.pts),max=ps.length?ps[0].pts:0,oldP=tvPrev.players||{};
+  $("tvScore").hidden=!ps.length||s.view==="home";
+  $("tvScore").innerHTML=`<h2>Placar</h2><ol>`+ps.map(p=>`<li class="${max>0&&p.pts===max?"lead":""}${oldP[p.name]!=null&&oldP[p.name]<p.pts?" pop":""}"><span>${esc(p.name)}</span><b>${p.pts}</b></li>`).join("")+`</ol>`;
+  tvPrev.players=Object.fromEntries(ps.map(p=>[p.name,p.pts]));
+}
+if(TV){
+  document.title="Telão · Dinâmica Igreja";
+  ["home","game","who","verse"].forEach(x=>$(x).hidden=true);$("tv").hidden=false;
+  tvState=load("live",null);renderTV();
+  if(bc){bc.onmessage=e=>{if(e.data&&typeof e.data==="object"){tvState=e.data;renderTV()}};bc.postMessage("ola")}
+  addEventListener("storage",e=>{if(e.key==="din-live"){try{tvState=JSON.parse(e.newValue);renderTV()}catch(x){}}});
+  setInterval(()=>{const c=$("tvClock");if(c&&tvState&&tvState.verse)c.textContent=clockText(tvState.verse.t0,tvState.verse.stop)},250);
+  $("tv").addEventListener("click",()=>{try{document.documentElement.requestFullscreen?.().catch?.(()=>{})}catch(e){}});
+  document.addEventListener("fullscreenchange",()=>{$("tvTip").hidden=!!document.fullscreenElement});
+}else{started=true;addEventListener("hashchange",route);route()}
 }
 </script>
 </body>
