@@ -113,6 +113,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .tvscore li.lead{background:#f2c14e;color:#0d2a30}
 .tvscore li.pop{animation:tvpop .7s}
 #tvTip{position:fixed;bottom:1.5vh;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:10px 20px;font-size:16px}
+.tile.ghost:not(.used){opacity:.55;font-style:italic}
+.tvinfo{margin:0;padding:10px max(3vw,12px);background:#fff4d6;color:#5a4300;font-weight:700;font-size:15px;text-align:center}
+.btn.tvt-btn[aria-pressed=false]{background:#d7263d;border-color:#d7263d}
+.tvoff{text-align:center;opacity:.9}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -157,12 +161,15 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <button class="btn" id="back">← Início</button>
     <h2 id="gTitle"></h2>
     <span class="count" id="gCount"></span>
-    <button class="btn" id="hideBtn" aria-pressed="false">Esconder nomes</button>
+    <button class="btn" id="hideBtn" aria-pressed="false">Esconder nomes no telão</button>
+    <button class="btn" id="mixBtn" aria-pressed="false">Embaralhar no telão</button>
     <button class="btn" id="undo">Desfazer</button>
     <button class="btn" id="reset">Recomeçar</button>
     <button class="btn proj" data-proj>Projetar no monitor 2</button>
+    <button class="btn tvt-btn" data-tvtoggle aria-pressed="true">Telão: mostrando</button>
     <button class="btn" id="full">Tela cheia</button>
   </div>
+  <p class="tvinfo" id="gInfo" hidden></p>
   <div class="wrap" id="gBody"></div>
   <div class="wrap slot"></div>
 </section>
@@ -173,6 +180,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <h2>Quem sou eu?</h2>
     <span class="count" id="wCount"></span>
     <button class="btn proj" data-proj>Projetar no monitor 2</button>
+    <button class="btn tvt-btn" data-tvtoggle aria-pressed="true">Telão: mostrando</button>
     <button class="btn" id="full2">Tela cheia</button>
   </div>
   <div class="wrap who">
@@ -194,6 +202,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <h2>Ache o verso</h2>
     <span class="count" id="vCount"></span>
     <button class="btn proj" data-proj>Projetar no monitor 2</button>
+    <button class="btn tvt-btn" data-tvtoggle aria-pressed="true">Telão: mostrando</button>
     <button class="btn" id="full3">Tela cheia</button>
   </div>
   <div class="wrap who">
@@ -290,23 +299,31 @@ $("menu").innerHTML=menuItems.map(([k,n,t,d])=>`<button class="card" data-go="${
 $("menu").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)location.hash=b.dataset.go});
 
 /* lista com marcação */
-let cur=null,used=[],hidden=false;
+let cur=null,used=[],hidden=false,mix=false,perm=null,tvOn=load("tvon",true);
+function newPerm(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function renderTvBtns(){document.querySelectorAll("[data-tvtoggle]").forEach(b=>{b.textContent=tvOn?"Telão: mostrando":"Telão: pausado";b.setAttribute("aria-pressed",tvOn)})}
+document.addEventListener("click",e=>{if(e.target.closest("[data-tvtoggle]")){tvOn=!tvOn;save("tvon",tvOn);renderTvBtns();publish()}});
+renderTvBtns();
 function total(){return LISTS[cur].groups.reduce((a,g)=>a+g.items.length,0)}
 function renderList(){
   const L=LISTS[cur];let i=0;
   $("gTitle").textContent=`Dinâmica ${L.n} · ${L.title}`;
   $("gBody").innerHTML=L.groups.map(g=>`<div class="grp">${esc(g.name)}</div><div class="grid" style="--w:${L.w};${L.big?"--h:84px;--fs:20px":""}">`+
     g.items.map(it=>{const k=i++,u=used.includes(k);
-      const label=hidden&&!u?`<i>${k+1}</i> ?`:(L.big?`<i>${k+1}</i> `:"")+esc(it);
-      return `<button class="tile${u?" used":""}" data-k="${k}" aria-pressed="${u}">${label}</button>`}).join("")+`</div>`).join("");
+      const label=(L.big?`<i>${k+1}</i> `:"")+esc(it);
+      return `<button class="tile${u?" used":""}${hidden?" ghost":""}" data-k="${k}" aria-pressed="${u}">${label}</button>`}).join("")+`</div>`).join("");
   const t=total();$("gCount").textContent=`${used.length} falados · ${t-used.length} disponíveis`;
   $("hideBtn").classList.toggle("on",hidden);$("hideBtn").setAttribute("aria-pressed",hidden);
+  $("mixBtn").classList.toggle("on",mix);$("mixBtn").setAttribute("aria-pressed",mix);
+  const info=[hidden&&"os nomes só aparecem depois de falados (você continua vendo todos aqui)",mix&&"a ordem está embaralhada"].filter(Boolean);
+  $("gInfo").hidden=!info.length;$("gInfo").textContent=info.length?"No telão: "+info.join(" e ")+".":"";
   $("undo").disabled=!used.length;publish();
 }
 $("gBody").addEventListener("click",e=>{const b=e.target.closest(".tile");if(!b)return;const k=+b.dataset.k;
   used=used.includes(k)?used.filter(x=>x!==k):[...used,k];save(cur,used);renderList()});
 $("undo").onclick=()=>{used.pop();save(cur,used);renderList()};
 $("hideBtn").onclick=()=>{hidden=!hidden;save(cur+"-hide",hidden);renderList()};
+$("mixBtn").onclick=()=>{mix=!mix;if(mix)perm=newPerm(total());save(cur+"-mix",mix);save(cur+"-perm",perm);renderList()};
 let confirmT=0;
 $("reset").onclick=()=>{const b=$("reset");
   if(!confirmT){b.textContent="Toque de novo para limpar";confirmT=setTimeout(()=>{confirmT=0;b.textContent="Recomeçar"},2500);return}
@@ -367,7 +384,7 @@ function route(){
   const h=location.hash.slice(1);
   $("home").hidden=$("game").hidden=$("who").hidden=$("verse").hidden=true;vStop();
   let sec="home";
-  if(LISTS[h]){view="list";sec="game";cur=h;used=load(h,[]);hidden=load(h+"-hide",false)}
+  if(LISTS[h]){view="list";sec="game";cur=h;used=load(h,[]);hidden=load(h+"-hide",false);mix=load(h+"-mix",false);perm=load(h+"-perm",null);if(mix&&(!perm||perm.length!==total())){perm=newPerm(total());save(h+"-perm",perm)}}
   else if(h==="quem-sou-eu"){view="who";sec="who";if(!order.length)shuffle();shown=1;revealed=false}
   else if(h==="ache-o-verso"){view="verse";sec="verse";vShown=false;vT0=0;vStopAt=0}
   else view="home";
@@ -380,7 +397,7 @@ function route(){
 /* sincronização com o monitor 2 */
 function publish(){
   if(TV||!started)return;
-  const st={view,cur,used,hidden,who:order.length?{i:order[pos],pos,shown,revealed}:null,verse:{pos:vPos,shown:vShown,t0:vT0,stop:vStopAt},players,ts:Date.now()};
+  const st={view,cur,used,hidden,mix,perm,tvOn,who:order.length?{i:order[pos],pos,shown,revealed}:null,verse:{pos:vPos,shown:vShown,t0:vT0,stop:vStopAt},players,ts:Date.now()};
   save("live",st);try{bc&&bc.postMessage(st)}catch(e){}
 }
 function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true},7000)}
@@ -401,12 +418,17 @@ let tvState=null,tvPrev={},tvTick=0;
 function renderTV(){
   const s=tvState||{view:"home",players:[]};
   let title="",count="",body="";
-  if(s.view==="list"&&LISTS[s.cur]){
+  if(s.tvOn===false){
+    body=`<div class="tvhome tvoff">${document.querySelector(".logo").outerHTML}<h1 class="brand">DINÂMICA<small>IGREJA</small></h1></div>`;
+  }else if(s.view==="list"&&LISTS[s.cur]){
     const L=LISTS[s.cur],[c,f,th]=L.tv,u=new Set(s.used||[]),key=s.cur,old=new Set(tvPrev[key]||[]);let i=0;
     title=`Dinâmica ${L.n} · ${L.title}`;const tot=L.groups.reduce((a,g)=>a+g.items.length,0);count=`${u.size} falados · ${tot-u.size} disponíveis`;
-    body=L.groups.map(g=>`<div class="tvgrp">${esc(g.name)}</div><div class="tvgrid" style="--c:${c};--f:${f};--th:${th}">`+g.items.map(it=>{const k=i++,on=u.has(k);
-      const label=s.hidden&&!on?`<i>${k+1}</i> ?`:(L.big?`<i>${k+1}</i> `:"")+esc(it);
-      return `<div class="tvt${on?" used":""}${on&&!old.has(k)&&tvPrev[key]?" pop":""}">${label}</div>`}).join("")+`</div>`).join("");
+    const all=L.groups.flatMap(g=>g.items),mixed=s.mix&&Array.isArray(s.perm)&&s.perm.length===all.length;
+    const tile=k=>{const on=u.has(k);const label=s.hidden&&!on?"?":(L.big&&!mixed&&!s.hidden?`<i>${k+1}</i> `:"")+esc(all[k]);
+      return `<div class="tvt${on?" used":""}${on&&!old.has(k)&&tvPrev[key]?" pop":""}">${label}</div>`};
+    const grid=ks=>`<div class="tvgrid" style="--c:${c};--f:${f};--th:${th}">${ks.map(tile).join("")}</div>`;
+    if(mixed)body=grid(s.perm);
+    else body=L.groups.map(g=>{const ks=g.items.map(()=>i++);return `<div class="tvgrp">${esc(g.name)}</div>`+grid(ks)}).join("");
     tvPrev[key]=[...u];
   }else if(s.view==="who"&&s.who){
     const [name,ref,hints]=WHO[s.who.i];title="Dinâmica 5 · Quem sou eu?";count=`Personagem ${s.who.pos+1} de ${WHO.length}`;
@@ -421,7 +443,7 @@ function renderTV(){
   }
   $("tvTitle").textContent=title;$("tvCount").textContent=count;$("tvMain").innerHTML=body;
   const ps=(s.players||[]).map((p,i)=>({...p,i})).sort((a,b)=>b.pts-a.pts),max=ps.length?ps[0].pts:0,oldP=tvPrev.players||{};
-  $("tvScore").hidden=!ps.length||s.view==="home";
+  $("tvScore").hidden=!ps.length||s.view==="home"||s.tvOn===false;
   $("tvScore").innerHTML=`<h2>Placar</h2><ol>`+ps.map(p=>`<li class="${max>0&&p.pts===max?"lead":""}${oldP[p.name]!=null&&oldP[p.name]<p.pts?" pop":""}"><span>${esc(p.name)}</span><b>${p.pts}</b></li>`).join("")+`</ol>`;
   tvPrev.players=Object.fromEntries(ps.map(p=>[p.name,p.pts]));
 }
