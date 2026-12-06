@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dinâmica Igreja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: alegre e claro, para projetar no telão da igreja e tocar no celular
+   IDEA: uma Bíblia aberta com fita marcadora; cada dinâmica é uma página marcada
+   PICTURE: logo com Bíblia aberta e raios de luz; quadros grandes que ficam vermelhos ao clicar
+   COLOUR and TYPE: verde-azulado profundo, dourado de luz, vermelho só para "já falado"; Cinzel + Nunito Sans
+   LAYOUT: início = logo + 5 cartões; dinâmica = barra de controles + grade de quadros */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#08191d);--ink:light-dark(#0d2a30,#eaf4f3);--soft:light-dark(#557077,#9db8bb);
+--deep:#0e3b43;--deep2:#15525c;--gold:#f2c14e;--red:#d7263d;
+--tile:light-dark(#eef5f4,#10292e);--line:light-dark(#d3e3e1,#1f3e44)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.hero{background:radial-gradient(ellipse at 50% 30%,var(--deep2),var(--deep) 70%);color:#fff;text-align:center}
+.logo{width:min(340px,70vw);height:auto;display:block;margin:0 auto}
+.brand{font-family:Cinzel,Georgia,serif;font-weight:800;font-size:clamp(40px,8vw,76px);line-height:1.02;margin:10px 0 0;letter-spacing:.04em}
+.brand small{display:block;font-size:.5em;color:var(--gold);letter-spacing:.3em;margin-top:6px}
+.menu{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.card{display:flex;gap:16px;align-items:center;text-align:left;padding:20px;border-radius:18px;border:2px solid var(--line);background:var(--tile);color:var(--ink);min-height:96px;transition:transform .15s,border-color .15s}
+.card:hover{border-color:var(--deep2);transform:translateY(-2px)}
+.num{flex:none;width:54px;height:54px;border-radius:50%;background:var(--deep);color:var(--gold);display:grid;place-items:center;font:800 24px Cinzel,serif}
+.card b{display:block;font-size:20px;line-height:1.2}
+.card .d{display:block;color:var(--soft);font-size:15px}
+.bar{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff;padding:12px max(4vw,12px);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar h2{font:800 clamp(20px,3vw,30px)/1.1 Cinzel,serif;margin:0;flex:1 1 220px}
+.btn{min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-weight:700}
+.btn:hover{background:rgba(255,255,255,.12)}
+.btn.on{background:var(--gold);color:#0d2a30;border-color:var(--gold)}
+.count{font-weight:800;color:var(--gold);white-space:nowrap}
+.wrap{max-width:1400px;margin:0 auto;padding:20px max(3vw,12px) 48px}
+.grp{font:800 18px Cinzel,serif;color:var(--soft);margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--w,138px)),1fr));gap:10px}
+.tile{min-height:var(--h,58px);padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--tile);color:var(--ink);font-weight:800;font-size:var(--fs,17px);line-height:1.2;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;transition:background .2s,transform .1s}
+.tile:active{transform:scale(.97)}
+.tile i{font-style:normal;color:var(--soft);font-size:.8em}
+.tile.used{background:var(--red);border-color:var(--red);color:#fff;animation:pop .3s}
+.tile.used i{color:#ffd6dc}
+@keyframes pop{50%{transform:scale(1.06)}}
+.who{max-width:760px;margin:0 auto}
+.stage{background:var(--deep);color:#fff;border-radius:22px;padding:clamp(20px,4vw,40px);text-align:center}
+.stage .q{font:800 clamp(56px,12vw,120px)/1 Cinzel,serif;color:var(--gold)}
+.stage .ans{font:800 clamp(34px,7vw,64px)/1.05 Cinzel,serif;color:#fff;margin:8px 0}
+.hints{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
+.hints li{background:var(--tile);border:2px solid var(--line);border-radius:14px;padding:14px 16px;font-size:clamp(17px,2.4vw,22px);font-weight:700;display:flex;gap:12px;align-items:baseline}
+.hints li b{flex:none;color:var(--red)}
+.hints li.hide{color:var(--soft);font-weight:400;font-style:italic}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.big{min-height:52px;padding:10px 22px;border-radius:14px;border:0;font-weight:800;font-size:18px;background:var(--deep2);color:#fff}
+.big.gold{background:var(--gold);color:#0d2a30}.big.red{background:var(--red)}
+.big:disabled{opacity:.4;cursor:default}
+.note{color:var(--soft);font-size:14px;text-align:center;margin-top:18px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="home">
+  <header class="band hero">
+    <svg class="logo" viewBox="0 0 320 200" role="img" aria-label="Bíblia aberta com raios de luz">
+      <defs>
+        <linearGradient id="pg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfeceb"/></linearGradient>
+        <radialGradient id="glow"><stop offset="0" stop-color="#f2c14e" stop-opacity=".9"/><stop offset="1" stop-color="#f2c14e" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle cx="160" cy="92" r="92" fill="url(#glow)"/>
+      <g stroke="#f2c14e" stroke-width="5" stroke-linecap="round">
+        <line x1="160" y1="8" x2="160" y2="34"/><line x1="104" y1="24" x2="118" y2="46"/><line x1="216" y1="24" x2="202" y2="46"/>
+        <line x1="62" y1="58" x2="84" y2="70"/><line x1="258" y1="58" x2="236" y2="70"/>
+      </g>
+      <path d="M160 82 C130 66 90 62 40 70 L40 168 C90 160 130 164 160 182 Z" fill="#0a2e34" opacity=".35" transform="translate(4 6)"/>
+      <path d="M160 82 C130 66 90 62 40 70 L40 168 C90 160 130 164 160 182 Z" fill="url(#pg)"/>
+      <path d="M160 82 C190 66 230 62 280 70 L280 168 C230 160 190 164 160 182 Z" fill="url(#pg)"/>
+      <path d="M160 82 L160 182" stroke="#9fbdbb" stroke-width="2"/>
+      <g stroke="#b9cfcd" stroke-width="3" stroke-linecap="round">
+        <path d="M60 92 C90 88 120 90 145 100"/><path d="M60 110 C90 106 120 108 145 118"/><path d="M60 128 C90 124 120 126 145 136"/><path d="M60 146 C90 142 120 144 145 154"/>
+        <path d="M175 100 C200 90 230 88 260 92"/><path d="M175 118 C200 108 230 106 260 110"/><path d="M175 136 C200 126 230 124 260 128"/>
+      </g>
+      <path d="M218 84 L218 196 L230 186 L242 196 L242 80" fill="#d7263d"/>
+      <path d="M40 168 C90 160 130 164 160 182 C190 164 230 160 280 168 L280 176 C230 168 190 172 160 190 C130 172 90 168 40 176 Z" fill="#f2c14e"/>
+    </svg>
+    <h1 class="brand">DINÂMICA<small>IGREJA</small></h1>
+  </header>
+  <div class="band">
+    <nav class="menu" id="menu" aria-label="Escolha a dinâmica"></nav>
+    <p class="note">Toque numa dinâmica para abrir. O que você marcar fica guardado neste aparelho até apertar “Recomeçar”.</p>
+  </div>
+</section>
+
+<section id="game" hidden>
+  <div class="bar">
+    <button class="btn" id="back">← Início</button>
+    <h2 id="gTitle"></h2>
+    <span class="count" id="gCount"></span>
+    <button class="btn" id="hideBtn" aria-pressed="false">Esconder nomes</button>
+    <button class="btn" id="undo">Desfazer</button>
+    <button class="btn" id="reset">Recomeçar</button>
+    <button class="btn" id="full">Tela cheia</button>
+  </div>
+  <div class="wrap" id="gBody"></div>
+</section>
+
+<section id="who" hidden>
+  <div class="bar">
+    <button class="btn" id="back2">← Início</button>
+    <h2>Quem sou eu?</h2>
+    <span class="count" id="wCount"></span>
+    <button class="btn" id="full2">Tela cheia</button>
+  </div>
+  <div class="wrap who">
+    <div class="stage"><div class="q" id="wQ">?</div><div class="ans" id="wAns" hidden></div><div id="wRef"></div></div>
+    <ol class="hints" id="wHints"></ol>
+    <div class="row">
+      <button class="big gold" id="wHint">Próxima dica</button>
+      <button class="big red" id="wShow">Revelar resposta</button>
+      <button class="big" id="wNext">Próximo personagem</button>
+    </div>
+    <p class="note">Leia as dicas uma de cada vez. Quem acertar com menos dicas ganha mais pontos.</p>
+  </div>
+</section>
+
+<script>
+{
+const LISTS={
+  livros:{n:1,title:"Livros da Bíblia",desc:"Os 66 livros. Livro falado fica vermelho e não vale mais.",w:"138px",groups:[
+    {name:"Antigo Testamento",items:["Gênesis","Êxodo","Levítico","Números","Deuteronômio","Josué","Juízes","Rute","1 Samuel","2 Samuel","1 Reis","2 Reis","1 Crônicas","2 Crônicas","Esdras","Neemias","Ester","Jó","Salmos","Provérbios","Eclesiastes","Cânticos","Isaías","Jeremias","Lamentações","Ezequiel","Daniel","Oséias","Joel","Amós","Obadias","Jonas","Miquéias","Naum","Habacuque","Sofonias","Ageu","Zacarias","Malaquias"]},
+    {name:"Novo Testamento",items:["Mateus","Marcos","Lucas","João","Atos","Romanos","1 Coríntios","2 Coríntios","Gálatas","Efésios","Filipenses","Colossenses","1 Tessalonicenses","2 Tessalonicenses","1 Timóteo","2 Timóteo","Tito","Filemom","Hebreus","Tiago","1 Pedro","2 Pedro","1 João","2 João","3 João","Judas","Apocalipse"]}]},
+  pragas:{n:2,title:"Pragas do Egito",desc:"As 10 pragas de Êxodo 7 a 12.",w:"220px",big:1,groups:[
+    {name:"Êxodo 7 – 12",items:["Água em sangue","Rãs","Piolhos","Moscas","Peste nos animais","Úlceras","Chuva de pedras","Gafanhotos","Trevas","Morte dos primogênitos"]}]},
+  discipulos:{n:3,title:"12 Discípulos",desc:"Os doze apóstolos de Jesus.",w:"220px",big:1,groups:[
+    {name:"Mateus 10:2 – 4",items:["Pedro","André","Tiago, filho de Zebedeu","João","Filipe","Bartolomeu","Tomé","Mateus","Tiago, filho de Alfeu","Tadeu","Simão, o Zelote","Judas Iscariotes"]}]},
+  mandamentos:{n:4,title:"10 Mandamentos",desc:"A lei de Deus em Êxodo 20.",w:"300px",big:1,groups:[
+    {name:"Êxodo 20:3 – 17",items:["Não terás outros deuses diante de mim","Não farás para ti imagem de escultura","Não tomarás o nome do Senhor em vão","Lembra-te do dia de sábado","Honra teu pai e tua mãe","Não matarás","Não adulterarás","Não furtarás","Não dirás falso testemunho","Não cobiçarás"]}]}
+};
+const WHO=[
+ ["Noé","Gênesis 6 – 9",["Construí uma embarcação enorme","Deus mandou os animais até mim","Vi um arco-íris como promessa","Meus filhos foram Sem, Cam e Jafé"]],
+ ["Abraão","Gênesis 12 – 22",["Saí de Ur dos caldeus sem saber para onde ia","Deus disse que minha descendência seria como as estrelas","Tive um filho quando tinha 100 anos","Sou chamado de pai da fé"]],
+ ["Moisés","Êxodo 2 – 20",["Fui salvo das águas dentro de um cesto","Cresci no palácio do faraó","Vi uma sarça que ardia e não se consumia","Recebi as tábuas da lei no monte Sinai"]],
+ ["Davi","1 Samuel 16 – 17",["Fui pastor de ovelhas","Tocava harpa para acalmar um rei","Venci um gigante com uma funda","Escrevi muitos salmos"]],
+ ["Daniel","Daniel 1 – 6",["Fui levado cativo para Babilônia","Recusei a comida da mesa do rei","Orava três vezes por dia","Passei uma noite na cova dos leões"]],
+ ["José do Egito","Gênesis 37 – 45",["Meu pai me deu uma túnica especial","Meus irmãos me venderam","Interpretei os sonhos do faraó","Virei governador do Egito"]],
+ ["Jonas","Jonas 1 – 4",["Fugi de Deus num navio","Fui jogado ao mar","Fiquei três dias dentro de um grande peixe","Preguei em Nínive"]],
+ ["Sansão","Juízes 13 – 16",["Fui nazireu desde o nascimento","Matei um leão com as mãos","Minha força estava ligada ao meu cabelo","Derrubei o templo dos filisteus"]],
+ ["Ester","Ester 2 – 8",["Fui criada pelo meu primo Mardoqueu","Me tornei rainha da Pérsia","Jejuei antes de ir ao rei sem ser chamada","Salvei meu povo do plano de Hamã"]],
+ ["Rute","Rute 1 – 4",["Eu era moabita","Disse: “O teu povo será o meu povo”","Colhi espigas nos campos","Casei com Boaz e fui bisavó de Davi"]],
+ ["Elias","1 Reis 17 – 2 Reis 2",["Anunciei que não ia chover","Fui alimentado por corvos","Desafiei os profetas de Baal no Carmelo","Subi ao céu num redemoinho"]],
+ ["Pedro","Mateus 14; Atos 2",["Eu era pescador","Andei sobre as águas por um instante","Neguei Jesus três vezes","Preguei no dia de Pentecostes"]],
+ ["Paulo","Atos 9",["Nasci em Tarso","Persegui os cristãos","Fiquei cego no caminho de Damasco","Escrevi muitas cartas do Novo Testamento"]],
+ ["Maria, mãe de Jesus","Lucas 1 – 2",["Morava em Nazaré","Recebi a visita do anjo Gabriel","Era noiva de um carpinteiro","Fui mãe de Jesus"]],
+ ["Zaqueu","Lucas 19",["Era chefe dos cobradores de impostos","Morava em Jericó","Era baixinho","Subi numa árvore para ver Jesus"]],
+ ["Lázaro","João 11",["Morava em Betânia","Minhas irmãs eram Marta e Maria","Fiquei quatro dias no túmulo","Jesus me ressuscitou"]],
+ ["Gideão","Juízes 6 – 7",["Malhava trigo escondido","Pedi um sinal com uma lã","Deus reduziu meu exército para 300","Venci os midianitas com trombetas e tochas"]],
+ ["Salomão","1 Reis 3 – 10",["Sou filho de Davi","Pedi sabedoria a Deus","Construí o templo em Jerusalém","Recebi a visita da rainha de Sabá"]],
+ ["Adão","Gênesis 2 – 3",["Fui formado do pó da terra","Dei nome aos animais","Morei num jardim","Fui o primeiro homem"]],
+ ["João Batista","Mateus 3",["Nasci quando meus pais já eram idosos","Comia gafanhotos e mel silvestre","Batizei Jesus no rio Jordão","Preparei o caminho do Senhor"]],
+ ["Golias","1 Samuel 17",["Eu era um gigante","Era da cidade de Gate","Desafiei o exército de Israel por 40 dias","Fui derrubado por uma pedra"]]
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem("din-"+k));return v??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem("din-"+k,JSON.stringify(v))}catch(e){}};
+
+/* menu */
+const menuItems=[...Object.entries(LISTS).map(([k,l])=>[k,l.n,l.title,l.desc]),["quem-sou-eu",5,"Quem sou eu?","Dicas de personagens bíblicos, uma de cada vez."]];
+$("menu").innerHTML=menuItems.map(([k,n,t,d])=>`<button class="card" data-go="${k}"><span class="num">${n}</span><span><b>Dinâmica ${n} · ${esc(t)}</b><span class="d">${esc(d)}</span></span></button>`).join("");
+$("menu").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)location.hash=b.dataset.go});
+
+/* lista com marcação */
+let cur=null,used=[],hidden=false;
+function total(){return LISTS[cur].groups.reduce((a,g)=>a+g.items.length,0)}
+function renderList(){
+  const L=LISTS[cur];let i=0;
+  $("gTitle").textContent=`Dinâmica ${L.n} · ${L.title}`;
+  $("gBody").innerHTML=L.groups.map(g=>`<div class="grp">${esc(g.name)}</div><div class="grid" style="--w:${L.w};${L.big?"--h:84px;--fs:20px":""}">`+
+    g.items.map(it=>{const k=i++,u=used.includes(k);
+      const label=hidden&&!u?`<i>${k+1}</i> ?`:(L.big?`<i>${k+1}</i> `:"")+esc(it);
+      return `<button class="tile${u?" used":""}" data-k="${k}" aria-pressed="${u}">${label}</button>`}).join("")+`</div>`).join("");
+  const t=total();$("gCount").textContent=`${used.length} falados · ${t-used.length} disponíveis`;
+  $("hideBtn").classList.toggle("on",hidden);$("hideBtn").setAttribute("aria-pressed",hidden);
+  $("undo").disabled=!used.length;
+}
+$("gBody").addEventListener("click",e=>{const b=e.target.closest(".tile");if(!b)return;const k=+b.dataset.k;
+  used=used.includes(k)?used.filter(x=>x!==k):[...used,k];save(cur,used);renderList()});
+$("undo").onclick=()=>{used.pop();save(cur,used);renderList()};
+$("hideBtn").onclick=()=>{hidden=!hidden;save(cur+"-hide",hidden);renderList()};
+let confirmT=0;
+$("reset").onclick=()=>{const b=$("reset");
+  if(!confirmT){b.textContent="Toque de novo para limpar";confirmT=setTimeout(()=>{confirmT=0;b.textContent="Recomeçar"},2500);return}
+  clearTimeout(confirmT);confirmT=0;b.textContent="Recomeçar";used=[];save(cur,used);renderList()};
+
+/* quem sou eu */
+let order=[],pos=0,shown=1,revealed=false;
+function shuffle(){order=WHO.map((_,i)=>i);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}pos=0}
+function renderWho(){
+  const [name,ref,hints]=WHO[order[pos]];
+  $("wCount").textContent=`Personagem ${pos+1} de ${WHO.length}`;
+  $("wHints").innerHTML=hints.map((h,i)=>i<shown||revealed?`<li><b>Dica ${i+1}</b>${esc(h)}</li>`:`<li class="hide"><b>Dica ${i+1}</b>escondida</li>`).join("");
+  $("wQ").hidden=revealed;$("wAns").hidden=!revealed;$("wAns").textContent=name;$("wRef").textContent=revealed?ref:"";
+  $("wHint").disabled=revealed||shown>=hints.length;
+}
+$("wHint").onclick=()=>{shown++;renderWho()};
+$("wShow").onclick=()=>{revealed=true;renderWho()};
+$("wNext").onclick=()=>{pos++;if(pos>=order.length)shuffle();shown=1;revealed=false;renderWho()};
+
+/* navegação */
+function fs(){const d=document.documentElement;try{(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen())?.catch?.(()=>{})}catch(e){}}
+$("full").onclick=fs;$("full2").onclick=fs;
+$("back").onclick=$("back2").onclick=()=>{location.hash="inicio"};
+function route(){
+  const h=location.hash.slice(1);
+  $("home").hidden=$("game").hidden=$("who").hidden=true;
+  if(LISTS[h]){cur=h;used=load(h,[]);hidden=load(h+"-hide",false);$("game").hidden=false;renderList()}
+  else if(h==="quem-sou-eu"){if(!order.length)shuffle();shown=1;revealed=false;$("who").hidden=false;renderWho()}
+  else $("home").hidden=false;
+  scrollTo(0,0);
+}
+addEventListener("hashchange",route);route();
+}
+</script>
+</body>
+</html>
