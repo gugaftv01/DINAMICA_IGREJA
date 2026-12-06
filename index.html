@@ -59,6 +59,21 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .big{min-height:52px;padding:10px 22px;border-radius:14px;border:0;font-weight:800;font-size:18px;background:var(--deep2);color:#fff}
 .big.gold{background:var(--gold);color:#0d2a30}.big.red{background:var(--red)}
 .stage .small{font-size:clamp(16px,2.4vw,22px);color:#cfe3e1}.clock{font:800 clamp(28px,5vw,44px)/1 "Nunito Sans",sans-serif;color:var(--gold);margin-top:10px;font-variant-numeric:tabular-nums}
+.score{margin-top:26px;border:2px solid var(--line);border-radius:18px;padding:18px}
+.score h3{font:800 24px Cinzel,serif;margin:0 0 12px}
+.addp{display:flex;gap:10px;flex-wrap:wrap}
+.addp input{flex:1 1 200px;min-height:52px;font:inherit;font-size:18px;padding:8px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.addp input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.plist{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.plist li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--tile);border:2px solid var(--line)}
+.plist li.lead{border-color:var(--gold)}
+.plist .nm{flex:1 1 0;font-weight:800;font-size:20px;overflow-wrap:anywhere}
+.plist .pt{font:800 28px/1 "Nunito Sans",sans-serif;min-width:2.2em;text-align:right;font-variant-numeric:tabular-nums}
+.plist button{flex:none;min-width:48px;min-height:48px;border-radius:12px;border:0;font-weight:800;font-size:18px}
+.plist .plus{background:var(--red);color:#fff;padding:0 14px}.plist .minus{background:var(--line);color:var(--ink)}.plist .del{background:transparent;color:var(--soft);border:2px solid var(--line)}
+@media(max-width:520px){.plist .nm{flex-basis:100%}.plist .pt{margin-right:auto;text-align:left}}
+.plist .empty{justify-content:center;color:var(--soft);font-weight:400}
 .big:disabled{opacity:.4;cursor:default}
 .note{color:var(--soft);font-size:14px;text-align:center;margin-top:18px}
 [hidden]{display:none!important}
@@ -145,6 +160,16 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <button class="big" id="vNext">Próxima palavra</button>
     </div>
     <ol class="hints" id="vList"></ol>
+    <div class="score">
+      <h3>Placar</h3>
+      <form id="pForm" class="addp">
+        <label for="pName" class="sr">Nome do membro</label>
+        <input id="pName" placeholder="Nome do membro da igreja" maxlength="40" autocomplete="off">
+        <button class="big gold" type="submit">Adicionar</button>
+      </form>
+      <ul id="pList" class="plist"></ul>
+      <div class="row"><button class="big" id="pZero" type="button">Zerar pontos</button></div>
+    </div>
     <p class="note" id="vMean"></p>
     <p class="note">Quem achar primeiro lê o verso em voz alta. Trechos da Almeida Revista e Atualizada; significados com base em estudos adventistas.</p>
   </div>
@@ -259,6 +284,22 @@ $("vStart").onclick=()=>{vStop();vT0=Date.now();$("vClock").textContent="0:00";v
 $("vShow").onclick=()=>{vStop();vShown=true;renderVerse()};
 $("vNext").onclick=()=>{vStop();$("vClock").textContent="0:00";vPos=(vPos+1)%VERSO.length;vShown=false;renderVerse()};
 $("full3").onclick=fs;
+
+/* placar */
+let players=load("placar",[]);
+function renderPlayers(){
+  const max=Math.max(0,...players.map(p=>p.pts));
+  $("pList").innerHTML=players.length?players.map((p,i)=>`<li class="${max>0&&p.pts===max?"lead":""}"><span class="nm">${esc(p.name)}</span><span class="pt">${p.pts}</span><button class="minus" data-a="-1" data-i="${i}" aria-label="Tirar 1 ponto de ${esc(p.name)}">−</button><button class="plus" data-a="1" data-i="${i}" aria-label="Dar 1 ponto para ${esc(p.name)}">+1</button><button class="del" data-a="x" data-i="${i}" aria-label="Remover ${esc(p.name)}">×</button></li>`).join(""):`<li class="empty">Adicione os nomes de quem vai jogar.</li>`;
+}
+$("pForm").addEventListener("submit",e=>{e.preventDefault();const n=$("pName").value.trim();if(!n)return;players.push({name:n,pts:0});save("placar",players);$("pName").value="";$("pName").focus();renderPlayers()});
+$("pList").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;const i=+b.dataset.i,a=b.dataset.a;
+  if(a==="x"){if(b.dataset.c){players.splice(i,1)}else{b.dataset.c=1;b.textContent="Remover?";return}}
+  else players[i].pts=Math.max(0,players[i].pts+(+a));
+  save("placar",players);renderPlayers()});
+let zeroT=0;
+$("pZero").onclick=()=>{const b=$("pZero");if(!zeroT){b.textContent="Toque de novo para zerar";zeroT=setTimeout(()=>{zeroT=0;b.textContent="Zerar pontos"},2500);return}
+  clearTimeout(zeroT);zeroT=0;b.textContent="Zerar pontos";players.forEach(p=>p.pts=0);save("placar",players);renderPlayers()};
+renderPlayers();
 
 /* navegação */
 function fs(){/*tela cheia*/const d=document.documentElement;try{(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen())?.catch?.(()=>{})}catch(e){}}
