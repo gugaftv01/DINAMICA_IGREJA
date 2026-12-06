@@ -58,6 +58,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
 .big{min-height:52px;padding:10px 22px;border-radius:14px;border:0;font-weight:800;font-size:18px;background:var(--deep2);color:#fff}
 .big.gold{background:var(--gold);color:#0d2a30}.big.red{background:var(--red)}
+.stage .small{font-size:clamp(16px,2.4vw,22px);color:#cfe3e1}.clock{font:800 clamp(28px,5vw,44px)/1 "Nunito Sans",sans-serif;color:var(--gold);margin-top:10px;font-variant-numeric:tabular-nums}
 .big:disabled{opacity:.4;cursor:default}
 .note{color:var(--soft);font-size:14px;text-align:center;margin-top:18px}
 [hidden]{display:none!important}
@@ -129,6 +130,26 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   </div>
 </section>
 
+<section id="verse" hidden>
+  <div class="bar">
+    <button class="btn" id="back3">← Início</button>
+    <h2>Ache o verso</h2>
+    <span class="count" id="vCount"></span>
+    <button class="btn" id="full3">Tela cheia</button>
+  </div>
+  <div class="wrap who">
+    <div class="stage"><div class="small">Ache no Apocalipse um verso com a palavra</div><div class="ans" id="vWord"></div><div class="clock" id="vClock">0:00</div></div>
+    <div class="row">
+      <button class="big gold" id="vStart">Valendo!</button>
+      <button class="big red" id="vShow">Mostrar versos</button>
+      <button class="big" id="vNext">Próxima palavra</button>
+    </div>
+    <ol class="hints" id="vList"></ol>
+    <p class="note" id="vMean"></p>
+    <p class="note">Quem achar primeiro lê o verso em voz alta. Trechos da Almeida Revista e Atualizada; significados com base em estudos adventistas.</p>
+  </div>
+</section>
+
 <script>
 {
 const LISTS={
@@ -140,8 +161,21 @@ const LISTS={
   discipulos:{n:3,title:"12 Discípulos",desc:"Os doze apóstolos de Jesus.",w:"220px",big:1,groups:[
     {name:"Mateus 10:2 – 4",items:["Pedro","André","Tiago, filho de Zebedeu","João","Filipe","Bartolomeu","Tomé","Mateus","Tiago, filho de Alfeu","Tadeu","Simão, o Zelote","Judas Iscariotes"]}]},
   mandamentos:{n:4,title:"10 Mandamentos",desc:"A lei de Deus em Êxodo 20.",w:"300px",big:1,groups:[
-    {name:"Êxodo 20:3 – 17",items:["Não terás outros deuses diante de mim","Não farás para ti imagem de escultura","Não tomarás o nome do Senhor em vão","Lembra-te do dia de sábado","Honra teu pai e tua mãe","Não matarás","Não adulterarás","Não furtarás","Não dirás falso testemunho","Não cobiçarás"]}]}
+    {name:"Êxodo 20:3 – 17",items:["Não terás outros deuses diante de mim","Não farás para ti imagem de escultura","Não tomarás o nome do Senhor em vão","Lembra-te do dia de sábado","Honra teu pai e tua mãe","Não matarás","Não adulterarás","Não furtarás","Não dirás falso testemunho","Não cobiçarás"]}]},
+  profetas:{n:6,title:"Profetas",desc:"Profetas e profetisas da Bíblia. Nome falado fica vermelho.",w:"170px",groups:[
+    {name:"Profetas maiores",items:["Isaías","Jeremias","Ezequiel","Daniel"]},
+    {name:"Profetas menores",items:["Oséias","Joel","Amós","Obadias","Jonas","Miquéias","Naum","Habacuque","Sofonias","Ageu","Zacarias","Malaquias"]},
+    {name:"Outros profetas e profetisas",items:["Enoque","Moisés","Arão","Miriã","Débora","Samuel","Natã","Gade","Aías","Elias","Eliseu","Micaías","Hulda","João Batista","Ana","Ágabo"]},
+    {name:"Dom profético na Igreja Adventista",items:["Ellen G. White"]}]}
 };
+const VERSO=[
+ ["Mulher","Na profecia, a mulher pura representa a igreja fiel de Deus.",[["Apocalipse 12:1","uma mulher vestida do sol, com a lua debaixo dos pés"],["Apocalipse 12:17","irou-se o dragão contra a mulher"],["Apocalipse 17:3","vi uma mulher montada numa besta escarlate"]]],
+ ["Dragão","O próprio texto explica: o dragão é o diabo, Satanás (Ap 12:9).",[["Apocalipse 12:3","um grande dragão vermelho, com sete cabeças e dez chifres"],["Apocalipse 12:9","o grande dragão, a antiga serpente, que se chama diabo e Satanás"],["Apocalipse 20:2","segurou o dragão, a antiga serpente, e o prendeu por mil anos"]]],
+ ["666","“Número de homem”: o seis que não chega ao sete, a recusa de adorar o Criador (Revista Adventista).",[["Apocalipse 13:18","esse número é seiscentos e sessenta e seis"]]],
+ ["Besta","Poder que se opõe a Deus e persegue o povo fiel; uma sobe do mar e outra da terra.",[["Apocalipse 13:1","vi emergir do mar uma besta"],["Apocalipse 13:11","vi ainda outra besta emergir da terra"],["Apocalipse 14:9","se alguém adora a besta e a sua imagem"]]],
+ ["Igreja","Jesus manda mensagens às sete igrejas da Ásia; a última é Laodiceia.",[["Apocalipse 2:1","ao anjo da igreja em Éfeso escreve"],["Apocalipse 3:14","ao anjo da igreja em Laodiceia escreve"],["Apocalipse 22:16","eu, Jesus, enviei o meu anjo para vos testificar estas coisas às igrejas"]]],
+ ["Jesus","O livro é a revelação de Jesus Cristo, do primeiro ao último capítulo.",[["Apocalipse 1:1","revelação de Jesus Cristo"],["Apocalipse 14:12","os que guardam os mandamentos de Deus e a fé em Jesus"],["Apocalipse 22:20","Amém! Vem, Senhor Jesus!"]]]
+];
 const WHO=[
  ["Noé","Gênesis 6 – 9",["Construí uma embarcação enorme","Deus mandou os animais até mim","Vi um arco-íris como promessa","Meus filhos foram Sem, Cam e Jafé"]],
  ["Abraão","Gênesis 12 – 22",["Saí de Ur dos caldeus sem saber para onde ia","Deus disse que minha descendência seria como as estrelas","Tive um filho quando tinha 100 anos","Sou chamado de pai da fé"]],
@@ -171,7 +205,7 @@ const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem("din-"+k));return
 const save=(k,v)=>{try{localStorage.setItem("din-"+k,JSON.stringify(v))}catch(e){}};
 
 /* menu */
-const menuItems=[...Object.entries(LISTS).map(([k,l])=>[k,l.n,l.title,l.desc]),["quem-sou-eu",5,"Quem sou eu?","Dicas de personagens bíblicos, uma de cada vez."]];
+const menuItems=[...Object.entries(LISTS).map(([k,l])=>[k,l.n,l.title,l.desc]),["quem-sou-eu",5,"Quem sou eu?","Dicas de personagens bíblicos, uma de cada vez."],["ache-o-verso",7,"Ache o verso","Palavras do Apocalipse: quem acha o verso primeiro?"]].sort((a,b)=>a[1]-b[1]);
 $("menu").innerHTML=menuItems.map(([k,n,t,d])=>`<button class="card" data-go="${k}"><span class="num">${n}</span><span><b>Dinâmica ${n} · ${esc(t)}</b><span class="d">${esc(d)}</span></span></button>`).join("");
 $("menu").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)location.hash=b.dataset.go});
 
@@ -212,15 +246,30 @@ $("wHint").onclick=()=>{shown++;renderWho()};
 $("wShow").onclick=()=>{revealed=true;renderWho()};
 $("wNext").onclick=()=>{pos++;if(pos>=order.length)shuffle();shown=1;revealed=false;renderWho()};
 
+/* ache o verso */
+let vPos=0,vShown=false,vT0=0,vTimer=0;
+function vStop(){clearInterval(vTimer);vTimer=0}
+function renderVerse(){
+  const [w,mean,refs]=VERSO[vPos];
+  $("vCount").textContent=`Palavra ${vPos+1} de ${VERSO.length}`;$("vWord").textContent=w;
+  $("vList").innerHTML=vShown?refs.map(([r,t])=>`<li><b>${esc(r)}</b>“${esc(t)}”</li>`).join(""):"";
+  $("vMean").textContent=vShown?mean:"";$("vShow").disabled=vShown;
+}
+$("vStart").onclick=()=>{vStop();vT0=Date.now();$("vClock").textContent="0:00";vTimer=setInterval(()=>{const s=Math.floor((Date.now()-vT0)/1000);$("vClock").textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`},250)};
+$("vShow").onclick=()=>{vStop();vShown=true;renderVerse()};
+$("vNext").onclick=()=>{vStop();$("vClock").textContent="0:00";vPos=(vPos+1)%VERSO.length;vShown=false;renderVerse()};
+$("full3").onclick=fs;
+
 /* navegação */
-function fs(){const d=document.documentElement;try{(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen())?.catch?.(()=>{})}catch(e){}}
+function fs(){/*tela cheia*/const d=document.documentElement;try{(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen())?.catch?.(()=>{})}catch(e){}}
 $("full").onclick=fs;$("full2").onclick=fs;
-$("back").onclick=$("back2").onclick=()=>{location.hash="inicio"};
+$("back").onclick=$("back2").onclick=$("back3").onclick=()=>{location.hash="inicio"};
 function route(){
   const h=location.hash.slice(1);
-  $("home").hidden=$("game").hidden=$("who").hidden=true;
+  $("home").hidden=$("game").hidden=$("who").hidden=$("verse").hidden=true;vStop();
   if(LISTS[h]){cur=h;used=load(h,[]);hidden=load(h+"-hide",false);$("game").hidden=false;renderList()}
   else if(h==="quem-sou-eu"){if(!order.length)shuffle();shown=1;revealed=false;$("who").hidden=false;renderWho()}
+  else if(h==="ache-o-verso"){vShown=false;$("vClock").textContent="0:00";$("verse").hidden=false;renderVerse()}
   else $("home").hidden=false;
   scrollTo(0,0);
 }
