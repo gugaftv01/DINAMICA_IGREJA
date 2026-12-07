@@ -81,6 +81,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .btn.proj{border-color:var(--gold);color:var(--gold)}
 .cloud{margin:-4px 0 12px;font-size:14px;font-weight:700;color:var(--soft)}.cloud::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#9aa;margin-right:8px}
 .cloud.ok{color:#1e7a4a}.cloud.ok::before{background:#22a35a}.cloud.off{color:#b3261e}.cloud.off::before{background:#d7263d}
+.sh{font:800 18px Cinzel,serif;margin:18px 0 8px}
+.plist .nm small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+.tsel{flex:none;min-height:48px;max-width:160px;font:inherit;font-size:15px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:4px 8px}
+.plist li.team{background:light-dark(#fff7df,#2a2412);border-color:light-dark(#f2dc9b,#5a4a1e)}
 .note.sl{text-align:left;margin:-6px 0 12px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;max-width:min(560px,92vw);background:#0d2a30;color:#fff;padding:14px 18px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);font-size:15px}
 /* telão (monitor 2) */
@@ -113,6 +117,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .tvscore ol{list-style:none;margin:0;padding:0;display:grid;gap:.9vh}
 .tvscore li{display:flex;align-items:center;gap:1vw;padding:.9vh 1vw;border-radius:.8vw;background:rgba(255,255,255,.08);font-size:1.6vw;font-weight:800}
 .tvscore li span{flex:1;overflow-wrap:anywhere}.tvscore li b{font-size:2.3vw;font-variant-numeric:tabular-nums}
+.tvscore{max-height:100%;overflow:hidden}.tvscore h2.m{margin-top:2.2vh;font-size:1.7vw}.tvscore ol.sm li{font-size:1.25vw;padding:.5vh .9vw}.tvscore ol.sm li b{font-size:1.7vw}
 .tvscore li.lead{background:#f2c14e;color:#0d2a30}
 .tvscore li.pop{animation:tvpop .7s}
 #tvTip{position:fixed;bottom:1.5vh;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:10px 20px;font-size:16px}
@@ -217,12 +222,21 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <h3>Placar</h3>
       <p class="note sl">O placar é o mesmo em todas as dinâmicas e aparece no monitor 2.</p>
       <p class="cloud" id="cloudSt">Conectando ao banco…</p>
+      <h4 class="sh">Equipes</h4>
+      <form id="tForm" class="addp">
+        <label for="tName" class="sr">Nome da equipe</label>
+        <input id="tName" placeholder="Nome da equipe (ex.: Equipe Azul)" maxlength="30" autocomplete="off">
+        <button class="big gold" type="submit">Criar equipe</button>
+      </form>
+      <ul id="tList" class="plist"></ul>
+      <h4 class="sh">Membros</h4>
       <form id="pForm" class="addp">
         <label for="pName" class="sr">Nome do membro</label>
         <input id="pName" placeholder="Nome do membro da igreja" maxlength="40" autocomplete="off">
         <button class="big gold" type="submit">Adicionar</button>
       </form>
       <ul id="pList" class="plist"></ul>
+      <p class="note sl" id="tHint" hidden>Escolha a equipe de cada membro: os pontos dele também somam para a equipe.</p>
       <div class="row"><button class="big" id="pZero" type="button">Zerar pontos</button></div>
     </div></div>
     <p class="note" id="vMean"></p>
@@ -354,20 +368,36 @@ $("vShow").onclick=()=>{vStop();vShown=true;renderVerse()};
 $("vNext").onclick=()=>{vStop();vT0=0;vStopAt=0;vPos=(vPos+1)%VERSO.length;vShown=false;renderVerse()};
 $("full3").onclick=fs;
 
-/* placar */
-let players=load("placar",[]);
+/* placar: membros e equipes */
+let players=load("placar",[]),teams=load("equipes",[]);
+const teamTotal=(t,ps=players)=>t.pts+ps.filter(p=>p.team===t.name).reduce((x,p)=>x+p.pts,0);
+function saveAll(){save("placar",players);save("equipes",teams);push()}
+const btns=(kind,i,name)=>`<button class="minus" data-k="${kind}" data-a="-1" data-i="${i}" aria-label="Tirar 1 ponto de ${esc(name)}">−</button><button class="plus" data-k="${kind}" data-a="1" data-i="${i}" aria-label="Dar 1 ponto para ${esc(name)}">+1</button><button class="del" data-k="${kind}" data-a="x" data-i="${i}" aria-label="Remover ${esc(name)}">×</button>`;
 function renderPlayers(){
+  const tt=teams.map(t=>teamTotal(t)),tmax=Math.max(0,...tt);
+  $("tList").innerHTML=teams.length?teams.map((t,i)=>{const n=players.filter(p=>p.team===t.name).length;
+    return `<li class="team${tmax>0&&tt[i]===tmax?" lead":""}"><span class="nm">${esc(t.name)}<small>${n?`${n} membro${n>1?"s":""} · `:""}${t.pts} ponto${t.pts===1?"":"s"} direto${t.pts===1?"":"s"}</small></span><span class="pt">${tt[i]}</span>${btns("t",i,t.name)}</li>`}).join("")
+    :`<li class="empty">Sem equipes. Crie se quiser jogar em grupos.</li>`;
   const max=Math.max(0,...players.map(p=>p.pts));
-  $("pList").innerHTML=players.length?players.map((p,i)=>`<li class="${max>0&&p.pts===max?"lead":""}"><span class="nm">${esc(p.name)}</span><span class="pt">${p.pts}</span><button class="minus" data-a="-1" data-i="${i}" aria-label="Tirar 1 ponto de ${esc(p.name)}">−</button><button class="plus" data-a="1" data-i="${i}" aria-label="Dar 1 ponto para ${esc(p.name)}">+1</button><button class="del" data-a="x" data-i="${i}" aria-label="Remover ${esc(p.name)}">×</button></li>`).join(""):`<li class="empty">Adicione os nomes de quem vai jogar.</li>`;publish();
+  const sel=(p,i)=>teams.length?`<select class="tsel" data-i="${i}" aria-label="Equipe de ${esc(p.name)}"><option value="">Sem equipe</option>${teams.map(t=>`<option${t.name===p.team?" selected":""}>${esc(t.name)}</option>`).join("")}</select>`:"";
+  $("pList").innerHTML=players.length?players.map((p,i)=>`<li class="${max>0&&p.pts===max?"lead":""}"><span class="nm">${esc(p.name)}</span><span class="pt">${p.pts}</span>${sel(p,i)}${btns("p",i,p.name)}</li>`).join(""):`<li class="empty">Adicione os nomes de quem vai jogar.</li>`;
+  $("tHint").hidden=!(teams.length&&players.length);
+  publish();
 }
-$("pForm").addEventListener("submit",e=>{e.preventDefault();const n=$("pName").value.trim();if(!n)return;players.push({name:n,pts:0});save("placar",players);push();$("pName").value="";$("pName").focus();renderPlayers()});
-$("pList").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;const i=+b.dataset.i,a=b.dataset.a;
-  if(a==="x"){if(b.dataset.c){players.splice(i,1)}else{b.dataset.c=1;b.textContent="Remover?";return}}
-  else players[i].pts=Math.max(0,players[i].pts+(+a));
-  save("placar",players);push();renderPlayers()});
+$("tForm").addEventListener("submit",e=>{e.preventDefault();const n=$("tName").value.trim();if(!n)return;
+  if(teams.some(t=>t.name.toLowerCase()===n.toLowerCase())){toast("Já existe uma equipe com esse nome.");return}
+  teams.push({name:n,pts:0});saveAll();$("tName").value="";$("tName").focus();renderPlayers()});
+$("pForm").addEventListener("submit",e=>{e.preventDefault();const n=$("pName").value.trim();if(!n)return;players.push({name:n,pts:0,team:""});saveAll();$("pName").value="";$("pName").focus();renderPlayers()});
+function onScore(e){const b=e.target.closest("button[data-a]");if(!b)return;const i=+b.dataset.i,a=b.dataset.a,arr=b.dataset.k==="t"?teams:players;
+  if(a==="x"){if(!b.dataset.c){b.dataset.c=1;b.textContent="Remover?";return}
+    const [gone]=arr.splice(i,1);if(arr===teams)players.forEach(p=>{if(p.team===gone.name)p.team=""})}
+  else arr[i].pts=Math.max(0,arr[i].pts+(+a));
+  saveAll();renderPlayers()}
+$("tList").addEventListener("click",onScore);$("pList").addEventListener("click",onScore);
+$("pList").addEventListener("change",e=>{const s2=e.target.closest(".tsel");if(!s2)return;players[+s2.dataset.i].team=s2.value;saveAll();renderPlayers()});
 let zeroT=0;
 $("pZero").onclick=()=>{const b=$("pZero");if(!zeroT){b.textContent="Toque de novo para zerar";zeroT=setTimeout(()=>{zeroT=0;b.textContent="Zerar pontos"},2500);return}
-  clearTimeout(zeroT);zeroT=0;b.textContent="Zerar pontos";players.forEach(p=>p.pts=0);save("placar",players);push();renderPlayers()};
+  clearTimeout(zeroT);zeroT=0;b.textContent="Zerar pontos";players.forEach(p=>p.pts=0);teams.forEach(t=>t.pts=0);saveAll();renderPlayers()};
 renderPlayers();
 
 /* placar no banco (Firebase Firestore, projeto dinamica-igreja) */
@@ -375,19 +405,25 @@ const FB_URL="https://firestore.googleapis.com/v1/projects/dinamica-igreja/datab
 let pending=0,pushQ=Promise.resolve(),seeded=false,cloudOk=null;
 function setCloud(ok){if(ok===cloudOk)return;cloudOk=ok;const el=$("cloudSt");el.className="cloud "+(ok?"ok":"off");
   el.textContent=ok?"Placar online: aparece igual em todos os aparelhos.":"Sem conexão com o banco: o placar está salvo só neste aparelho."}
-const toFs=list=>({fields:{jogadores:{arrayValue:{values:list.map(p=>({mapValue:{fields:{name:{stringValue:String(p.name)},pts:{integerValue:String(p.pts|0)}}}}))}},atualizado:{integerValue:String(Date.now())}}});
-const fromFs=d=>((d&&d.fields&&d.fields.jogadores&&d.fields.jogadores.arrayValue&&d.fields.jogadores.arrayValue.values)||[])
-  .map(x=>{const f=(x.mapValue&&x.mapValue.fields)||{};return {name:String((f.name&&f.name.stringValue)||""),pts:Math.max(0,parseInt((f.pts&&f.pts.integerValue)||0,10)||0)}}).filter(p=>p.name);
-function push(){pending++;const body=JSON.stringify(toFs(players));
+const fsItem=(p,tipo)=>({mapValue:{fields:{name:{stringValue:String(p.name)},pts:{integerValue:String(p.pts|0)},tipo:{stringValue:tipo},equipe:{stringValue:String(p.team||"")}}}});
+const toFs=()=>({fields:{jogadores:{arrayValue:{values:[...teams.map(t=>fsItem(t,"equipe")),...players.map(p=>fsItem(p,"membro"))]}},atualizado:{integerValue:String(Date.now())}}});
+function fromFs(d){const out={players:[],teams:[]};
+  for(const x of ((d&&d.fields&&d.fields.jogadores&&d.fields.jogadores.arrayValue&&d.fields.jogadores.arrayValue.values)||[])){
+    const f=(x.mapValue&&x.mapValue.fields)||{},str=k=>String((f[k]&&f[k].stringValue)||""),name=str("name");if(!name)continue;
+    const pts=Math.max(0,parseInt((f.pts&&f.pts.integerValue)||0,10)||0);
+    if(str("tipo")==="equipe")out.teams.push({name,pts});else out.players.push({name,pts,team:str("equipe")})}
+  return out}
+const norm=()=>JSON.stringify({players:players.map(p=>({name:p.name,pts:p.pts,team:p.team||""})),teams:teams.map(t=>({name:t.name,pts:t.pts}))});
+function push(){pending++;const body=JSON.stringify(toFs());
   pushQ=pushQ.then(()=>fetch(FB_URL,{method:"PATCH",headers:{"content-type":"application/json"},body}).then(r=>setCloud(r.ok)).catch(()=>setCloud(false))).finally(()=>{pending--});}
 async function pull(){
   if(pending)return;
   try{const r=await fetch(FB_URL,{cache:"no-store"});
     if(r.status===404){setCloud(true);if(!seeded){seeded=true;if(players.length&&!TV)push()}return}
     if(!r.ok)throw 0;
-    const list=fromFs(await r.json());setCloud(true);seeded=true;if(pending)return;
-    if(JSON.stringify(list)!==JSON.stringify(players.map(p=>({name:p.name,pts:p.pts})))){players=list;save("placar",players);
-      if(TV){tvState=tvState||{view:"home"};tvState.players=players;renderTV()}else renderPlayers()}
+    const got=fromFs(await r.json());setCloud(true);seeded=true;if(pending)return;
+    if(JSON.stringify(got)!==norm()){players=got.players;teams=got.teams;save("placar",players);save("equipes",teams);
+      if(TV){tvState=tvState||{view:"home"};tvState.players=players;tvState.teams=teams;renderTV()}else{remoteRender=true;try{renderPlayers()}finally{remoteRender=false}}}
   }catch(e){setCloud(false)}
 }
 pull();setInterval(pull,2000);
@@ -415,10 +451,15 @@ function route(){
 /* sincronização com o monitor 2 */
 function publish(){
   if(TV||!started)return;
-  const st={view,cur,used,hidden,mix,perm,tvOn,who:order.length?{i:order[pos],pos,shown,revealed}:null,verse:{pos:vPos,shown:vShown,t0:vT0,stop:vStopAt},players,ts:Date.now()};
+  const st={view,cur,used,hidden,mix,perm,tvOn,who:order.length?{i:order[pos],pos,shown,revealed}:null,verse:{pos:vPos,shown:vShown,t0:vT0,stop:vStopAt},players,teams,ts:Date.now()};
   save("live",st);try{bc&&bc.postMessage(st)}catch(e){}
+  if(!userActed||remoteRender)return;
   clearTimeout(publish.t);publish.t=setTimeout(()=>pushLive(st),250);
 }
+/* só o aparelho em que alguém mexe manda o estado para o telão */
+let userActed=false,remoteRender=false;
+["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,()=>{userActed=true},true));
+addEventListener("hashchange",()=>{if(userActed)publish()});
 /* estado do telão no banco: permite abrir a tela 2 em outro aparelho */
 const LIVE_URL=FB_URL.replace("placar/atual","telao/atual");
 function pushLive(st){const body=JSON.stringify({fields:{estado:{stringValue:JSON.stringify(st)},atualizado:{integerValue:String(st.ts)}}});
@@ -469,10 +510,13 @@ function renderTV(){
     body=`<div class="tvhome">${document.querySelector(".logo").outerHTML}<h1 class="brand">DINÂMICA<small>IGREJA</small></h1></div>`;
   }
   $("tvTitle").textContent=title;$("tvCount").textContent=count;$("tvMain").innerHTML=body;
-  const ps=(s.players||[]).map((p,i)=>({...p,i})).sort((a,b)=>b.pts-a.pts),max=ps.length?ps[0].pts:0,oldP=tvPrev.players||{};
-  $("tvScore").hidden=!ps.length||s.tvOn===false;
-  $("tvScore").innerHTML=`<h2>Placar</h2><ol>`+ps.map(p=>`<li class="${max>0&&p.pts===max?"lead":""}${oldP[p.name]!=null&&oldP[p.name]<p.pts?" pop":""}"><span>${esc(p.name)}</span><b>${p.pts}</b></li>`).join("")+`</ol>`;
-  tvPrev.players=Object.fromEntries(ps.map(p=>[p.name,p.pts]));
+  const ps=(s.players||[]).map(p=>({...p})).sort((a,b)=>b.pts-a.pts),max=ps.length?ps[0].pts:0,oldP=tvPrev.players||{};
+  const ts=(s.teams||[]).map(t=>({name:t.name,pts:teamTotal(t,s.players||[])})).sort((a,b)=>b.pts-a.pts),tmax=ts.length?ts[0].pts:0,oldT=tvPrev.teams||{};
+  const row=(p,m,old)=>`<li class="${m>0&&p.pts===m?"lead":""}${old[p.name]!=null&&old[p.name]<p.pts?" pop":""}"><span>${esc(p.name)}</span><b>${p.pts}</b></li>`;
+  $("tvScore").hidden=!(ps.length||ts.length)||s.tvOn===false;
+  $("tvScore").innerHTML=(ts.length?`<h2>Equipes</h2><ol>${ts.map(t=>row(t,tmax,oldT)).join("")}</ol>`:"")+
+    (ps.length?`<h2${ts.length?' class="m"':""}>${ts.length?"Membros":"Placar"}</h2><ol${ts.length?' class="sm"':""}>${ps.map(p=>row(p,ts.length?0:max,oldP)).join("")}</ol>`:"");
+  tvPrev.players=Object.fromEntries(ps.map(p=>[p.name,p.pts]));tvPrev.teams=Object.fromEntries(ts.map(t=>[t.name,t.pts]));
 }
 if(TV){
   document.title="Telão · Dinâmica Igreja";
