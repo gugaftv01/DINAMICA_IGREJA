@@ -1,0 +1,90 @@
+# HANDOFF: Dinâmica Igreja (07/12/2026)
+
+## 1. Objetivo
+- Um site de uma página só com 7 dinâmicas bíblicas para a igreja IASD Primavera. Ele é usado no culto, num computador ligado a um projetor com a tela estendida: o operador clica na tela 1 e o "telão" (monitor 2) mostra tudo para a igreja ao vivo.
+- **Está pronto quando:** cada dinâmica funciona no celular e no computador, e tudo o que se marca ou pontua aparece no monitor 2 na hora. O site no ar é https://gugaftv01.github.io/DINAMICA_IGREJA/
+
+## 2. Estado atual
+**Tudo o que foi pedido está feito, testado e publicado.** O commit `f410095` está no `main` e no ramo `claude/dinamicas-igreja`, que estão iguais.
+
+A página inteira é o arquivo `index.html`: HTML, CSS e JS num arquivo só, sem build e sem dependências, só a fonte do Google Fonts.
+
+- **Tela inicial:** logo em SVG inline (Bíblia aberta com fita vermelha e raios dourados) com o título "DINÂMICA IGREJA", o botão "Projetar no monitor 2" e 7 cartões.
+- **As dinâmicas e seus endereços:**
+
+  | Dinâmica | Endereço |
+  |---|---|
+  | 1 Livros da Bíblia (66) | `#livros` |
+  | 2 Pragas do Egito (10) | `#pragas` |
+  | 3 12 Discípulos | `#discipulos` |
+  | 4 10 Mandamentos | `#mandamentos` |
+  | 5 Quem sou eu? (21 personagens, 4 dicas cada, ordem aleatória) | `#quem-sou-eu` |
+  | 6 Profetas (33 nomes em 4 grupos, inclui "Ellen G. White" no grupo "Dom profético na Igreja Adventista") | `#profetas` |
+  | 7 Ache o verso (Mulher, Dragão, 666, Besta, Igreja, Jesus, com cronômetro) | `#ache-o-verso` |
+
+- **Dinâmicas de lista (1, 2, 3, 4 e 6):** tocar num item deixa ele vermelho e tocar de novo desmarca. Botões:
+  - Desfazer.
+  - Recomeçar (pede 2 toques).
+  - "Esconder nomes no telão": no telão, o que não foi falado aparece só como "?", sem número.
+  - "Embaralhar no telão": ordem aleatória no telão, sem os grupos. Cada vez que liga, embaralha de novo.
+  - Na tela do operador, os nomes sempre aparecem em ordem. Quando o telão está escondendo, os não falados ficam clarinhos, e uma faixa amarela (`#gInfo`) avisa o que está ativo no telão.
+- **Placar global:** é o mesmo em todas as dinâmicas, menos na tela inicial. Tem campo para nome, botões +1 e −, × para remover (pede 2 toques) e "Zerar pontos" (pede 2 toques). É um único `<div id="score">`, que `route()` move para o `.slot` da seção visível.
+- **Monitor 2:**
+  - O botão `[data-proj]` abre `index.html?telao` numa janela nova.
+  - Se o navegador permitir `getScreenDetails`, a janela já abre posicionada no outro monitor.
+  - A janela do telão lê o estado por `BroadcastChannel("dinamica-igreja")` e pelo evento `storage` da chave `din-live`.
+  - O botão `[data-tvtoggle]` ("Telão: mostrando" / "Telão: pausado") faz o telão mostrar só a logo.
+- **Cópia no Claude:** existe um artefato com o mesmo `index.html`: https://claude.ai/artifact/CbAjPjNBFKbC7BG7Kx9o3S (slug `5dd9cf70-ee22-458d-8f03-2b92d4a766f5`, última versão `1796588118-666e`). Ali o monitor 2 não funciona, porque a moldura bloqueia `window.open`.
+- **Nada ficou pela metade.**
+- **Próximo passo:** perguntar ao usuário o que ele quer. Sugestões já oferecidas e ainda sem resposta:
+  - mais palavras no "Ache o verso" (Selo, Cordeiro, Sábado, Babilônia, Três anjos);
+  - placar por equipes;
+  - deixar "Esconder" e "Embaralhar" ligados por padrão (hoje começam desligados).
+
+## 3. Erros (o que não repetir)
+- **Não dá para ativar o GitHub Pages pela API:** `gh api -X POST repos/.../pages` responde 403, "Access to this GitHub API path is not permitted through this proxy". O usuário ativou à mão (Settings, Pages, Deploy from a branch, `main`, `/ (root)`).
+- **O MCP do GitHub não conecta** (ERR_PROXY_TUNNEL). Use o `git` com a URL de clone que o `add_repo` devolve.
+- **O proxy bloqueia o `curl` para `*.github.io`** (CONNECT 403). Para conferir o site no ar, use `firecrawl_scrape` com `maxAge: 0`.
+- **Ao enviar, o GitHub avisa "This repository moved. Please use the new location: https://github.com/gugaftv01/DINAMICA_IGREJA.git".** O push funciona mesmo assim. O nome com maiúsculas é o oficial.
+- **Armadilha de JS:** tudo fica dentro de um bloco `{ }`. Variáveis com `let`/`const` usadas por funções chamadas cedo (`TV`, `bc`, `started`) precisam ficar declaradas logo depois de `save`. Antes disso dá erro de TDZ: `renderPlayers()` chama `publish()` antes de `route()`.
+- **Armadilha de CSS:** regra genérica como `.card span{}` pega também o `<span class="num">`. Use classes específicas (`.card .d`).
+- **No telão de Livros, "Tessalonicenses" fica no limite da largura:** 7 colunas, fonte 1.3vw. Não aumente a fonte nem o número de colunas.
+- **Bugs abertos:** nenhum conhecido. **[VERIFICAR]** os trechos de versos do Ache o verso (versão ARA) foram escritos de memória. O usuário foi avisado para conferir na Bíblia.
+
+## 4. Acertos (o que manter)
+- **Publicar direto no `main`:** o usuário pediu "Pode publicar". O fluxo é commit no ramo `claude/dinamicas-igreja` e depois push desse ramo para `main` (`git push origin claude/dinamicas-igreja:main`). O GitHub Pages atualiza sozinho em 1 ou 2 minutos.
+- **Sempre republicar o artefato também** (`publish_files` com o slug e a `base_version` mais recente).
+- **Um arquivo só (`index.html`)**, sem frameworks, para funcionar no GitHub Pages e offline.
+- **O estado fica no `localStorage` do aparelho**, com prefixo `din-`:
+  - `din-<lista>`: índices marcados, em ordem, para o Desfazer;
+  - `din-<lista>-hide`, `din-<lista>-mix`, `din-<lista>-perm`: opções de esconder e embaralhar, e a ordem embaralhada;
+  - `din-placar`: `[{name, pts}]`;
+  - `din-tvon`: telão ligado ou pausado;
+  - `din-live`: estado completo enviado para o telão.
+- **Os dados ficam em arrays no topo do script:** `LISTS` (cada lista com `n`, `title`, `desc`, `w`, `big` e `tv:[colunas, fonte, altura]` para o telão), `VERSO` e `WHO`. Para acrescentar uma dinâmica de lista, basta uma entrada em `LISTS`. O menu é montado sozinho, em ordem por `n`.
+- **Toda função `render*` termina chamando `publish()`.** Nada é enviado antes de `started=true`, e a janela do telão (`?telao`) nunca envia nada.
+- **Visual:** verde-azulado escuro `#0e3b43`, dourado `#f2c14e` e vermelho `#d7263d`, que é só para "já falado". Fontes Cinzel (títulos) e Nunito Sans. O telão usa unidades vw/vh, pensado para 1920×1080.
+- **Preferências do usuário:**
+  - escreve em português, de forma informal, muitas vezes pelo celular (app do Claude no iOS);
+  - quer explicações simples, sem termos técnicos;
+  - quer as coisas publicadas e funcionando, não só o código;
+  - ações destrutivas devem pedir 2 toques;
+  - no telão, nada pode dar dica da ordem (decoreba);
+  - conteúdo com visão adventista (IASD).
+
+## 5. Arquivos e comandos
+- `index.html`: o site inteiro, com 463 linhas.
+- `README.md`: só o título.
+- `HANDOFF.md`: este arquivo.
+- **Repositório:** `gugaftv01/DINAMICA_IGREJA` (público). Para baixar numa sessão nova, rode `add_repo` com owner `gugaftv01` e repo `DINAMICA_IGREJA`, e depois `git clone --depth 1 https://github.com/gugaftv01/dinamica_igreja /home/user/dinamica_igreja`.
+- **Testar** (o Playwright e o Chromium já vêm instalados): sirva o arquivo por HTTP, porque o `BroadcastChannel` precisa de origem real. Exemplo: `python3 -m http.server 8765 -d /home/user/dinamica_igreja`. Depois, num script Node com `require('playwright')`:
+  1. abra `http://localhost:8765/#livros` como operador;
+  2. clique em `#game [data-proj]` e capture a janela nova com `ctx.waitForEvent('page')`;
+  3. clique em `.tile[data-k="0"]` e confira `.tvt.used` na janela do telão;
+  4. escute `pageerror` nas duas páginas.
+- **Publicar:**
+  1. `git add index.html && git commit -m "..."` (no fim da mensagem, as linhas de atribuição pedidas pelo ambiente);
+  2. `git -c push.negotiate=true push origin claude/dinamicas-igreja`;
+  3. `git -c push.negotiate=true push origin claude/dinamicas-igreja:main`;
+  4. `publish_files` com slug `5dd9cf70-ee22-458d-8f03-2b92d4a766f5`, `base_version` = última versão (hoje `1796588118-666e`) e `files: [{as: "index.html", path: "/home/user/dinamica_igreja/index.html"}]`.
+- **Conferir no ar:** `firecrawl_scrape` em https://gugaftv01.github.io/DINAMICA_IGREJA/ com `maxAge: 0`.
