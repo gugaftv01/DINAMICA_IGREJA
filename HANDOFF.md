@@ -35,7 +35,7 @@ A página inteira é o arquivo `index.html`: HTML, CSS e JS num arquivo só, sem
   - Se o navegador permitir `getScreenDetails`, a janela já abre posicionada no outro monitor.
   - A janela do telão lê o estado por `BroadcastChannel("dinamica-igreja")` e pelo evento `storage` da chave `din-live`.
   - O botão `[data-tvtoggle]` ("Telão: mostrando" / "Telão: pausado") faz o telão mostrar só a logo.
-- **Cópia no Claude:** existe um artefato com o mesmo `index.html`: https://claude.ai/artifact/CbAjPjNBFKbC7BG7Kx9o3S (slug `5dd9cf70-ee22-458d-8f03-2b92d4a766f5`, última versão `1796588118-666e`). Ali o monitor 2 não funciona, porque a moldura bloqueia `window.open`.
+- **Cópia no Claude:** existe um artefato com o mesmo `index.html`: https://claude.ai/artifact/CbAjPjNBFKbC7BG7Kx9o3S (slug `5dd9cf70-ee22-458d-8f03-2b92d4a766f5`, última versão `1796604695-24a1`). Ali o monitor 2 não funciona, porque a moldura bloqueia `window.open`.
 - **Nada ficou pela metade.**
 - **Próximo passo:** perguntar ao usuário o que ele quer. Sugestões já oferecidas e ainda sem resposta:
   - mais palavras no "Ache o verso" (Selo, Cordeiro, Sábado, Babilônia, Três anjos);
@@ -86,5 +86,5 @@ A página inteira é o arquivo `index.html`: HTML, CSS e JS num arquivo só, sem
   1. `git add index.html && git commit -m "..."` (no fim da mensagem, as linhas de atribuição pedidas pelo ambiente);
   2. `git -c push.negotiate=true push origin claude/dinamicas-igreja`;
   3. `git -c push.negotiate=true push origin claude/dinamicas-igreja:main`;
-  4. `publish_files` com slug `5dd9cf70-ee22-458d-8f03-2b92d4a766f5`, `base_version` = última versão (hoje `1796588118-666e`) e `files: [{as: "index.html", path: "/home/user/dinamica_igreja/index.html"}]`.
+  4. `publish_files` com slug `5dd9cf70-ee22-458d-8f03-2b92d4a766f5`, `base_version` = última versão (hoje `1796604695-24a1`) e `files: [{as: "index.html", path: "/home/user/dinamica_igreja/index.html"}]`.
 - **Conferir no ar:** `firecrawl_scrape` em https://gugaftv01.github.io/DINAMICA_IGREJA/ com `maxAge: 0`.
