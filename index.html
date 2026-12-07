@@ -44,8 +44,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .tile{min-height:var(--h,58px);padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--tile);color:var(--ink);font-weight:800;font-size:var(--fs,17px);line-height:1.2;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;transition:background .2s,transform .1s}
 .tile:active{transform:scale(.97)}
 .tile i{font-style:normal;color:var(--soft);font-size:.8em}
-.tile.used{background:var(--red);border-color:var(--red);color:#fff;animation:pop .3s}
-.tile.used i{color:#ffd6dc}
+.tile.used{background:#1f9d55;border-color:#1f9d55;color:#fff;animation:pop .3s}
+.tile.used i{color:#d5f5e3}
 @keyframes pop{50%{transform:scale(1.06)}}
 .who{max-width:760px;margin:0 auto}
 .stage{background:var(--deep);color:#fff;border-radius:22px;padding:clamp(20px,4vw,40px);text-align:center}
@@ -98,13 +98,19 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .tvgrid{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:.7vw}
 .tvt{min-height:var(--th);padding:.3vw .3vw;border-radius:.8vw;background:rgba(255,255,255,.09);border:.15vw solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;gap:.6vw;text-align:center;font-weight:800;font-size:var(--f);line-height:1.15}
 .tvt i{font-style:normal;opacity:.6;font-size:.8em}
-.tvt.used{background:#d7263d;border-color:#ff7a8a}
+.tvt.used{background:#1f9d55;border-color:#6fe0a0}
+.tvt.hold{visibility:hidden}
 .tvt.pop{animation:tvpop .7s}
-@keyframes tvpop{0%{transform:scale(1)}40%{transform:scale(1.15);box-shadow:0 0 3vw #ff7a8a}100%{transform:scale(1)}}
+@keyframes tvpop{0%{transform:scale(1)}40%{transform:scale(1.15);box-shadow:0 0 3vw #6fe0a0}100%{transform:scale(1)}}
 .tvhome{text-align:center}.tvhome .logo{width:28vw}.tvhome .brand{font-size:7vw}
 .tvc{text-align:center}
 .tvwait{text-align:center;font-size:2.4vw;color:#cfe3e1;opacity:.7}
 .tvq{font:800 16vw/1 Cinzel,serif;color:#f2c14e}
+.tvwho{font:800 9vw/1.02 Cinzel,serif;color:#f2c14e;text-shadow:0 .6vw 2.5vw rgba(0,0,0,.45);margin-bottom:1vh}
+.spotbg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:29;animation:fadein .3s}
+.spot{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;background:#1f9d55;border:.3vw solid #6fe0a0;color:#fff;font:800 8vw/1.05 "Nunito Sans",sans-serif;padding:3vh 5vw;border-radius:2vw;box-shadow:0 2vw 6vw rgba(0,0,0,.5);text-align:center;max-width:90vw;animation:spotin .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes spotin{from{transform:translate(-50%,-50%) scale(.2);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@keyframes fadein{from{opacity:0}}
 .tvans{font:800 6.5vw/1.05 Cinzel,serif;margin:1vh 0}
 .tvref{font-size:2vw;color:#cfe3e1}
 .tvsmall{font-size:2.2vw;color:#cfe3e1}
@@ -500,6 +506,23 @@ if(bc&&!TV)bc.onmessage=e=>{if(e.data==="ola")publish()};
 
 /* tela do telão */
 let tvState=null,tvPrev={},tvTick=0;
+/* destaque: o nome clicado aparece grande no meio e depois vai para o lugar dele */
+let flying=new Set(),spotNext=null,spotCur=null;
+function endSpot(){if(!spotCur)return;const c=spotCur;spotCur=null;clearTimeout(c.t);c.el.remove();c.bg.remove();flying.delete(c.id);
+  const t=document.querySelector(`.tvt[data-k="${c.k}"]`);if(t){t.classList.remove("hold");t.classList.add("pop")}}
+function spotlight(sp){
+  endSpot();
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){flying.delete(sp.id);const t=document.querySelector(`.tvt[data-k="${sp.k}"]`);if(t)t.classList.remove("hold");return}
+  const bg=document.createElement("div");bg.className="spotbg";const el=document.createElement("div");el.className="spot";el.textContent=sp.text;
+  $("tv").append(bg,el);spotCur={...sp,el,bg};const me=spotCur;
+  me.t=setTimeout(()=>{if(spotCur!==me)return;const t=document.querySelector(`.tvt[data-k="${sp.k}"]`);
+    if(!t){bg.animate([{opacity:1},{opacity:0}],{duration:300,fill:"forwards"});el.animate([{opacity:1},{opacity:0}],{duration:300,fill:"forwards"}).onfinish=endSpot;return}
+    const a=el.getBoundingClientRect(),b=t.getBoundingClientRect();
+    const dx=(b.left+b.width/2)-(a.left+a.width/2),dy=(b.top+b.height/2)-(a.top+a.height/2),sc=Math.min(b.width/a.width,b.height/a.height);
+    bg.animate([{opacity:1},{opacity:0}],{duration:650,fill:"forwards"});
+    el.animate([{transform:"translate(-50%,-50%) scale(1)"},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(${sc})`}],{duration:700,easing:"cubic-bezier(.55,0,.25,1)",fill:"forwards"}).onfinish=()=>{if(spotCur===me)endSpot()};
+  },1400);
+}
 function renderTV(){
   const s=tvState||{view:"home",players:[]};
   let title="",count="",body="";
@@ -510,12 +533,14 @@ function renderTV(){
     title=`Dinâmica ${L.n} · ${L.title}`;const tot=L.groups.reduce((a,g)=>a+g.items.length,0);count=`${u.size} falados · ${tot-u.size} disponíveis`;
     const all=L.groups.flatMap(g=>g.items),said=(s.used||[]).filter(k=>all[k]!=null),n=said.length;
     const [gc,gf,gh]=n<=8?[Math.min(c,4),"2.8vw","14vh"]:n<=20?[Math.max(c,5),"2vw","9vh"]:[c,f,th];
-    body=n?`<div class="tvgrid" style="--c:${gc};--f:${gf};--th:${gh}">`+said.map(k=>`<div class="tvt used${!old.has(k)&&tvPrev[key]?" pop":""}">${esc(all[k])}</div>`).join("")+`</div>`
+    const fresh=tvPrev[key]?said.filter(k=>!old.has(k)):[];
+    if(fresh.length){const k=fresh[fresh.length-1];spotNext={id:key+":"+k,k,text:all[k]};flying.add(spotNext.id)}
+    body=n?`<div class="tvgrid" style="--c:${gc};--f:${gf};--th:${gh}">`+said.map(k=>`<div class="tvt used${flying.has(key+":"+k)?" hold":""}" data-k="${k}">${esc(all[k])}</div>`).join("")+`</div>`
       :`<p class="tvwait">Os nomes falados vão aparecer aqui</p>`;
     tvPrev[key]=[...u];
   }else if(s.view==="who"&&s.who){
     const [name,ref,hints]=WHO[s.who.i];title="Dinâmica 5 · Quem sou eu?";count=`Personagem ${s.who.pos+1} de ${WHO.length}`;
-    body=`<div class="tvc">${s.who.revealed?`<div class="tvans">${esc(name)}</div><div class="tvref">${esc(ref)}</div>`:`<div class="tvq">?</div>`}<ol class="tvlist">`+
+    body=`<div class="tvc">${s.who.revealed?`<div class="tvans">${esc(name)}</div><div class="tvref">${esc(ref)}</div>`:`<div class="tvwho">Quem sou eu?</div>`}<ol class="tvlist">`+
       hints.map((h,i)=>i<s.who.shown||s.who.revealed?`<li><b>Dica ${i+1}</b>${esc(h)}</li>`:"").join("")+`</ol></div>`;
   }else if(s.view==="verse"&&s.verse){
     const [w,mean,refs]=VERSO[s.verse.pos];title="Dinâmica 7 · Ache o verso";count=`Palavra ${s.verse.pos+1} de ${VERSO.length}`;
@@ -526,6 +551,7 @@ function renderTV(){
     body=`<div class="tvhome">${document.querySelector(".logo").outerHTML}<h1 class="brand">DINÂMICA<small>IGREJA</small></h1></div>`;
   }
   $("tvTitle").textContent=title;$("tvCount").textContent=count;$("tvMain").innerHTML=body;
+  if(spotNext){const sp=spotNext;spotNext=null;spotlight(sp)}
   const ps=(s.players||[]).map(p=>({...p})).sort((a,b)=>b.pts-a.pts),max=ps.length?ps[0].pts:0,oldP=tvPrev.players||{};
   const ts=(s.teams||[]).map(t=>({name:t.name,pts:teamTotal(t,s.players||[])})).sort((a,b)=>b.pts-a.pts),tmax=ts.length?ts[0].pts:0,oldT=tvPrev.teams||{};
   const row=(p,m,old)=>`<li class="${m>0&&p.pts===m?"lead":""}${old[p.name]!=null&&old[p.name]<p.pts?" pop":""}"><span>${esc(p.name)}</span><b>${p.pts}</b></li>`;
