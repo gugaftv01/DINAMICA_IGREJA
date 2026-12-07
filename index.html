@@ -79,6 +79,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .projrow{max-width:1100px;margin:0 auto 22px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 .projrow span{flex:1 1 260px;color:var(--soft);font-size:15px}
 .btn.proj{border-color:var(--gold);color:var(--gold)}
+.cloud{margin:-4px 0 12px;font-size:14px;font-weight:700;color:var(--soft)}.cloud::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#9aa;margin-right:8px}
+.cloud.ok{color:#1e7a4a}.cloud.ok::before{background:#22a35a}.cloud.off{color:#b3261e}.cloud.off::before{background:#d7263d}
 .note.sl{text-align:left;margin:-6px 0 12px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;max-width:min(560px,92vw);background:#0d2a30;color:#fff;padding:14px 18px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);font-size:15px}
 /* telão (monitor 2) */
@@ -214,6 +216,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <div class="slot"><div class="score" id="score">
       <h3>Placar</h3>
       <p class="note sl">O placar é o mesmo em todas as dinâmicas e aparece no monitor 2.</p>
+      <p class="cloud" id="cloudSt">Conectando ao banco…</p>
       <form id="pForm" class="addp">
         <label for="pName" class="sr">Nome do membro</label>
         <input id="pName" placeholder="Nome do membro da igreja" maxlength="40" autocomplete="off">
@@ -357,15 +360,37 @@ function renderPlayers(){
   const max=Math.max(0,...players.map(p=>p.pts));
   $("pList").innerHTML=players.length?players.map((p,i)=>`<li class="${max>0&&p.pts===max?"lead":""}"><span class="nm">${esc(p.name)}</span><span class="pt">${p.pts}</span><button class="minus" data-a="-1" data-i="${i}" aria-label="Tirar 1 ponto de ${esc(p.name)}">−</button><button class="plus" data-a="1" data-i="${i}" aria-label="Dar 1 ponto para ${esc(p.name)}">+1</button><button class="del" data-a="x" data-i="${i}" aria-label="Remover ${esc(p.name)}">×</button></li>`).join(""):`<li class="empty">Adicione os nomes de quem vai jogar.</li>`;publish();
 }
-$("pForm").addEventListener("submit",e=>{e.preventDefault();const n=$("pName").value.trim();if(!n)return;players.push({name:n,pts:0});save("placar",players);$("pName").value="";$("pName").focus();renderPlayers()});
+$("pForm").addEventListener("submit",e=>{e.preventDefault();const n=$("pName").value.trim();if(!n)return;players.push({name:n,pts:0});save("placar",players);push();$("pName").value="";$("pName").focus();renderPlayers()});
 $("pList").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;const i=+b.dataset.i,a=b.dataset.a;
   if(a==="x"){if(b.dataset.c){players.splice(i,1)}else{b.dataset.c=1;b.textContent="Remover?";return}}
   else players[i].pts=Math.max(0,players[i].pts+(+a));
-  save("placar",players);renderPlayers()});
+  save("placar",players);push();renderPlayers()});
 let zeroT=0;
 $("pZero").onclick=()=>{const b=$("pZero");if(!zeroT){b.textContent="Toque de novo para zerar";zeroT=setTimeout(()=>{zeroT=0;b.textContent="Zerar pontos"},2500);return}
-  clearTimeout(zeroT);zeroT=0;b.textContent="Zerar pontos";players.forEach(p=>p.pts=0);save("placar",players);renderPlayers()};
+  clearTimeout(zeroT);zeroT=0;b.textContent="Zerar pontos";players.forEach(p=>p.pts=0);save("placar",players);push();renderPlayers()};
 renderPlayers();
+
+/* placar no banco (Firebase Firestore, projeto dinamica-igreja) */
+const FB_URL="https://firestore.googleapis.com/v1/projects/dinamica-igreja/databases/(default)/documents/placar/atual?key=AIzaSyAnaFkM7z1zUAaBirRyHxCOZlUe22QAbYs";
+let pending=0,pushQ=Promise.resolve(),seeded=false,cloudOk=null;
+function setCloud(ok){if(ok===cloudOk)return;cloudOk=ok;const el=$("cloudSt");el.className="cloud "+(ok?"ok":"off");
+  el.textContent=ok?"Placar online: aparece igual em todos os aparelhos.":"Sem conexão com o banco: o placar está salvo só neste aparelho."}
+const toFs=list=>({fields:{jogadores:{arrayValue:{values:list.map(p=>({mapValue:{fields:{name:{stringValue:String(p.name)},pts:{integerValue:String(p.pts|0)}}}}))}},atualizado:{integerValue:String(Date.now())}}});
+const fromFs=d=>((d&&d.fields&&d.fields.jogadores&&d.fields.jogadores.arrayValue&&d.fields.jogadores.arrayValue.values)||[])
+  .map(x=>{const f=(x.mapValue&&x.mapValue.fields)||{};return {name:String((f.name&&f.name.stringValue)||""),pts:Math.max(0,parseInt((f.pts&&f.pts.integerValue)||0,10)||0)}}).filter(p=>p.name);
+function push(){pending++;const body=JSON.stringify(toFs(players));
+  pushQ=pushQ.then(()=>fetch(FB_URL,{method:"PATCH",headers:{"content-type":"application/json"},body}).then(r=>setCloud(r.ok)).catch(()=>setCloud(false))).finally(()=>{pending--});}
+async function pull(){
+  if(pending)return;
+  try{const r=await fetch(FB_URL,{cache:"no-store"});
+    if(r.status===404){setCloud(true);if(!seeded){seeded=true;if(players.length&&!TV)push()}return}
+    if(!r.ok)throw 0;
+    const list=fromFs(await r.json());setCloud(true);seeded=true;if(pending)return;
+    if(JSON.stringify(list)!==JSON.stringify(players.map(p=>({name:p.name,pts:p.pts})))){players=list;save("placar",players);
+      if(TV){if(tvState){tvState.players=players;renderTV()}}else renderPlayers()}
+  }catch(e){setCloud(false)}
+}
+pull();setInterval(pull,2000);
 
 /* navegação */
 function fs(){/*tela cheia*/const d=document.documentElement;try{(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen())?.catch?.(()=>{})}catch(e){}}

@@ -30,6 +30,10 @@ A página inteira é o arquivo `index.html`: HTML, CSS e JS num arquivo só, sem
   - O placar aparece sempre que houver jogadores, inclusive com o telão na tela inicial.
   - Os botões antigos "Esconder nomes no telão" e "Embaralhar no telão" foram REMOVIDOS por ficarem sem função. As variáveis `hidden`, `mix` e `perm` continuam no JS e no `publish()`, mas não fazem nada; dá para apagar.
 - **Placar global:** é o mesmo em todas as dinâmicas, menos na tela inicial. Tem campo para nome, botões +1 e −, × para remover (pede 2 toques) e "Zerar pontos" (pede 2 toques). É um único `<div id="score">`, que `route()` move para o `.slot` da seção visível.
+- **Placar no banco (Firebase):** projeto Firebase `dinamica-igreja`, Firestore, documento `placar/atual` com os campos `jogadores` (lista de `{name, pts}`) e `atualizado` (número). Acesso pela API REST (`fetch` em `firestore.googleapis.com` com a apiKey do app web, sem SDK): leitura a cada 2 segundos e gravação com PATCH a cada mudança. Se o banco não responde, o placar continua só no `localStorage`, e o aviso `#cloudSt` fica vermelho.
+  - **Pendente em 07/12:** o banco respondia 403 "Permission denied on the service". O usuário ainda precisa criar o Firestore (local southamerica-east1, modo de produção) e publicar as regras abaixo. Depois, confira com `curl "https://firestore.googleapis.com/v1/projects/dinamica-igreja/databases/(default)/documents/placar/atual?key=<apiKey>"`: a resposta deve ser 404 (banco ainda vazio) ou 200, e não 403.
+  - Regras do Firestore: leitura de `placar/{doc}` liberada para todos; gravação só com as chaves `jogadores` e `atualizado`, sendo `jogadores` uma lista de até 100 itens.
+  - O login do Firebase CLI não foi concluído. O usuário nunca colou o código de autorização. As chaves do app foram coladas por ele mesmo.
 - **Monitor 2:**
   - O botão `[data-proj]` abre `index.html?telao` numa janela nova.
   - Se o navegador permitir `getScreenDetails`, a janela já abre posicionada no outro monitor.
