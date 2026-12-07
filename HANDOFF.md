@@ -22,9 +22,9 @@ A página inteira é o arquivo `index.html`: HTML, CSS e JS num arquivo só, sem
   | 6 Profetas (33 nomes em 4 grupos, inclui "Ellen G. White" no grupo "Dom profético na Igreja Adventista") | `#profetas` |
   | 7 Ache o verso (Mulher, Dragão, 666, Besta, Igreja, Jesus, com cronômetro) | `#ache-o-verso` |
 
-- **Dinâmicas de lista (1, 2, 3, 4 e 6):** tocar num item deixa ele vermelho e tocar de novo desmarca. Botões: Desfazer e Recomeçar (pede 2 toques). Na tela do operador, os nomes sempre aparecem em ordem.
+- **Dinâmicas de lista (1, 2, 3, 4 e 6):** tocar num item deixa ele verde (#1f9d55) e tocar de novo desmarca. Botões: Desfazer e Recomeçar (pede 2 toques). Na tela do operador, os nomes sempre aparecem em ordem.
 - **Telão mostra SOMENTE o que o operador clicou** (pedido do usuário em 07/12):
-  - Listas: só os itens marcados, em vermelho, na ordem em que foram clicados. Antes de qualquer clique aparece "Os nomes falados vão aparecer aqui".
+  - Listas: só os itens marcados, em verde, na ordem em que foram clicados. O item recém-clicado aparece GRANDE no centro (fundo escurecido) por 1,4 s e depois voa 0,7 s até o seu lugar na grade (funções `spotlight`/`endSpot`, classes `.spot`, `.spotbg`, `.tvt.hold`). Em "Quem sou eu?" o telão mostra o título "Quem sou eu?" enorme em dourado (`.tvwho`, 9vw) acima das dicas. Antes de qualquer clique aparece "Os nomes falados vão aparecer aqui".
   - Quem sou eu?: só as dicas já liberadas, sem espaços reservados.
   - Ache o verso: "?" até o operador apertar "Valendo!" ou "Mostrar versos".
   - O placar aparece sempre que houver jogadores, inclusive com o telão na tela inicial.
@@ -43,7 +43,7 @@ A página inteira é o arquivo `index.html`: HTML, CSS e JS num arquivo só, sem
   - Se o navegador permitir `getScreenDetails`, a janela já abre posicionada no outro monitor.
   - A janela do telão lê o estado por `BroadcastChannel("dinamica-igreja")` e pelo evento `storage` da chave `din-live`.
   - O botão `[data-tvtoggle]` ("Telão: mostrando" / "Telão: pausado") faz o telão mostrar só a logo.
-- **Cópia no Claude:** existe um artefato com o mesmo `index.html`: https://claude.ai/artifact/CbAjPjNBFKbC7BG7Kx9o3S (slug `5dd9cf70-ee22-458d-8f03-2b92d4a766f5`, última versão `1796608193-9bf3`). Ali o monitor 2 não funciona, porque a moldura bloqueia `window.open`.
+- **Cópia no Claude:** existe um artefato com o mesmo `index.html`: https://claude.ai/artifact/CbAjPjNBFKbC7BG7Kx9o3S (slug `5dd9cf70-ee22-458d-8f03-2b92d4a766f5`, última versão `1796611156-9e3d`). Ali o monitor 2 não funciona, porque a moldura bloqueia `window.open`.
 - **Nada ficou pela metade.**
 - **Próximo passo:** perguntar ao usuário o que ele quer. Sugestões já oferecidas e ainda sem resposta:
   - mais palavras no "Ache o verso" (Selo, Cordeiro, Sábado, Babilônia, Três anjos);
@@ -71,7 +71,7 @@ A página inteira é o arquivo `index.html`: HTML, CSS e JS num arquivo só, sem
   - `din-live`: estado completo enviado para o telão.
 - **Os dados ficam em arrays no topo do script:** `LISTS` (cada lista com `n`, `title`, `desc`, `w`, `big` e `tv:[colunas, fonte, altura]` para o telão), `VERSO` e `WHO`. Para acrescentar uma dinâmica de lista, basta uma entrada em `LISTS`. O menu é montado sozinho, em ordem por `n`.
 - **Toda função `render*` termina chamando `publish()`.** Nada é enviado antes de `started=true`, e a janela do telão (`?telao`) nunca envia nada.
-- **Visual:** verde-azulado escuro `#0e3b43`, dourado `#f2c14e` e vermelho `#d7263d`, que é só para "já falado". Fontes Cinzel (títulos) e Nunito Sans. O telão usa unidades vw/vh, pensado para 1920×1080.
+- **Visual:** verde-azulado escuro `#0e3b43`, dourado `#f2c14e` e verde `#1f9d55` para "já falado" (o vermelho `#d7263d` sobrou só em avisos). Fontes Cinzel (títulos) e Nunito Sans. O telão usa unidades vw/vh, pensado para 1920×1080.
 - **Preferências do usuário:**
   - escreve em português, de forma informal, muitas vezes pelo celular (app do Claude no iOS);
   - quer explicações simples, sem termos técnicos;
@@ -94,5 +94,5 @@ A página inteira é o arquivo `index.html`: HTML, CSS e JS num arquivo só, sem
   1. `git add index.html && git commit -m "..."` (no fim da mensagem, as linhas de atribuição pedidas pelo ambiente);
   2. `git -c push.negotiate=true push origin claude/dinamicas-igreja`;
   3. `git -c push.negotiate=true push origin claude/dinamicas-igreja:main`;
-  4. `publish_files` com slug `5dd9cf70-ee22-458d-8f03-2b92d4a766f5`, `base_version` = última versão (hoje `1796608193-9bf3`) e `files: [{as: "index.html", path: "/home/user/dinamica_igreja/index.html"}]`.
+  4. `publish_files` com slug `5dd9cf70-ee22-458d-8f03-2b92d4a766f5`, `base_version` = última versão (hoje `1796611156-9e3d`) e `files: [{as: "index.html", path: "/home/user/dinamica_igreja/index.html"}]`.
 - **Conferir no ar:** `firecrawl_scrape` em https://gugaftv01.github.io/DINAMICA_IGREJA/ com `maxAge: 0`.
