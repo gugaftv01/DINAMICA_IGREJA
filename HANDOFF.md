@@ -22,12 +22,13 @@ A página inteira é o arquivo `index.html`: HTML, CSS e JS num arquivo só, sem
   | 6 Profetas (33 nomes em 4 grupos, inclui "Ellen G. White" no grupo "Dom profético na Igreja Adventista") | `#profetas` |
   | 7 Ache o verso (Mulher, Dragão, 666, Besta, Igreja, Jesus, com cronômetro) | `#ache-o-verso` |
 
-- **Dinâmicas de lista (1, 2, 3, 4 e 6):** tocar num item deixa ele vermelho e tocar de novo desmarca. Botões:
-  - Desfazer.
-  - Recomeçar (pede 2 toques).
-  - "Esconder nomes no telão": no telão, o que não foi falado aparece só como "?", sem número.
-  - "Embaralhar no telão": ordem aleatória no telão, sem os grupos. Cada vez que liga, embaralha de novo.
-  - Na tela do operador, os nomes sempre aparecem em ordem. Quando o telão está escondendo, os não falados ficam clarinhos, e uma faixa amarela (`#gInfo`) avisa o que está ativo no telão.
+- **Dinâmicas de lista (1, 2, 3, 4 e 6):** tocar num item deixa ele vermelho e tocar de novo desmarca. Botões: Desfazer e Recomeçar (pede 2 toques). Na tela do operador, os nomes sempre aparecem em ordem.
+- **Telão mostra SOMENTE o que o operador clicou** (pedido do usuário em 07/12):
+  - Listas: só os itens marcados, em vermelho, na ordem em que foram clicados. Antes de qualquer clique aparece "Os nomes falados vão aparecer aqui".
+  - Quem sou eu?: só as dicas já liberadas, sem espaços reservados.
+  - Ache o verso: "?" até o operador apertar "Valendo!" ou "Mostrar versos".
+  - O placar aparece sempre que houver jogadores, inclusive com o telão na tela inicial.
+  - Os botões antigos "Esconder nomes no telão" e "Embaralhar no telão" foram REMOVIDOS por ficarem sem função. As variáveis `hidden`, `mix` e `perm` continuam no JS e no `publish()`, mas não fazem nada; dá para apagar.
 - **Placar global:** é o mesmo em todas as dinâmicas, menos na tela inicial. Tem campo para nome, botões +1 e −, × para remover (pede 2 toques) e "Zerar pontos" (pede 2 toques). É um único `<div id="score">`, que `route()` move para o `.slot` da seção visível.
 - **Monitor 2:**
   - O botão `[data-proj]` abre `index.html?telao` numa janela nova.
@@ -39,7 +40,6 @@ A página inteira é o arquivo `index.html`: HTML, CSS e JS num arquivo só, sem
 - **Próximo passo:** perguntar ao usuário o que ele quer. Sugestões já oferecidas e ainda sem resposta:
   - mais palavras no "Ache o verso" (Selo, Cordeiro, Sábado, Babilônia, Três anjos);
   - placar por equipes;
-  - deixar "Esconder" e "Embaralhar" ligados por padrão (hoje começam desligados).
 
 ## 3. Erros (o que não repetir)
 - **Não dá para ativar o GitHub Pages pela API:** `gh api -X POST repos/.../pages` responde 403, "Access to this GitHub API path is not permitted through this proxy". O usuário ativou à mão (Settings, Pages, Deploy from a branch, `main`, `/ (root)`).
@@ -57,7 +57,7 @@ A página inteira é o arquivo `index.html`: HTML, CSS e JS num arquivo só, sem
 - **Um arquivo só (`index.html`)**, sem frameworks, para funcionar no GitHub Pages e offline.
 - **O estado fica no `localStorage` do aparelho**, com prefixo `din-`:
   - `din-<lista>`: índices marcados, em ordem, para o Desfazer;
-  - `din-<lista>-hide`, `din-<lista>-mix`, `din-<lista>-perm`: opções de esconder e embaralhar, e a ordem embaralhada;
+  - `din-<lista>-hide`, `din-<lista>-mix`, `din-<lista>-perm`: sobras das opções antigas de esconder e embaralhar, sem uso;
   - `din-placar`: `[{name, pts}]`;
   - `din-tvon`: telão ligado ou pausado;
   - `din-live`: estado completo enviado para o telão.
@@ -69,18 +69,18 @@ A página inteira é o arquivo `index.html`: HTML, CSS e JS num arquivo só, sem
   - quer explicações simples, sem termos técnicos;
   - quer as coisas publicadas e funcionando, não só o código;
   - ações destrutivas devem pedir 2 toques;
-  - no telão, nada pode dar dica da ordem (decoreba);
+  - no telão, nada pode dar dica da ordem (decoreba): só aparece o que ele clicou e o placar;
   - conteúdo com visão adventista (IASD).
 
 ## 5. Arquivos e comandos
-- `index.html`: o site inteiro, com 463 linhas.
+- `index.html`: o site inteiro, com 454 linhas.
 - `README.md`: só o título.
 - `HANDOFF.md`: este arquivo.
 - **Repositório:** `gugaftv01/DINAMICA_IGREJA` (público). Para baixar numa sessão nova, rode `add_repo` com owner `gugaftv01` e repo `DINAMICA_IGREJA`, e depois `git clone --depth 1 https://github.com/gugaftv01/dinamica_igreja /home/user/dinamica_igreja`.
 - **Testar** (o Playwright e o Chromium já vêm instalados): sirva o arquivo por HTTP, porque o `BroadcastChannel` precisa de origem real. Exemplo: `python3 -m http.server 8765 -d /home/user/dinamica_igreja`. Depois, num script Node com `require('playwright')`:
   1. abra `http://localhost:8765/#livros` como operador;
   2. clique em `#game [data-proj]` e capture a janela nova com `ctx.waitForEvent('page')`;
-  3. clique em `.tile[data-k="0"]` e confira `.tvt.used` na janela do telão;
+  3. clique em `.tile[data-k="0"]` e confira que a janela do telão mostra só esse item como `.tvt.used`;
   4. escute `pageerror` nas duas páginas.
 - **Publicar:**
   1. `git add index.html && git commit -m "..."` (no fim da mensagem, as linhas de atribuição pedidas pelo ambiente);

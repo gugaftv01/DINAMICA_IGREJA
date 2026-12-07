@@ -97,6 +97,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @keyframes tvpop{0%{transform:scale(1)}40%{transform:scale(1.15);box-shadow:0 0 3vw #ff7a8a}100%{transform:scale(1)}}
 .tvhome{text-align:center}.tvhome .logo{width:28vw}.tvhome .brand{font-size:7vw}
 .tvc{text-align:center}
+.tvwait{text-align:center;font-size:2.4vw;color:#cfe3e1;opacity:.7}
 .tvq{font:800 16vw/1 Cinzel,serif;color:#f2c14e}
 .tvans{font:800 6.5vw/1.05 Cinzel,serif;margin:1vh 0}
 .tvref{font-size:2vw;color:#cfe3e1}
@@ -161,15 +162,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <button class="btn" id="back">← Início</button>
     <h2 id="gTitle"></h2>
     <span class="count" id="gCount"></span>
-    <button class="btn" id="hideBtn" aria-pressed="false">Esconder nomes no telão</button>
-    <button class="btn" id="mixBtn" aria-pressed="false">Embaralhar no telão</button>
     <button class="btn" id="undo">Desfazer</button>
     <button class="btn" id="reset">Recomeçar</button>
     <button class="btn proj" data-proj>Projetar no monitor 2</button>
     <button class="btn tvt-btn" data-tvtoggle aria-pressed="true">Telão: mostrando</button>
     <button class="btn" id="full">Tela cheia</button>
   </div>
-  <p class="tvinfo" id="gInfo" hidden></p>
   <div class="wrap" id="gBody"></div>
   <div class="wrap slot"></div>
 </section>
@@ -311,19 +309,13 @@ function renderList(){
   $("gBody").innerHTML=L.groups.map(g=>`<div class="grp">${esc(g.name)}</div><div class="grid" style="--w:${L.w};${L.big?"--h:84px;--fs:20px":""}">`+
     g.items.map(it=>{const k=i++,u=used.includes(k);
       const label=(L.big?`<i>${k+1}</i> `:"")+esc(it);
-      return `<button class="tile${u?" used":""}${hidden?" ghost":""}" data-k="${k}" aria-pressed="${u}">${label}</button>`}).join("")+`</div>`).join("");
+      return `<button class="tile${u?" used":""}" data-k="${k}" aria-pressed="${u}">${label}</button>`}).join("")+`</div>`).join("");
   const t=total();$("gCount").textContent=`${used.length} falados · ${t-used.length} disponíveis`;
-  $("hideBtn").classList.toggle("on",hidden);$("hideBtn").setAttribute("aria-pressed",hidden);
-  $("mixBtn").classList.toggle("on",mix);$("mixBtn").setAttribute("aria-pressed",mix);
-  const info=[hidden&&"os nomes só aparecem depois de falados (você continua vendo todos aqui)",mix&&"a ordem está embaralhada"].filter(Boolean);
-  $("gInfo").hidden=!info.length;$("gInfo").textContent=info.length?"No telão: "+info.join(" e ")+".":"";
   $("undo").disabled=!used.length;publish();
 }
 $("gBody").addEventListener("click",e=>{const b=e.target.closest(".tile");if(!b)return;const k=+b.dataset.k;
   used=used.includes(k)?used.filter(x=>x!==k):[...used,k];save(cur,used);renderList()});
 $("undo").onclick=()=>{used.pop();save(cur,used);renderList()};
-$("hideBtn").onclick=()=>{hidden=!hidden;save(cur+"-hide",hidden);renderList()};
-$("mixBtn").onclick=()=>{mix=!mix;if(mix)perm=newPerm(total());save(cur+"-mix",mix);save(cur+"-perm",perm);renderList()};
 let confirmT=0;
 $("reset").onclick=()=>{const b=$("reset");
   if(!confirmT){b.textContent="Toque de novo para limpar";confirmT=setTimeout(()=>{confirmT=0;b.textContent="Recomeçar"},2500);return}
@@ -423,27 +415,26 @@ function renderTV(){
   }else if(s.view==="list"&&LISTS[s.cur]){
     const L=LISTS[s.cur],[c,f,th]=L.tv,u=new Set(s.used||[]),key=s.cur,old=new Set(tvPrev[key]||[]);let i=0;
     title=`Dinâmica ${L.n} · ${L.title}`;const tot=L.groups.reduce((a,g)=>a+g.items.length,0);count=`${u.size} falados · ${tot-u.size} disponíveis`;
-    const all=L.groups.flatMap(g=>g.items),mixed=s.mix&&Array.isArray(s.perm)&&s.perm.length===all.length;
-    const tile=k=>{const on=u.has(k);const label=s.hidden&&!on?"?":(L.big&&!mixed&&!s.hidden?`<i>${k+1}</i> `:"")+esc(all[k]);
-      return `<div class="tvt${on?" used":""}${on&&!old.has(k)&&tvPrev[key]?" pop":""}">${label}</div>`};
-    const grid=ks=>`<div class="tvgrid" style="--c:${c};--f:${f};--th:${th}">${ks.map(tile).join("")}</div>`;
-    if(mixed)body=grid(s.perm);
-    else body=L.groups.map(g=>{const ks=g.items.map(()=>i++);return `<div class="tvgrp">${esc(g.name)}</div>`+grid(ks)}).join("");
+    const all=L.groups.flatMap(g=>g.items),said=(s.used||[]).filter(k=>all[k]!=null),n=said.length;
+    const [gc,gf,gh]=n<=8?[Math.min(c,4),"2.8vw","14vh"]:n<=20?[Math.max(c,5),"2vw","9vh"]:[c,f,th];
+    body=n?`<div class="tvgrid" style="--c:${gc};--f:${gf};--th:${gh}">`+said.map(k=>`<div class="tvt used${!old.has(k)&&tvPrev[key]?" pop":""}">${esc(all[k])}</div>`).join("")+`</div>`
+      :`<p class="tvwait">Os nomes falados vão aparecer aqui</p>`;
     tvPrev[key]=[...u];
   }else if(s.view==="who"&&s.who){
     const [name,ref,hints]=WHO[s.who.i];title="Dinâmica 5 · Quem sou eu?";count=`Personagem ${s.who.pos+1} de ${WHO.length}`;
     body=`<div class="tvc">${s.who.revealed?`<div class="tvans">${esc(name)}</div><div class="tvref">${esc(ref)}</div>`:`<div class="tvq">?</div>`}<ol class="tvlist">`+
-      hints.map((h,i)=>i<s.who.shown||s.who.revealed?`<li><b>Dica ${i+1}</b>${esc(h)}</li>`:`<li class="hide"><b>Dica ${i+1}</b>…</li>`).join("")+`</ol></div>`;
+      hints.map((h,i)=>i<s.who.shown||s.who.revealed?`<li><b>Dica ${i+1}</b>${esc(h)}</li>`:"").join("")+`</ol></div>`;
   }else if(s.view==="verse"&&s.verse){
     const [w,mean,refs]=VERSO[s.verse.pos];title="Dinâmica 7 · Ache o verso";count=`Palavra ${s.verse.pos+1} de ${VERSO.length}`;
-    body=`<div class="tvc"><div class="tvsmall">Ache no Apocalipse um verso com a palavra</div><div class="tvans">${esc(w)}</div><div class="tvclock" id="tvClock">${clockText(s.verse.t0,s.verse.stop)}</div>`+
+    const go=s.verse.t0||s.verse.shown;
+    body=`<div class="tvc"><div class="tvsmall">Ache no Apocalipse um verso com a palavra</div>${go?`<div class="tvans">${esc(w)}</div>`:`<div class="tvq">?</div>`}<div class="tvclock" id="tvClock">${clockText(s.verse.t0,s.verse.stop)}</div>`+
       (s.verse.shown?`<ol class="tvlist">${refs.map(([r,t])=>`<li><b>${esc(r)}</b>“${esc(t)}”</li>`).join("")}</ol><p class="tvsmall">${esc(mean)}</p>`:"")+`</div>`;
   }else{
     body=`<div class="tvhome">${document.querySelector(".logo").outerHTML}<h1 class="brand">DINÂMICA<small>IGREJA</small></h1></div>`;
   }
   $("tvTitle").textContent=title;$("tvCount").textContent=count;$("tvMain").innerHTML=body;
   const ps=(s.players||[]).map((p,i)=>({...p,i})).sort((a,b)=>b.pts-a.pts),max=ps.length?ps[0].pts:0,oldP=tvPrev.players||{};
-  $("tvScore").hidden=!ps.length||s.view==="home"||s.tvOn===false;
+  $("tvScore").hidden=!ps.length||s.tvOn===false;
   $("tvScore").innerHTML=`<h2>Placar</h2><ol>`+ps.map(p=>`<li class="${max>0&&p.pts===max?"lead":""}${oldP[p.name]!=null&&oldP[p.name]<p.pts?" pop":""}"><span>${esc(p.name)}</span><b>${p.pts}</b></li>`).join("")+`</ol>`;
   tvPrev.players=Object.fromEntries(ps.map(p=>[p.name,p.pts]));
 }
