@@ -34,6 +34,7 @@ A página inteira é o arquivo `index.html`: HTML, CSS e JS num arquivo só, sem
   - **Funcionando desde 07/12:** Firestore `(default)` criado no plano grátis Spark, local escolhido pelo usuário [VERIFICAR], e regras publicadas. Testado com dois navegadores: um ponto dado num apareceu no outro em até 4 segundos. Gravar um campo diferente de `jogadores` e `atualizado` dá 403, como esperado.
   - Regras do Firestore: leitura de `placar/{doc}` liberada para todos; gravação só com as chaves `jogadores` e `atualizado`, sendo `jogadores` uma lista de até 100 itens.
   - O login do Firebase CLI não foi concluído. O usuário nunca colou o código de autorização. As chaves do app foram coladas por ele mesmo.
+- **Telão em outro aparelho:** o operador também grava o estado do telão no documento `telao/atual` do Firestore, com os campos `estado` (texto JSON) e `atualizado`, 250 ms depois de cada mudança. A janela `?telao` lê esse documento a cada 1 segundo e usa o estado mais novo pelo campo `ts`. As regras precisam ter o bloco `match /telao/{doc}` (leitura liberada; gravação só com `estado` sendo texto de menos de 20000 caracteres e `atualizado`). [VERIFICAR] se o usuário publicou essas regras novas: teste com um PATCH em `telao/atual`, que deve responder 200.
 - **Monitor 2:**
   - O botão `[data-proj]` abre `index.html?telao` numa janela nova.
   - Se o navegador permitir `getScreenDetails`, a janela já abre posicionada no outro monitor.

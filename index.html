@@ -153,7 +153,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   </header>
   <div class="band">
     <div class="projrow"><button class="big gold" data-proj>Projetar no monitor 2</button>
-      <span>Abre uma segunda janela para o telão. Arraste para o monitor 2 e clique nela para tela cheia. Tudo o que você marcar aqui aparece lá.</span></div>
+      <span>Abre uma segunda janela para o telão. Arraste para o monitor 2 e clique nela para tela cheia. Tudo o que você marcar aqui aparece lá.<br>Telão em <b>outro aparelho</b>? Abra nele: <b id="tvLink"></b></span></div>
     <nav class="menu" id="menu" aria-label="Escolha a dinâmica"></nav>
     <p class="note">Toque numa dinâmica para abrir. O que você marcar fica guardado neste aparelho até apertar “Recomeçar”.</p>
   </div>
@@ -387,10 +387,11 @@ async function pull(){
     if(!r.ok)throw 0;
     const list=fromFs(await r.json());setCloud(true);seeded=true;if(pending)return;
     if(JSON.stringify(list)!==JSON.stringify(players.map(p=>({name:p.name,pts:p.pts})))){players=list;save("placar",players);
-      if(TV){if(tvState){tvState.players=players;renderTV()}}else renderPlayers()}
+      if(TV){tvState=tvState||{view:"home"};tvState.players=players;renderTV()}else renderPlayers()}
   }catch(e){setCloud(false)}
 }
 pull();setInterval(pull,2000);
+$("tvLink").textContent=location.href.split(/[?#]/)[0]+"?telao";
 
 /* navegação */
 function fs(){/*tela cheia*/const d=document.documentElement;try{(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen())?.catch?.(()=>{})}catch(e){}}
@@ -416,6 +417,16 @@ function publish(){
   if(TV||!started)return;
   const st={view,cur,used,hidden,mix,perm,tvOn,who:order.length?{i:order[pos],pos,shown,revealed}:null,verse:{pos:vPos,shown:vShown,t0:vT0,stop:vStopAt},players,ts:Date.now()};
   save("live",st);try{bc&&bc.postMessage(st)}catch(e){}
+  clearTimeout(publish.t);publish.t=setTimeout(()=>pushLive(st),250);
+}
+/* estado do telão no banco: permite abrir a tela 2 em outro aparelho */
+const LIVE_URL=FB_URL.replace("placar/atual","telao/atual");
+function pushLive(st){const body=JSON.stringify({fields:{estado:{stringValue:JSON.stringify(st)},atualizado:{integerValue:String(st.ts)}}});
+  fetch(LIVE_URL,{method:"PATCH",headers:{"content-type":"application/json"},body}).catch(()=>{})}
+async function pullLive(){
+  try{const r=await fetch(LIVE_URL,{cache:"no-store"});if(!r.ok)return;const d=await r.json();
+    const st=JSON.parse((d.fields&&d.fields.estado&&d.fields.estado.stringValue)||"null");
+    if(st&&(!tvState||!tvState.ts||st.ts>tvState.ts)){tvState=st;renderTV()}}catch(e){}
 }
 function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true},7000)}
 async function openProj(){
@@ -468,6 +479,7 @@ if(TV){
   ["home","game","who","verse"].forEach(x=>$(x).hidden=true);$("tv").hidden=false;
   tvState=load("live",null);renderTV();
   if(bc){bc.onmessage=e=>{if(e.data&&typeof e.data==="object"){tvState=e.data;renderTV()}};bc.postMessage("ola")}
+  pullLive();setInterval(pullLive,1000);
   addEventListener("storage",e=>{if(e.key==="din-live"){try{tvState=JSON.parse(e.newValue);renderTV()}catch(x){}}});
   setInterval(()=>{const c=$("tvClock");if(c&&tvState&&tvState.verse)c.textContent=clockText(tvState.verse.t0,tvState.verse.stop)},250);
   $("tv").addEventListener("click",()=>{try{document.documentElement.requestFullscreen?.().catch?.(()=>{})}catch(e){}});
