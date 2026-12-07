@@ -454,7 +454,7 @@ function publish(){
   const st={view,cur,used,hidden,mix,perm,tvOn,who:order.length?{i:order[pos],pos,shown,revealed}:null,verse:{pos:vPos,shown:vShown,t0:vT0,stop:vStopAt},players,teams,ts:Date.now()};
   save("live",st);try{bc&&bc.postMessage(st)}catch(e){}
   if(!userActed||remoteRender)return;
-  clearTimeout(publish.t);publish.t=setTimeout(()=>pushLive(st),250);
+  clearTimeout(publish.t);publish.t=setTimeout(()=>pushLive(st),60);
 }
 /* só o aparelho em que alguém mexe manda o estado para o telão */
 let userActed=false,remoteRender=false;
@@ -464,10 +464,26 @@ addEventListener("hashchange",()=>{if(userActed)publish()});
 const LIVE_URL=FB_URL.replace("placar/atual","telao/atual");
 function pushLive(st){const body=JSON.stringify({fields:{estado:{stringValue:JSON.stringify(st)},atualizado:{integerValue:String(st.ts)}}});
   fetch(LIVE_URL,{method:"PATCH",headers:{"content-type":"application/json"},body}).catch(()=>{})}
+let liveBusy=false,listening=false;
+function applyLive(raw){try{const st=JSON.parse(raw||"null");if(st&&(!tvState||!tvState.ts||st.ts>tvState.ts)){tvState=st;renderTV()}}catch(e){}}
+/* escuta ao vivo pelo SDK do Firebase (o banco avisa na hora); se não carregar, fica só a consulta */
+async function listenLive(){
+  try{const V="10.12.2",base=`https://www.gstatic.com/firebasejs/${V}/`;
+    const {initializeApp}=await import(base+"firebase-app.js");
+    const {initializeFirestore,doc,onSnapshot}=await import(base+"firebase-firestore.js");
+    const app=initializeApp({apiKey:"AIzaSyAnaFkM7z1zUAaBirRyHxCOZlUe22QAbYs",authDomain:"dinamica-igreja.firebaseapp.com",projectId:"dinamica-igreja",appId:"1:699032908282:web:e7f3d97d929fd1a9813443"});
+    const db=initializeFirestore(app,{experimentalAutoDetectLongPolling:true});
+    onSnapshot(doc(db,"telao","atual"),snap=>{listening=true;const d=snap.data();if(d)applyLive(d.estado)},()=>{listening=false});
+    onSnapshot(doc(db,"placar","atual"),snap=>{const d=snap.data();if(!d)return;
+      const got=fromFs({fields:{jogadores:{arrayValue:{values:(d.jogadores||[]).map(x=>({mapValue:{fields:{name:{stringValue:x.name||""},pts:{integerValue:String(x.pts|0)},tipo:{stringValue:x.tipo||""},equipe:{stringValue:x.equipe||""}}}}))}}}});
+      players=got.players;teams=got.teams;tvState=tvState||{view:"home"};tvState.players=players;tvState.teams=teams;renderTV()});
+  }catch(e){listening=false}
+}
 async function pullLive(){
+  if(liveBusy||document.hidden||(listening&&Date.now()-(pullLive.last||0)<4000))return;liveBusy=true;pullLive.last=Date.now();
   try{const r=await fetch(LIVE_URL,{cache:"no-store"});if(!r.ok)return;const d=await r.json();
-    const st=JSON.parse((d.fields&&d.fields.estado&&d.fields.estado.stringValue)||"null");
-    if(st&&(!tvState||!tvState.ts||st.ts>tvState.ts)){tvState=st;renderTV()}}catch(e){}
+    applyLive(d.fields&&d.fields.estado&&d.fields.estado.stringValue)}catch(e){}
+  finally{liveBusy=false}
 }
 function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true},7000)}
 async function openProj(){
@@ -523,7 +539,7 @@ if(TV){
   ["home","game","who","verse"].forEach(x=>$(x).hidden=true);$("tv").hidden=false;
   tvState=load("live",null);renderTV();
   if(bc){bc.onmessage=e=>{if(e.data&&typeof e.data==="object"){tvState=e.data;renderTV()}};bc.postMessage("ola")}
-  pullLive();setInterval(pullLive,1000);
+  listenLive();pullLive();setInterval(pullLive,500);
   addEventListener("storage",e=>{if(e.key==="din-live"){try{tvState=JSON.parse(e.newValue);renderTV()}catch(x){}}});
   setInterval(()=>{const c=$("tvClock");if(c&&tvState&&tvState.verse)c.textContent=clockText(tvState.verse.t0,tvState.verse.stop)},250);
   $("tv").addEventListener("click",()=>{try{document.documentElement.requestFullscreen?.().catch?.(()=>{})}catch(e){}});
