@@ -20,7 +20,7 @@ A página inteira é o arquivo `index.html`: HTML, CSS e JS num arquivo só, sem
   | 4 10 Mandamentos | `#mandamentos` |
   | 5 Quem sou eu? (21 personagens, 4 dicas cada em níveis: Extremamente difícil 4 pts, Difícil 3, Médio 2, Fácil 1 — `NIV`/`NPTS`; ordem aleatória) | `#quem-sou-eu` |
   | 6 Profetas (33 nomes em 4 grupos, inclui "Ellen G. White" no grupo "Dom profético na Igreja Adventista") | `#profetas` |
-  | 7 Ache o verso (Mulher, Dragão, 666, Besta, Igreja, Jesus, com cronômetro) | `#ache-o-verso` |
+  | 7 Ache o verso (array `TEMAS`: Apocalipse 10 palavras, Santuário 8, Discípulos 6, Novo Testamento 6, Antigo Testamento 6; `VERSO` é a lista plana com o índice do tema no fim; o celular mostra botões de tema e de palavra; palavras já jogadas ficam apagadas, `din-verso-feitos`; cronômetro) | `#ache-o-verso` |
   | 8 Mímica (array `MIM`: Pessoa, História, Objeto, 18 palavras cada; sorteia sem repetir, `din-mimica-usados`; palavra escondida no celular até tocar; cronômetro; "Acertou!" mostra no telão) | `#mimica` |
 
 - **Dinâmicas de lista (1, 2, 3, 4 e 6):** tocar num item deixa ele verde (#1f9d55) e tocar de novo desmarca. Botões: Desfazer e Recomeçar (pede 2 toques). Na tela do operador, os nomes sempre aparecem em ordem.

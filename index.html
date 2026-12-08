@@ -150,6 +150,8 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
 .cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
 .cat{min-height:92px;border-radius:16px;border:2px solid var(--line);background:var(--tile);color:var(--ink);font-weight:800;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px}
 .cat span{font-size:30px;line-height:1}
+.vtemas{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.vtemas .cat{font-size:16px;min-height:84px;text-align:center}
+.vwords button{padding:0 14px;font-size:17px}.vwords button.done{opacity:.55}
 .cat.on{background:var(--gold);border-color:var(--gold);color:#0d2a30}
 .secret{margin-top:14px;width:100%;min-height:120px;border-radius:18px;border:3px dashed var(--gold);background:transparent;color:#fff;font:800 clamp(30px,7vw,58px)/1.1 Cinzel,serif;padding:14px}
 .secret.cov{font:700 20px/1.3 "Nunito Sans",sans-serif;color:var(--gold)}
@@ -264,7 +266,11 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
     <button class="btn" id="full3">Tela cheia</button>
   </div>
   <div class="wrap who">
-    <div class="stage"><div class="small">Ache no Apocalipse um verso com a palavra</div><div class="ans" id="vWord"></div><button class="clock" id="vClock" title="Tocar para começar a contar do zero">0:00</button></div>
+    <p class="note" style="margin:0 0 4px">Escolha o tema:</p>
+    <div class="cats vtemas" id="vTemas"></div>
+    <p class="note" style="margin:16px 0 8px">Escolha a palavra:</p>
+    <div class="hnums vwords" id="vWords"></div>
+    <div class="stage" style="margin-top:16px"><div class="small" id="vWhere">Ache no Apocalipse um verso com a palavra</div><div class="ans" id="vWord"></div><button class="clock" id="vClock" title="Tocar para começar a contar do zero">0:00</button></div>
     <div class="row">
       <button class="big gold" id="vStart">Valendo!</button>
       <button class="big red" id="vShow">Mostrar versos</button>
@@ -293,7 +299,7 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
       <div class="row"><button class="big" id="pZero" type="button">Zerar pontos</button></div>
     </div></div>
     <p class="note" id="vMean"></p>
-    <p class="note">Quem achar primeiro lê o verso em voz alta. Trechos da Almeida Revista e Atualizada; significados com base em estudos adventistas.</p>
+    <p class="note">Quem achar primeiro lê o verso em voz alta. Trechos da Almeida Revista e Atualizada (resumidos); significados com base em estudos adventistas.</p>
   </div>
 </section>
 
@@ -349,14 +355,25 @@ const LISTS={
     {name:"Outros profetas e profetisas",items:["Enoque","Moisés","Arão","Miriã","Débora","Samuel","Natã","Gade","Aías","Elias","Eliseu","Micaías","Hulda","João Batista","Ana","Ágabo"]},
     {name:"Dom profético na Igreja Adventista",items:["Ellen G. White"]}]}
 };
-const VERSO=[
+/* Ache o verso: temas e palavras; VERSO é a lista de todas, com o tema no fim */
+const TEMAS=[
+ ["apocalipse","📕","Apocalipse","Ache no Apocalipse um verso com a palavra",[
  ["Mulher","Na profecia, a mulher pura representa a igreja fiel de Deus.",[["Apocalipse 12:1","uma mulher vestida do sol, com a lua debaixo dos pés"],["Apocalipse 12:17","irou-se o dragão contra a mulher"],["Apocalipse 17:3","vi uma mulher montada numa besta escarlate"]]],
  ["Dragão","O próprio texto explica: o dragão é o diabo, Satanás (Ap 12:9).",[["Apocalipse 12:3","um grande dragão vermelho, com sete cabeças e dez chifres"],["Apocalipse 12:9","o grande dragão, a antiga serpente, que se chama diabo e Satanás"],["Apocalipse 20:2","segurou o dragão, a antiga serpente, e o prendeu por mil anos"]]],
  ["666","“Número de homem”: o seis que não chega ao sete, a recusa de adorar o Criador (Revista Adventista).",[["Apocalipse 13:18","esse número é seiscentos e sessenta e seis"]]],
  ["Besta","Poder que se opõe a Deus e persegue o povo fiel; uma sobe do mar e outra da terra.",[["Apocalipse 13:1","vi emergir do mar uma besta"],["Apocalipse 13:11","vi ainda outra besta emergir da terra"],["Apocalipse 14:9","se alguém adora a besta e a sua imagem"]]],
  ["Igreja","Jesus manda mensagens às sete igrejas da Ásia; a última é Laodiceia.",[["Apocalipse 2:1","ao anjo da igreja em Éfeso escreve"],["Apocalipse 3:14","ao anjo da igreja em Laodiceia escreve"],["Apocalipse 22:16","eu, Jesus, enviei o meu anjo para vos testificar estas coisas às igrejas"]]],
- ["Jesus","O livro é a revelação de Jesus Cristo, do primeiro ao último capítulo.",[["Apocalipse 1:1","revelação de Jesus Cristo"],["Apocalipse 14:12","os que guardam os mandamentos de Deus e a fé em Jesus"],["Apocalipse 22:20","Amém! Vem, Senhor Jesus!"]]]
+ ["Jesus","O livro é a revelação de Jesus Cristo, do primeiro ao último capítulo.",[["Apocalipse 1:1","revelação de Jesus Cristo"],["Apocalipse 14:12","os que guardam os mandamentos de Deus e a fé em Jesus"],["Apocalipse 22:20","Amém! Vem, Senhor Jesus!"]]],
+ ["Selo", "O selo de Deus marca os que pertencem a Ele e guardam os seus mandamentos.", [["Apocalipse 5:1", "um livro escrito por dentro e por fora, de todo selado com sete selos"], ["Apocalipse 7:3", "até selarmos na fronte os servos do nosso Deus"]]],
+ ["Trombeta", "As sete trombetas anunciam os juízos de Deus ao longo da história.", [["Apocalipse 8:2", "e lhes foram dadas sete trombetas"], ["Apocalipse 11:15", "o sétimo anjo tocou a trombeta"]]],
+ ["Anjo", "Os três anjos de Apocalipse 14 levam a última mensagem de Deus ao mundo.", [["Apocalipse 14:6", "vi outro anjo voando pelo meio do céu, tendo um evangelho eterno"], ["Apocalipse 22:16", "eu, Jesus, enviei o meu anjo"]]],
+ ["Trono", "O trono mostra que Deus governa o universo, mesmo nos tempos difíceis.", [["Apocalipse 4:2", "eis armado no céu um trono, e, no trono, alguém sentado"], ["Apocalipse 20:11", "vi um grande trono branco"]]]]],
+ ["santuario", "⛺", "Santuário", "Ache na Bíblia um verso sobre o santuário com a palavra", [["Santuário", "Lugar onde Deus habita com o seu povo; o da terra era cópia do santuário do céu.", [["Êxodo 25:8", "e me farão um santuário, para que eu possa habitar no meio deles"], ["Daniel 8:14", "até duas mil e trezentas tardes e manhãs; e o santuário será purificado"], ["Hebreus 8:2", "ministro do santuário e do verdadeiro tabernáculo que o Senhor erigiu"]]], ["Cordeiro", "Os cordeiros oferecidos no santuário apontavam para Jesus, que morreu por nós.", [["Êxodo 12:5", "o cordeiro será sem defeito, macho de um ano"], ["João 1:29", "eis o Cordeiro de Deus, que tira o pecado do mundo!"]]], ["Altar", "No altar de bronze se ofereciam os sacrifícios; no de ouro, o incenso.", [["Êxodo 27:1", "farás também o altar de madeira de acácia"], ["Êxodo 30:1", "farás também um altar para queimares nele o incenso"]]], ["Candelabro", "Ficava no lugar santo e lembra que Jesus é a luz do mundo.", [["Êxodo 25:31", "farás também um candelabro de ouro puro"]]], ["Arca", "No lugar santíssimo, a arca guardava as tábuas da lei.", [["Êxodo 25:10", "também farão uma arca de madeira de acácia"], ["Hebreus 9:4", "a arca da aliança totalmente coberta de ouro"], ["Apocalipse 11:19", "e foi vista a arca da aliança no seu santuário"]]], ["Sumo sacerdote", "Jesus é o nosso Sumo Sacerdote no santuário do céu.", [["Hebreus 4:14", "tendo, pois, a Jesus, o Filho de Deus, como grande sumo sacerdote"], ["Hebreus 8:1", "possuímos tal sumo sacerdote, que se assentou à destra do trono"]]], ["Véu", "O véu separava o lugar santo do santíssimo e se rasgou quando Jesus morreu.", [["Êxodo 26:31", "farás também um véu de estofo azul, púrpura, carmesim e linho fino"], ["Mateus 27:51", "eis que o véu do santuário se rasgou em duas partes de alto a baixo"]]], ["Pães", "Os pães da proposição ficavam sempre na mesa, diante de Deus.", [["Êxodo 25:30", "e sobre a mesa porás os pães da proposição diante de mim perpetuamente"], ["Mateus 12:4", "comeu os pães da proposição"]]]]],
+ ["discipulos", "👣", "Discípulos", "Ache nos Evangelhos ou em Atos um verso com a palavra", [["Pescadores", "Jesus chamou pescadores comuns para levar pessoas a Ele.", [["Mateus 4:18", "lançavam as redes ao mar, porque eram pescadores"], ["Mateus 4:19", "vinde após mim, e eu vos farei pescadores de homens"]]], ["Rede", "Os discípulos deixaram as redes para seguir Jesus.", [["Mateus 4:20", "então, eles deixaram imediatamente as redes e o seguiram"], ["Lucas 5:5", "mas sob a tua palavra lançarei as redes"], ["João 21:6", "lançai a rede à direita do barco e achareis"]]], ["Discípulos", "Discípulo é quem aprende com Jesus e o segue.", [["João 13:35", "nisto conhecerão todos que sois meus discípulos, se tiverdes amor uns aos outros"], ["Mateus 28:19", "ide, portanto, fazei discípulos de todas as nações"], ["Atos 11:26", "em Antioquia, foram os discípulos, pela primeira vez, chamados cristãos"]]], ["Barco", "No barco os discípulos aprenderam a confiar em Jesus na tempestade.", [["Mateus 8:24", "o barco era varrido pelas ondas"], ["Mateus 14:29", "e Pedro, descendo do barco, andou por sobre as águas"]]], ["Galo", "O canto do galo lembrou Pedro de que havia negado Jesus.", [["Mateus 26:34", "antes que o galo cante, tu me negarás três vezes"], ["João 18:27", "e Pedro negou de novo, e logo o galo cantou"]]], ["Pentecostes", "No Pentecostes os discípulos receberam o Espírito Santo.", [["Atos 2:1", "ao cumprir-se o dia de Pentecostes, estavam todos reunidos no mesmo lugar"], ["Atos 20:16", "em Jerusalém no dia de Pentecostes"]]]]],
+ ["novo", "✝️", "Novo Testamento", "Ache no Novo Testamento um verso com a palavra", [["Amor", "Deus é amor, e o amor é o maior de todos os dons.", [["João 3:16", "porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito"], ["1 Coríntios 13:13", "o maior destes é o amor"], ["1 João 4:8", "Deus é amor"]]], ["Fé", "Fé é confiar em Deus mesmo sem ver.", [["Hebreus 11:1", "a fé é a certeza de coisas que se esperam"], ["Romanos 10:17", "a fé vem pela pregação, e a pregação, pela palavra de Cristo"]]], ["Graça", "Graça é o presente de Deus que não merecemos: a salvação.", [["Efésios 2:8", "porque pela graça sois salvos, mediante a fé"], ["2 Coríntios 12:9", "a minha graça te basta"], ["João 1:17", "a graça e a verdade vieram por meio de Jesus Cristo"]]], ["Luz", "Jesus é a luz do mundo, e nós devemos brilhar para Ele.", [["Mateus 5:14", "vós sois a luz do mundo"], ["João 8:12", "eu sou a luz do mundo"], ["1 João 1:5", "Deus é luz"]]], ["Caminho", "Jesus é o único caminho até o Pai.", [["João 14:6", "eu sou o caminho, e a verdade, e a vida"], ["Mateus 7:14", "apertado, o caminho que conduz para a vida"]]], ["Semente", "A semente é a Palavra de Deus plantada no coração.", [["Lucas 8:11", "a semente é a palavra de Deus"], ["Mateus 13:32", "o qual é, na verdade, a menor de todas as sementes"]]]]],
+ ["antigo", "📜", "Antigo Testamento", "Ache no Antigo Testamento um verso com a palavra", [["Pastor", "Deus cuida de nós como um pastor cuida das ovelhas.", [["Salmos 23:1", "o Senhor é o meu pastor; nada me faltará"], ["Isaías 40:11", "como pastor, apascentará o seu rebanho"]]], ["Princípio", "Tudo começa com Deus: a criação e a sabedoria.", [["Gênesis 1:1", "no princípio, criou Deus os céus e a terra"], ["Provérbios 1:7", "o temor do Senhor é o princípio do saber"]]], ["Coração", "Deus olha o coração e quer um coração puro.", [["Provérbios 4:23", "sobre tudo o que se deve guardar, guarda o coração"], ["Salmos 51:10", "cria em mim, ó Deus, um coração puro"], ["Jeremias 29:13", "quando me buscardes de todo o vosso coração"]]], ["Corajoso", "Deus promete estar com quem confia nele.", [["Josué 1:9", "sê forte e corajoso; não temas, nem te espantes"], ["Deuteronômio 31:6", "sede fortes e corajosos, não temais"]]], ["Lâmpada", "A Palavra de Deus ilumina o nosso caminho.", [["Salmos 119:105", "lâmpada para os meus pés é a tua palavra"]]], ["Águias", "Quem espera em Deus recebe forças novas.", [["Isaías 40:31", "sobem com asas como águias"], ["Êxodo 19:4", "como vos levei sobre asas de águia"]]]]]
 ];
+const VERSO=TEMAS.flatMap((t,ti)=>t[4].map(w=>[...w,ti]));
 const NIV=["Extremamente difícil","Difícil","Médio","Fácil"],NPTS=[4,3,2,1];
 /* dicas em ordem: extremamente difícil, difícil, médio, fácil */
 const WHO=[
@@ -396,7 +413,7 @@ let bc=null;try{bc=new BroadcastChannel("dinamica-igreja")}catch(e){}
 let started=false;
 
 /* menu */
-const menuItems=[...Object.entries(LISTS).map(([k,l])=>[k,l.n,l.title,l.desc]),["quem-sou-eu",5,"Quem sou eu?","Dicas do extremamente difícil ao fácil."],["ache-o-verso",7,"Ache o verso","Palavras do Apocalipse: quem acha o verso primeiro?"],["mimica",8,"Mímica","Pessoa, história ou objeto: imite sem falar!"]].sort((a,b)=>a[1]-b[1]);
+const menuItems=[...Object.entries(LISTS).map(([k,l])=>[k,l.n,l.title,l.desc]),["quem-sou-eu",5,"Quem sou eu?","Dicas do extremamente difícil ao fácil."],["ache-o-verso",7,"Ache o verso","Temas: Apocalipse, Santuário, Discípulos, Novo e Antigo Testamento."],["mimica",8,"Mímica","Pessoa, história ou objeto: imite sem falar!"]].sort((a,b)=>a[1]-b[1]);
 $("menu").innerHTML=menuItems.map(([k,n,t,d])=>`<button class="card" data-go="${k}"><span class="num">${n}</span><span><b>Dinâmica ${n} · ${esc(t)}</b><span class="d">${esc(d)}</span></span></button>`).join("");
 $("menu").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)location.hash=b.dataset.go});
 
@@ -455,19 +472,26 @@ $("wShow").onclick=()=>{revealed=true;renderWho()};
 $("wNext").onclick=()=>{pos++;if(pos>=order.length)shuffle();shown=1;revealed=false;renderWho()};
 
 /* ache o verso */
+let vDone=load("verso-feitos",[]);
 let vPos=0,vShown=false,vT0=0,vStopAt=0,vTimer=0;
 const fmt=ms=>{const s=Math.max(0,Math.floor(ms/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
 const clockText=(t0,stop)=>t0?fmt((stop||Date.now())-t0):"0:00";
 function vStop(){clearInterval(vTimer);vTimer=0;if(vT0&&!vStopAt){vStopAt=Date.now();publish()}}
 function renderVerse(){
-  const [w,mean,refs]=VERSO[vPos];
-  $("vCount").textContent=`Palavra ${vPos+1} de ${VERSO.length}`;$("vWord").textContent=w;
+  const [w,mean,refs,ti]=VERSO[vPos],T=TEMAS[ti],idx=VERSO.map((x,i)=>[x,i]).filter(([x])=>x[3]===ti);
+  $("vTemas").innerHTML=TEMAS.map(([k,ic,nm],i)=>`<button class="cat${i===ti?" on":""}" data-t="${i}" aria-pressed="${i===ti}"><span aria-hidden="true">${ic}</span>${nm}</button>`).join("");
+  $("vWords").innerHTML=idx.map(([x,i])=>`<button data-v="${i}" class="${i===vPos?"on":vDone.includes(i)?"done":""}" aria-pressed="${i===vPos}">${esc(x[0])}</button>`).join("");
+  $("vWhere").textContent=T[3];
+  $("vCount").textContent=`${T[2]} · palavra ${idx.findIndex(([,i])=>i===vPos)+1} de ${idx.length}`;$("vWord").textContent=w;
   $("vList").innerHTML=vShown?refs.map(([r,t])=>`<li><b>${esc(r)}</b>“${esc(t)}”</li>`).join(""):"";
   $("vMean").textContent=vShown?mean:"";$("vShow").disabled=vShown;$("vClock").textContent=clockText(vT0,vStopAt);publish();
 }
 $("vStart").onclick=()=>{clearInterval(vTimer);vT0=Date.now();vStopAt=0;$("vClock").textContent="0:00";vTimer=setInterval(()=>{$("vClock").textContent=clockText(vT0,0)},250);publish()};
 $("vShow").onclick=()=>{vStop();vShown=true;renderVerse()};
-$("vNext").onclick=()=>{vStop();vT0=0;vStopAt=0;vPos=(vPos+1)%VERSO.length;vShown=false;renderVerse()};
+function vGo(i){vStop();if(vT0&&!vDone.includes(vPos)){vDone.push(vPos);save("verso-feitos",vDone)}vT0=0;vStopAt=0;vPos=i;vShown=false;renderVerse()}
+$("vNext").onclick=()=>{const ti=VERSO[vPos][3],idx=VERSO.map((x,i)=>i).filter(i=>VERSO[i][3]===ti);vGo(idx[(idx.indexOf(vPos)+1)%idx.length])};
+$("vTemas").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b)vGo(VERSO.findIndex(x=>x[3]===+b.dataset.t))});
+$("vWords").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b)vGo(+b.dataset.v)});
 $("full3").onclick=fs;$("vClock").onclick=()=>$("vStart").click();
 
 /* mímica */
@@ -694,9 +718,9 @@ function renderTV(){
         `<div class="tvclock" id="tvClock">${tvClk(m)}</div></div>`}
     tvPrev.mim={c:m.c,w:m.w,ok:m.ok};
   }else if(s.view==="verse"&&s.verse){
-    const [w,mean,refs]=VERSO[s.verse.pos];title="Dinâmica 7 · Ache o verso";count=`Palavra ${s.verse.pos+1} de ${VERSO.length}`;
+    const [w,mean,refs,ti]=VERSO[s.verse.pos]||VERSO[0],T=TEMAS[ti];title="Dinâmica 7 · Ache o verso";count=T[2];
     const go=s.verse.t0||s.verse.shown;
-    body=`<div class="tvc"><div class="tvsmall">Ache no Apocalipse um verso com a palavra</div>${go?`<div class="tvans">${esc(w)}</div>`:`<div class="tvq">?</div>`}<div class="tvclock" id="tvClock">${tvClk(s.verse)}</div>`+
+    body=`<div class="tvc"><div class="tvcat"><span aria-hidden="true">${T[1]}</span>${esc(T[2])}</div><div class="tvsmall">${esc(T[3])}</div>${go?`<div class="tvans">${esc(w)}</div>`:`<div class="tvq">?</div>`}<div class="tvclock" id="tvClock">${tvClk(s.verse)}</div>`+
       (s.verse.shown?`<ol class="tvlist">${refs.map(([r,t])=>`<li><b>${esc(r)}</b>“${esc(t)}”</li>`).join("")}</ol><p class="tvsmall">${esc(mean)}</p>`:"")+`</div>`;
   }else{
     body=`<div class="tvhome">${document.querySelector(".logo").outerHTML}<h1 class="brand">DINÂMICA<small>IGREJA</small></h1></div>`;
