@@ -16,7 +16,7 @@ A página inteira é o arquivo `index.html`: HTML, CSS e JS num arquivo só, sem
   |---|---|
   | 1 Livros da Bíblia (66) | `#livros` |
   | 2 Pragas do Egito (10) | `#pragas` |
-  | 3 12 Discípulos | `#discipulos` |
+  | 3 12 Discípulos (na ordem do chamado: André, João, Pedro, Filipe, Bartolomeu/Natanael, Tiago de Zebedeu, Mateus/Levi, Tomé, Tiago de Alfeu, Simão Zelote, Tadeu, Judas Iscariotes; a troca de ordem limpou uma vez as marcações antigas, chave `din-disc-ordem2`) | `#discipulos` |
   | 4 10 Mandamentos | `#mandamentos` |
   | 5 Quem sou eu? (21 personagens, 4 dicas cada em níveis: Extremamente difícil 4 pts, Difícil 3, Médio 2, Fácil 1 — `NIV`/`NPTS`; ordem aleatória) | `#quem-sou-eu` |
   | 6 Profetas (33 nomes em 4 grupos, inclui "Ellen G. White" no grupo "Dom profético na Igreja Adventista") | `#profetas` |
@@ -98,3 +98,6 @@ A página inteira é o arquivo `index.html`: HTML, CSS e JS num arquivo só, sem
   3. `git -c push.negotiate=true push origin claude/dinamicas-igreja:main`;
   4. `publish_files` com slug `5dd9cf70-ee22-458d-8f03-2b92d4a766f5`, `base_version` = última versão (hoje `1796736423-4a01`) e `files: [{as: "index.html", path: "/home/user/dinamica_igreja/index.html"}]`.
 - **Conferir no ar:** `firecrawl_scrape` em https://gugaftv01.github.io/DINAMICA_IGREJA/ com `maxAge: 0`.
+
+- **Números (08/12):** Pragas, Mandamentos e Discípulos (`big:1`) mostram o número no celular e no telão; o destaque em tela cheia leva a etiqueta `L.ord` ("4º mandamento", "1ª praga", "1º chamado").
+- **Relógio (08/12):** o telão conta pelo próprio relógio a partir de quando recebe o "Valendo!" (`tvClk`/`tvBase`), então diferença de horário entre aparelhos não faz mais o tempo começar adiantado. No celular, tocar no relógio também começa a contar do zero.
