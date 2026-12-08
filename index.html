@@ -102,6 +102,17 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
 .spot:not(.hint) .sptag{background:rgba(0,0,0,.25)}
 .tvt.used{background:#1f9d55;border-color:#6fe0a0}
 .tvt.hold{visibility:hidden}
+.hpanel{padding-bottom:0}
+.hpanel h3{font:800 18px Cinzel,serif;margin:0 0 10px}
+.hnums{display:flex;flex-wrap:wrap;gap:8px}
+.hnums button{min-width:52px;min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--tile);color:var(--ink);font-weight:800;font-size:19px}
+.hnums button.on{background:var(--gold);border-color:var(--gold);color:#0d2a30}
+.hbox{margin-top:12px;padding:14px 16px;border-radius:14px;background:var(--deep);color:#fff;font-size:19px;font-weight:700;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hbox b{color:var(--gold);flex:1 1 100%}.hbox span{flex:1 1 220px}
+.hbox button{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.4);background:transparent;color:#fff;font-weight:700}
+.btn#hintBtn[aria-expanded=true]{background:var(--gold);color:#0d2a30;border-color:var(--gold)}
+.tvhint.gold{--lv:#f2c14e;margin:0 auto 2.5vh;font-size:3.4vw}.tvhint.gold .lvt{color:#0d2a30}
+.tvt.empty.ask{border:.25vw solid #f2c14e;box-shadow:0 0 2vw rgba(242,193,78,.5)}.tvt.empty.ask i{color:#f2c14e}
 .tvt.empty{background:transparent;border-style:dashed;border-color:rgba(255,255,255,.25)}
 .tvt.empty i{background:transparent;color:rgba(255,255,255,.4)}
 .tvt.pop{animation:tvpop .7s}
@@ -203,12 +214,14 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
     <button class="btn" id="back">← Início</button>
     <h2 id="gTitle"></h2>
     <span class="count" id="gCount"></span>
+    <button class="btn" id="hintBtn" aria-expanded="false">Dica</button>
     <button class="btn" id="undo">Desfazer</button>
     <button class="btn" id="reset">Recomeçar</button>
     <button class="btn proj" data-proj>Projetar no monitor 2</button>
     <button class="btn tvt-btn" data-tvtoggle aria-pressed="true">Telão: mostrando</button>
     <button class="btn" id="full">Tela cheia</button>
   </div>
+  <div class="wrap hpanel" id="hPanel" hidden></div>
   <div class="wrap" id="gBody"></div>
   <div class="wrap slot"></div>
 </section>
@@ -318,11 +331,11 @@ const LISTS={
   livros:{n:1,tv:[7,"1.3vw","5vh"],title:"Livros da Bíblia",desc:"Os 66 livros. Livro falado fica vermelho e não vale mais.",w:"138px",groups:[
     {name:"Antigo Testamento",items:["Gênesis","Êxodo","Levítico","Números","Deuteronômio","Josué","Juízes","Rute","1 Samuel","2 Samuel","1 Reis","2 Reis","1 Crônicas","2 Crônicas","Esdras","Neemias","Ester","Jó","Salmos","Provérbios","Eclesiastes","Cânticos","Isaías","Jeremias","Lamentações","Ezequiel","Daniel","Oséias","Joel","Amós","Obadias","Jonas","Miquéias","Naum","Habacuque","Sofonias","Ageu","Zacarias","Malaquias"]},
     {name:"Novo Testamento",items:["Mateus","Marcos","Lucas","João","Atos","Romanos","1 Coríntios","2 Coríntios","Gálatas","Efésios","Filipenses","Colossenses","1 Tessalonicenses","2 Tessalonicenses","1 Timóteo","2 Timóteo","Tito","Filemom","Hebreus","Tiago","1 Pedro","2 Pedro","1 João","2 João","3 João","Judas","Apocalipse"]}]},
-  pragas:{n:2,tv:[5,"2.1vw","15vh"],title:"Pragas do Egito",desc:"As 10 pragas de Êxodo 7 a 12.",w:"220px",big:1,ord:"ª praga",groups:[
+  pragas:{n:2,tv:[5,"2.1vw","15vh"],title:"Pragas do Egito",desc:"As 10 pragas de Êxodo 7 a 12.",w:"220px",big:1,ord:"ª praga",hints:["O rio Nilo mudou de cor e os peixes morreram","Saíram do rio e entraram até nos fornos e nas camas","O pó da terra virou bichinhos; os magos disseram: “É o dedo de Deus”","Enxames encheram as casas do Egito, mas não a terra de Gósen","Cavalos, camelos, bois e ovelhas dos egípcios morreram","Moisés jogou cinza para o alto e vieram feridas na pele","Caiu do céu misturado com fogo e destruiu as plantações","Um vento trouxe insetos que comeram tudo o que era verde","Por três dias ninguém enxergava ninguém, mas os israelitas tinham luz","O sangue do cordeiro nas portas protegeu as casas"],groups:[
     {name:"Êxodo 7 – 12",items:["Água em sangue","Rãs","Piolhos","Moscas","Peste nos animais","Úlceras","Chuva de pedras","Gafanhotos","Trevas","Morte dos primogênitos"]}]},
-  discipulos:{n:3,tv:[4,"2vw","11vh"],title:"12 Discípulos",desc:"Os doze apóstolos, na ordem em que Jesus os chamou.",w:"220px",big:1,ord:"º chamado",groups:[
+  discipulos:{n:3,tv:[4,"2vw","11vh"],title:"12 Discípulos",desc:"Os doze apóstolos, na ordem em que Jesus os chamou.",w:"220px",big:1,ord:"º chamado",hints:["Era irmão de Pedro e antes seguia João Batista","Era chamado de “discípulo amado” e escreveu o Apocalipse","Era pescador, e Jesus o chamou de “pedra”","Era de Betsaida e chamou Natanael para conhecer Jesus","Perguntou: “De Nazaré pode sair alguma coisa boa?”","Irmão de João, foi o primeiro apóstolo morto por causa da fé","Era cobrador de impostos e escreveu um evangelho","Só acreditou depois de ver as marcas dos cravos","Tinha o mesmo nome de outro apóstolo, mas o pai dele se chamava Alfeu","Tinha o nome que Pedro tinha antes e era do grupo dos zelosos","Também era chamado de Judas, filho de Tiago","Cuidava da bolsa de dinheiro do grupo"],groups:[
     {name:"Na ordem do chamado · João 1; Mateus 4 e 9; Lucas 6:13 – 16",items:["André","João","Pedro","Filipe","Bartolomeu (Natanael)","Tiago, filho de Zebedeu","Mateus (Levi)","Tomé","Tiago, filho de Alfeu","Simão, o Zelote","Tadeu","Judas Iscariotes"]}]},
-  mandamentos:{n:4,tv:[2,"1.9vw","9vh"],title:"10 Mandamentos",desc:"A lei de Deus em Êxodo 20.",w:"300px",big:1,ord:"º mandamento",groups:[
+  mandamentos:{n:4,tv:[2,"1.9vw","9vh"],title:"10 Mandamentos",desc:"A lei de Deus em Êxodo 20.",w:"300px",big:1,ord:"º mandamento",hints:["Só existe um Deus verdadeiro para adorarmos","Não fazer estátuas para adorar nem se curvar diante delas","Respeitar o nome de Deus quando falamos","O sétimo dia é santo; seis dias trabalharás","Fala da família e é o primeiro com promessa de vida longa","Respeitar a vida do próximo","Ser fiel no casamento","Não pegar o que é dos outros","Não mentir contra o próximo","Não desejar o que pertence ao próximo"],groups:[
     {name:"Êxodo 20:3 – 17",items:["Não terás outros deuses diante de mim","Não farás para ti imagem de escultura","Não tomarás o nome do Senhor em vão","Lembra-te do dia de sábado","Honra teu pai e tua mãe","Não matarás","Não adulterarás","Não furtarás","Não dirás falso testemunho","Não cobiçarás"]}]},
   profetas:{n:6,tv:[8,"1.5vw","6vh"],title:"Profetas",desc:"Profetas e profetisas da Bíblia. Nome falado fica vermelho.",w:"170px",groups:[
     {name:"Profetas maiores",items:["Isaías","Jeremias","Ezequiel","Daniel"]},
@@ -382,7 +395,7 @@ $("menu").innerHTML=menuItems.map(([k,n,t,d])=>`<button class="card" data-go="${
 $("menu").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)location.hash=b.dataset.go});
 
 /* lista com marcação */
-let cur=null,used=[],hidden=false,mix=false,perm=null,tvOn=load("tvon",true);
+let cur=null,used=[],hint=-1,hOpen=false,hidden=false,mix=false,perm=null,tvOn=load("tvon",true);
 function newPerm(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function renderTvBtns(){document.querySelectorAll("[data-tvtoggle]").forEach(b=>{b.textContent=tvOn?"Telão: mostrando":"Telão: pausado";b.setAttribute("aria-pressed",tvOn)})}
 document.addEventListener("click",e=>{if(e.target.closest("[data-tvtoggle]")){tvOn=!tvOn;save("tvon",tvOn);renderTvBtns();publish()}});
@@ -396,13 +409,21 @@ function renderList(){
       const label=(L.big?`<i>${k+1}</i> `:"")+esc(it);
       return `<button class="tile${u?" used":""}" data-k="${k}" aria-pressed="${u}">${label}</button>`}).join("")+`</div>`).join("");
   const t=total();$("gCount").textContent=`${used.length} falados · ${t-used.length} disponíveis`;
-  $("undo").disabled=!used.length;publish();
+  $("undo").disabled=!used.length;
+  const H=L.hints;$("hintBtn").hidden=!H;if(!H){hOpen=false;hint=-1}
+  if(hint>=0&&used.includes(hint))hint=-1;
+  $("hintBtn").setAttribute("aria-expanded",hOpen);$("hPanel").hidden=!hOpen;
+  if(hOpen)$("hPanel").innerHTML=`<h3>Dica para qual número?</h3><div class="hnums">`+H.map((_,k)=>used.includes(k)?"":`<button data-h="${k}" class="${k===hint?"on":""}" aria-pressed="${k===hint}">${k+1}</button>`).join("")+`</div>`+
+    (hint>=0?`<div class="hbox"><b>Dica · ${hint+1}${esc(L.ord)}</b><span>${esc(H[hint])}</span><button data-h="-1">Tirar do telão</button></div>`:`<p class="note sl" style="margin:10px 0 0">A dica aparece aqui e no telão. Quando acertarem, ela some sozinha.</p>`);
+  publish();
 }
+$("hintBtn").onclick=()=>{hOpen=!hOpen;renderList()};
+$("hPanel").addEventListener("click",e=>{const b=e.target.closest("[data-h]");if(!b)return;const k=+b.dataset.h;hint=k===hint?-1:k;save(cur+"-dica",hint);renderList()});
 $("gBody").addEventListener("click",e=>{const b=e.target.closest(".tile");if(!b)return;const k=+b.dataset.k;
   used=used.includes(k)?used.filter(x=>x!==k):[...used,k];save(cur,used);renderList()});
 $("undo").onclick=()=>{used.pop();save(cur,used);renderList()};
 let confirmT=0;
-$("reset").onclick=()=>{const b=$("reset");
+$("reset").onclick=()=>{hint=-1;const b=$("reset");
   if(!confirmT){b.textContent="Toque de novo para limpar";confirmT=setTimeout(()=>{confirmT=0;b.textContent="Recomeçar"},2500);return}
   clearTimeout(confirmT);confirmT=0;b.textContent="Recomeçar";used=[];save(cur,used);renderList()};
 
@@ -530,7 +551,7 @@ function route(){
   const h=location.hash.slice(1);
   $("home").hidden=$("game").hidden=$("who").hidden=$("verse").hidden=$("mim").hidden=true;vStop();mStop();
   let sec="home";
-  if(LISTS[h]){view="list";sec="game";cur=h;if(h==="discipulos"&&!load("disc-ordem2",false)){save("discipulos",[]);save("disc-ordem2",true)}used=load(h,[]);hidden=load(h+"-hide",false);mix=load(h+"-mix",false);perm=load(h+"-perm",null);if(mix&&(!perm||perm.length!==total())){perm=newPerm(total());save(h+"-perm",perm)}}
+  if(LISTS[h]){view="list";sec="game";cur=h;hint=load(h+"-dica",-1);hOpen=hint>=0;if(h==="discipulos"&&!load("disc-ordem2",false)){save("discipulos",[]);save("disc-ordem2",true)}used=load(h,[]);hidden=load(h+"-hide",false);mix=load(h+"-mix",false);perm=load(h+"-perm",null);if(mix&&(!perm||perm.length!==total())){perm=newPerm(total());save(h+"-perm",perm)}}
   else if(h==="quem-sou-eu"){view="who";sec="who";if(!order.length)shuffle();shown=1;revealed=false}
   else if(h==="ache-o-verso"){view="verse";sec="verse";vShown=false;vT0=0;vStopAt=0}
   else if(h==="mimica"){view="mim";sec="mim";mCat=-1;mW=-1;mOk=false;mSeen=false;mT0=0;mStopAt=0}
@@ -544,7 +565,7 @@ function route(){
 /* sincronização com o monitor 2 */
 function publish(){
   if(TV||!started)return;
-  const st={view,cur,used,hidden,mix,perm,tvOn,who:order.length?{i:order[pos],pos,shown,revealed}:null,verse:{pos:vPos,shown:vShown,t0:vT0,stop:vStopAt},mim:{c:mCat,w:mW,ok:mOk,t0:mT0,stop:mStopAt},players,teams,ts:Date.now()};
+  const st={view,cur,used,hint,hidden,mix,perm,tvOn,who:order.length?{i:order[pos],pos,shown,revealed}:null,verse:{pos:vPos,shown:vShown,t0:vT0,stop:vStopAt},mim:{c:mCat,w:mW,ok:mOk,t0:mT0,stop:mStopAt},players,teams,ts:Date.now()};
   save("live",st);try{bc&&bc.postMessage(st)}catch(e){}
   if(!userActed||remoteRender)return;
   clearTimeout(publish.t);publish.t=setTimeout(()=>pushLive(st),60);
@@ -633,7 +654,10 @@ function renderTV(){
     const fresh=tvPrev[key]?said.filter(k=>!old.has(k)):[];
     if(fresh.length){const k=fresh[fresh.length-1];spotNext={id:key+":"+k,k,text:all[k],tag:L.ord?`${k+1}${L.ord}`:""};flying.add(spotNext.id)}
     if(L.big){/* listas numeradas: cada número tem o seu lugar; o que não foi falado fica como espaço vazio */
-      body=`<div class="tvgrid" style="--c:${c};--f:${f};--th:${th}">`+all.map((it,k)=>u.has(k)?`<div class="tvt used${flying.has(key+":"+k)?" hold":""}" data-sp="${key}:${k}"><i>${k+1}</i>${esc(it)}</div>`:`<div class="tvt empty" data-sp="${key}:${k}"><i>${k+1}</i></div>`).join("")+`</div>`;
+      const hk=L.hints&&s.hint>=0&&!u.has(s.hint)?s.hint:-1,hid=`hint:${key}:${hk}`,ph=(tvPrev.hint||{})[key];
+      if(hk>=0&&tvPrev[key]&&ph!==hk&&!fresh.length){spotNext={id:hid,text:L.hints[hk],tag:`Dica · ${hk+1}${L.ord}`,cls:"hint",ms:2600};flying.add(hid)}
+      tvPrev.hint={...(tvPrev.hint||{}),[key]:hk};
+      body=(hk>=0?`<div class="tvhint gold${flying.has(hid)?" hold":""}" data-sp="${hid}"><span class="lvt">Dica · ${hk+1}${esc(L.ord)}</span><br>${esc(L.hints[hk])}</div>`:"")+`<div class="tvgrid" style="--c:${c};--f:${f};--th:${th}">`+all.map((it,k)=>u.has(k)?`<div class="tvt used${flying.has(key+":"+k)?" hold":""}" data-sp="${key}:${k}"><i>${k+1}</i>${esc(it)}</div>`:`<div class="tvt empty${k===hk?" ask":""}" data-sp="${key}:${k}"><i>${k+1}</i></div>`).join("")+`</div>`;
     }else body=n?`<div class="tvgrid" style="--c:${gc};--f:${gf};--th:${gh}">`+said.map(k=>`<div class="tvt used${flying.has(key+":"+k)?" hold":""}" data-sp="${key}:${k}">${L.big?`<i>${k+1}</i>`:""}${esc(all[k])}</div>`).join("")+`</div>`
       :`<p class="tvwait">Os nomes falados vão aparecer aqui</p>`;
     tvPrev[key]=[...u];
