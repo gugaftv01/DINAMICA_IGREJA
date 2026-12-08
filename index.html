@@ -40,6 +40,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .count{font-weight:800;color:var(--gold);white-space:nowrap}
 .wrap{max-width:1400px;margin:0 auto;padding:20px max(3vw,12px) 48px}
 .grp{font:800 18px Cinzel,serif;color:var(--soft);margin:22px 0 10px}
+#gBody.fit{padding-top:8px;padding-bottom:8px}
+#gBody.fit .grp{font-size:12px;line-height:1.2;margin:4px 0 3px}
+#gBody.fit .grp:first-child{margin-top:0}
+#gBody.fit .grid{grid-template-columns:repeat(var(--fc),minmax(0,1fr));gap:3px}
+#gBody.fit .tile{font-size:var(--ff);min-height:calc(var(--ff)*1.9 + 4px);padding:1px 2px;border-width:1px;border-radius:6px;line-height:1.08;gap:0}
+#gBody.fit .tile .rf{display:none}
+.tvgrid.fit{grid-template-columns:repeat(var(--fc),minmax(0,1fr));gap:calc(.5*var(--u))}
+.tvgrid.fit .tvt{font-size:var(--ff);min-height:calc(var(--ff)*2.3);padding:.3em .3em}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--w,138px)),1fr));gap:10px}
 .tile{min-height:var(--h,58px);padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--tile);color:var(--ink);font-weight:800;font-size:var(--fs,17px);line-height:1.2;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;transition:background .2s,transform .1s}
 .tile:active{transform:scale(.97)}
@@ -115,10 +123,14 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
 .hnums button{min-width:52px;min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--tile);color:var(--ink);font-weight:800;font-size:19px}
 .hnums button.on{background:var(--gold);border-color:var(--gold);color:#0d2a30}
 .hbox{margin-top:12px;padding:14px 16px;border-radius:14px;background:var(--deep);color:#fff;font-size:19px;font-weight:700;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.hbox b{color:var(--gold);flex:1 1 100%}.hbox .hl{flex:1 1 100%;display:flex;gap:10px;align-items:baseline}.hbox .hl i{flex:none;font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#0d2a30;display:inline-grid;place-items:center;font-size:15px}
+.hbox b{color:var(--gold);flex:1 1 100%}.hbox .hic{flex:1 1 100%;font-size:56px;line-height:1.1;text-align:center}
+.hbooks button{min-width:0;font-size:14px;padding:0 10px;min-height:40px}.hbox .hl{flex:1 1 100%;display:flex;gap:10px;align-items:baseline}.hbox .hl i{flex:none;font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#0d2a30;display:inline-grid;place-items:center;font-size:15px}
 .hbox button{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.4);background:transparent;color:#fff;font-weight:700}
 .btn#hintBtn[aria-expanded=true]{background:var(--gold);color:#0d2a30;border-color:var(--gold)}
 .tvold{margin-top:1.2vh;font-size:calc(1.6*var(--u));font-weight:700;opacity:.7}
+.tvic{font-size:calc(7*var(--u));line-height:1.1;margin-top:.5vh}
+.tvhint.icon{padding:1.6vh 3vw}
+.spot.icon .spw{text-shadow:none}
 .tvhint.gold{--lv:#f2c14e;margin:0 auto 2.5vh;font-size:calc(3.4*var(--u))}.tvhint.gold .lvt{color:#0d2a30}
 .tvt.empty.ask{border:calc(.25*var(--u)) solid #f2c14e;box-shadow:0 0 calc(2*var(--u)) rgba(242,193,78,.5)}.tvt.empty.ask i{color:#f2c14e}
 .tvt.empty{background:transparent;border-style:dashed;border-color:rgba(255,255,255,.25)}
@@ -182,6 +194,7 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
 .btn.tvt-btn[aria-pressed=false]{background:#d7263d;border-color:#d7263d}
 .tvoff{text-align:center;opacity:.9}
 [hidden]{display:none!important}
+@media(max-width:600px){.bar{padding:6px 8px;gap:5px}.bar .btn{min-height:34px;min-width:34px;padding:2px 6px;font-size:0;border-radius:10px}.bar .btn[data-ic]::before{content:attr(data-ic);font-size:15px}.bar h2{font-size:16px;flex:1 1 calc(100% - 60px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar .btn:not([id^=back]){order:3}.count{font-size:12px;order:2;flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (orientation:portrait){
   #tv{--u:min(2.4vw,1.25vh)}
@@ -232,15 +245,15 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
 
 <section id="game" hidden>
   <div class="bar">
-    <button class="btn" id="back">← Início</button>
+    <button class="btn" id="back" data-ic="←" aria-label="Início">← Início</button>
     <h2 id="gTitle"></h2>
     <span class="count" id="gCount"></span>
-    <button class="btn" id="hintBtn" aria-expanded="false">Dica</button>
-    <button class="btn" id="undo">Desfazer</button>
-    <button class="btn" id="reset">Recomeçar</button>
-    <button class="btn proj" data-proj>Projetar no monitor 2</button>
-    <button class="btn tvt-btn" data-tvtoggle aria-pressed="true">Telão: mostrando</button>
-    <button class="btn" id="full">Tela cheia</button>
+    <button class="btn" id="hintBtn" data-ic="💡" aria-expanded="false">Dica</button>
+    <button class="btn" id="undo" data-ic="↶" aria-label="Desfazer">Desfazer</button>
+    <button class="btn" id="reset" data-ic="⟲" aria-label="Recomeçar">Recomeçar</button>
+    <button class="btn proj" data-proj data-ic="🖥️" aria-label="Projetar no monitor 2">Projetar no monitor 2</button>
+    <button class="btn tvt-btn" data-tvtoggle data-ic="📺" aria-pressed="true">Telão: mostrando</button>
+    <button class="btn" id="full" data-ic="⛶" aria-label="Tela cheia">Tela cheia</button>
   </div>
   <div class="wrap hpanel" id="hPanel" hidden></div>
   <div class="wrap" id="gBody"></div>
@@ -249,12 +262,12 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
 
 <section id="who" hidden>
   <div class="bar">
-    <button class="btn" id="back2">← Início</button>
+    <button class="btn" id="back2" data-ic="←" aria-label="Início">← Início</button>
     <h2>Quem sou eu?</h2>
     <span class="count" id="wCount"></span>
-    <button class="btn proj" data-proj>Projetar no monitor 2</button>
-    <button class="btn tvt-btn" data-tvtoggle aria-pressed="true">Telão: mostrando</button>
-    <button class="btn" id="full2">Tela cheia</button>
+    <button class="btn proj" data-proj data-ic="🖥️" aria-label="Projetar no monitor 2">Projetar no monitor 2</button>
+    <button class="btn tvt-btn" data-tvtoggle data-ic="📺" aria-pressed="true">Telão: mostrando</button>
+    <button class="btn" id="full2" data-ic="⛶" aria-label="Tela cheia">Tela cheia</button>
   </div>
   <div class="wrap who">
     <div class="stage"><div class="q" id="wQ">?</div><div class="ans" id="wAns" hidden></div><div id="wRef"></div></div>
@@ -271,12 +284,12 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
 
 <section id="verse" hidden>
   <div class="bar">
-    <button class="btn" id="back3">← Início</button>
+    <button class="btn" id="back3" data-ic="←" aria-label="Início">← Início</button>
     <h2>Ache o verso</h2>
     <span class="count" id="vCount"></span>
-    <button class="btn proj" data-proj>Projetar no monitor 2</button>
-    <button class="btn tvt-btn" data-tvtoggle aria-pressed="true">Telão: mostrando</button>
-    <button class="btn" id="full3">Tela cheia</button>
+    <button class="btn proj" data-proj data-ic="🖥️" aria-label="Projetar no monitor 2">Projetar no monitor 2</button>
+    <button class="btn tvt-btn" data-tvtoggle data-ic="📺" aria-pressed="true">Telão: mostrando</button>
+    <button class="btn" id="full3" data-ic="⛶" aria-label="Tela cheia">Tela cheia</button>
   </div>
   <div class="wrap who">
     <p class="note" style="margin:0 0 4px">Escolha o tema:</p>
@@ -318,12 +331,12 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
 
 <section id="mim" hidden>
   <div class="bar">
-    <button class="btn" id="back4">← Início</button>
+    <button class="btn" id="back4" data-ic="←" aria-label="Início">← Início</button>
     <h2>Mímica</h2>
     <span class="count" id="mCount"></span>
-    <button class="btn proj" data-proj>Projetar no monitor 2</button>
-    <button class="btn tvt-btn" data-tvtoggle aria-pressed="true">Telão: mostrando</button>
-    <button class="btn" id="full4">Tela cheia</button>
+    <button class="btn proj" data-proj data-ic="🖥️" aria-label="Projetar no monitor 2">Projetar no monitor 2</button>
+    <button class="btn tvt-btn" data-tvtoggle data-ic="📺" aria-pressed="true">Telão: mostrando</button>
+    <button class="btn" id="full4" data-ic="⛶" aria-label="Tela cheia">Tela cheia</button>
   </div>
   <div class="wrap who">
     <p class="note" style="margin-top:0">A pessoa escolhe o tipo de palavra:</p>
@@ -353,16 +366,16 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
 <script>
 {
 const LISTS={
-  livros:{n:1,tv:[7,"1.3vw","5vh"],title:"Livros da Bíblia",desc:"Os 66 livros. Livro falado fica vermelho e não vale mais.",w:"138px",groups:[
+  livros:{n:1,fit:1,icons:["🌍🌱", "🌊🚶", "🐑🔥", "🔢⛺", "📜🔁", "🎺🧱", "⚖️🗡️", "🌾👩", "🫒👑", "👑🎵", "👑🏛️", "🔥🐴", "📚👑", "📚🏛️", "🧱🏛️", "🧱🏰", "👸📜", "😢🙏", "🎵🙌", "🦉💡", "⏳💨", "💕🌹", "🔥👄", "😭🏺", "😭🏚️", "🦴🦴", "🦁🙏", "💍💔", "🦗🦗", "🐄🌳", "⛰️📄", "🐋🌊", "⭐🏘️", "🏙️💥", "🗼👀", "📯⚠️", "🏗️🏛️", "🫏👑", "💰🪟", "🧾👑", "⚡🦁", "🩺👶", "🕊️❤️", "🔥🗣️", "🏛️✉️", "❤️1️⃣", "🏺2️⃣", "🍇🕊️", "🛡️⚔️", "😊🙏", "👑⬆️", "☁️🎺", "☁️⚠️", "👦📜", "👦🏃", "🏝️👴", "⛓️🤝", "🙏🏆", "👅🔥", "🪨1️⃣", "🪨2️⃣", "❤️👨‍👩‍👧", "✉️👩", "✉️👨", "⚔️✊", "🐉🌈"],tv:[7,"1.3vw","5vh"],title:"Livros da Bíblia",desc:"Os 66 livros. Livro falado fica vermelho e não vale mais.",w:"138px",groups:[
     {name:"Antigo Testamento",items:["Gênesis","Êxodo","Levítico","Números","Deuteronômio","Josué","Juízes","Rute","1 Samuel","2 Samuel","1 Reis","2 Reis","1 Crônicas","2 Crônicas","Esdras","Neemias","Ester","Jó","Salmos","Provérbios","Eclesiastes","Cânticos","Isaías","Jeremias","Lamentações","Ezequiel","Daniel","Oséias","Joel","Amós","Obadias","Jonas","Miquéias","Naum","Habacuque","Sofonias","Ageu","Zacarias","Malaquias"]},
     {name:"Novo Testamento",items:["Mateus","Marcos","Lucas","João","Atos","Romanos","1 Coríntios","2 Coríntios","Gálatas","Efésios","Filipenses","Colossenses","1 Tessalonicenses","2 Tessalonicenses","1 Timóteo","2 Timóteo","Tito","Filemom","Hebreus","Tiago","1 Pedro","2 Pedro","1 João","2 João","3 João","Judas","Apocalipse"]}]},
-  pragas:{n:2,tv:[5,"2.1vw","15vh"],title:"Pragas do Egito",desc:"As 10 pragas de Êxodo 7 a 12.",w:"220px",big:1,ord:"ª praga",refs:["Êxodo 7:14 – 25", "Êxodo 8:1 – 15", "Êxodo 8:16 – 19", "Êxodo 8:20 – 32", "Êxodo 9:1 – 7", "Êxodo 9:8 – 12", "Êxodo 9:13 – 35", "Êxodo 10:1 – 20", "Êxodo 10:21 – 29", "Êxodo 11:1 – 12:30"],hints2:["Até a água guardada nos potes ficou vermelha", "São verdes, pulam e fazem “croac”", "Bichinhos pequenos que dão coceira na cabeça", "Insetos que voam e zumbem em volta da comida", "Uma doença que matou o gado e os rebanhos", "Feridas e bolhas que doíam na pele de pessoas e animais", "Pedras de gelo que caem do céu na tempestade", "Insetos saltadores que vêm em nuvens e devoram as plantações", "Foi como se o sol não nascesse: tudo ficou escuro", "O filho mais velho de cada família egípcia morreu"],hints:["O rio Nilo mudou de cor e os peixes morreram","Saíram do rio e entraram até nos fornos e nas camas","O pó da terra virou bichinhos; os magos disseram: “É o dedo de Deus”","Enxames encheram as casas do Egito, mas não a terra de Gósen","Cavalos, camelos, bois e ovelhas dos egípcios morreram","Moisés jogou cinza para o alto e vieram feridas na pele","Caiu do céu misturado com fogo e destruiu as plantações","Um vento trouxe insetos que comeram tudo o que era verde","Por três dias ninguém enxergava ninguém, mas os israelitas tinham luz","O sangue do cordeiro nas portas protegeu as casas"],groups:[
+  pragas:{n:2,icons:["🩸🌊", "🐸", "🐜🧑", "🪰🪰", "🐄💀", "🤒🩹", "🧊⛈️", "🦗🌾", "🌑", "👶🚪🩸"],tv:[5,"2.1vw","15vh"],title:"Pragas do Egito",desc:"As 10 pragas de Êxodo 7 a 12.",w:"220px",big:1,ord:"ª praga",refs:["Êxodo 7:14 – 25", "Êxodo 8:1 – 15", "Êxodo 8:16 – 19", "Êxodo 8:20 – 32", "Êxodo 9:1 – 7", "Êxodo 9:8 – 12", "Êxodo 9:13 – 35", "Êxodo 10:1 – 20", "Êxodo 10:21 – 29", "Êxodo 11:1 – 12:30"],groups:[
     {name:"Êxodo 7 – 12",items:["Água em sangue","Rãs","Piolhos","Moscas","Peste nos animais","Úlceras","Chuva de pedras","Gafanhotos","Trevas","Morte dos primogênitos"]}]},
-  discipulos:{n:3,tv:[4,"2vw","11vh"],title:"12 Discípulos",desc:"Os doze apóstolos, na ordem em que Jesus os chamou.",w:"220px",big:1,ord:"º chamado",refs:["João 1:40", "João 1:35 – 39", "João 1:41 – 42", "João 1:43", "João 1:45 – 49", "Mateus 4:21 – 22", "Mateus 9:9", "Lucas 6:15", "Lucas 6:15", "Lucas 6:15", "Lucas 6:16", "Lucas 6:16"],hints2:["Mostrou a Jesus o menino com cinco pães e dois peixes", "Escreveu o evangelho que tem o versículo João 3:16", "Negou Jesus três vezes antes de o galo cantar", "Pediu a Jesus: “Senhor, mostra-nos o Pai”", "Jesus o viu debaixo de uma figueira e disse que nele não havia falsidade", "Ele e o irmão eram chamados de “filhos do trovão”", "Também se chamava Levi e deu um banquete para Jesus", "Era chamado de Dídimo, que quer dizer “gêmeo”", "Às vezes é chamado de Tiago, o Menor", "É sempre citado com um apelido que quer dizer “zeloso”", "Na última ceia perguntou por que Jesus se mostraria aos discípulos e não ao mundo", "Traiu Jesus por 30 moedas de prata"],hints:["Era irmão de Pedro e antes seguia João Batista","Era chamado de “discípulo amado” e escreveu o Apocalipse","Era pescador, e Jesus o chamou de “pedra”","Era de Betsaida e chamou Natanael para conhecer Jesus","Perguntou: “De Nazaré pode sair alguma coisa boa?”","Irmão de João, foi o primeiro apóstolo morto por causa da fé","Era cobrador de impostos e escreveu um evangelho","Só acreditou depois de ver as marcas dos cravos","Tinha o mesmo nome de outro apóstolo, mas o pai dele se chamava Alfeu","Tinha o nome que Pedro tinha antes e era do grupo dos zelosos","Também era chamado de Judas, filho de Tiago","Cuidava da bolsa de dinheiro do grupo"],groups:[
+  discipulos:{n:3,icons:["🐟👬", "❤️🦅", "🪨🐓", "🍞❓", "🌳👀", "⚡👬", "💰🧾", "✋👀", "🤏🧑", "🔥⚔️", "🙋❓", "💰💋"],tv:[4,"2vw","11vh"],title:"12 Discípulos",desc:"Os doze apóstolos, na ordem em que Jesus os chamou.",w:"220px",big:1,ord:"º chamado",refs:["João 1:40", "João 1:35 – 39", "João 1:41 – 42", "João 1:43", "João 1:45 – 49", "Mateus 4:21 – 22", "Mateus 9:9", "Lucas 6:15", "Lucas 6:15", "Lucas 6:15", "Lucas 6:16", "Lucas 6:16"],groups:[
     {name:"Na ordem do chamado · João 1; Mateus 4 e 9; Lucas 6:13 – 16",items:["André","João","Pedro","Filipe","Bartolomeu (Natanael)","Tiago, filho de Zebedeu","Mateus (Levi)","Tomé","Tiago, filho de Alfeu","Simão, o Zelote","Tadeu","Judas Iscariotes"]}]},
-  mandamentos:{n:4,tv:[2,"1.9vw","9vh"],title:"10 Mandamentos",desc:"A lei de Deus em Êxodo 20.",w:"300px",big:1,ord:"º mandamento",refs:["Êxodo 20:3", "Êxodo 20:4 – 6", "Êxodo 20:7", "Êxodo 20:8 – 11", "Êxodo 20:12", "Êxodo 20:13", "Êxodo 20:14", "Êxodo 20:15", "Êxodo 20:16", "Êxodo 20:17"],hints2:["Deus quer o primeiro lugar no nosso coração", "Fala de imagens de escultura", "Usar o nome de Deus à toa é pecado", "Fala do dia de descanso que Deus abençoou", "Obedecer e respeitar quem cuida de você em casa", "Proíbe tirar a vida de alguém", "Proíbe trair o marido ou a esposa", "Proíbe roubar", "Proíbe falar mentiras sobre os outros", "Proíbe querer a casa, a esposa ou as coisas do vizinho"],hints:["Só existe um Deus verdadeiro para adorarmos","Não fazer estátuas para adorar nem se curvar diante delas","Respeitar o nome de Deus quando falamos","O sétimo dia é santo; seis dias trabalharás","Fala da família e é o primeiro com promessa de vida longa","Respeitar a vida do próximo","Ser fiel no casamento","Não pegar o que é dos outros","Não mentir contra o próximo","Não desejar o que pertence ao próximo"],groups:[
+  mandamentos:{n:4,icons:["☝️🙏", "🗿🚫", "🗣️🚫", "7️⃣😴", "👨‍👩‍👧❤️", "☠️🚫", "💍❤️", "👜🚫", "🤥🚫", "🏠👀🚫"],tv:[2,"1.9vw","9vh"],title:"10 Mandamentos",desc:"A lei de Deus em Êxodo 20.",w:"300px",big:1,ord:"º mandamento",refs:["Êxodo 20:3", "Êxodo 20:4 – 6", "Êxodo 20:7", "Êxodo 20:8 – 11", "Êxodo 20:12", "Êxodo 20:13", "Êxodo 20:14", "Êxodo 20:15", "Êxodo 20:16", "Êxodo 20:17"],groups:[
     {name:"Êxodo 20:3 – 17",items:["Não terás outros deuses diante de mim","Não farás para ti imagem de escultura","Não tomarás o nome do Senhor em vão","Lembra-te do dia de sábado","Honra teu pai e tua mãe","Não matarás","Não adulterarás","Não furtarás","Não dirás falso testemunho","Não cobiçarás"]}]},
-  profetas:{n:6,refs:["Isaías 1:1", "Jeremias 1:1", "Ezequiel 1:3", "Daniel 1:6", "Oséias 1:1", "Joel 1:1", "Amós 1:1", "Obadias 1:1", "Jonas 1:1", "Miquéias 1:1", "Naum 1:1", "Habacuque 1:1", "Sofonias 1:1", "Ageu 1:1", "Zacarias 1:1", "Malaquias 1:1", "Judas 1:14", "Deuteronômio 34:10", "Êxodo 7:1", "Êxodo 15:20", "Juízes 4:4", "1 Samuel 3:20", "2 Samuel 7:2", "1 Samuel 22:5", "1 Reis 11:29", "1 Reis 18:36", "1 Reis 19:16", "1 Reis 22:8", "2 Reis 22:14", "Lucas 1:76", "Lucas 2:36", "Atos 11:28", "Apocalipse 12:17; 19:10"],tv:[8,"1.5vw","6vh"],title:"Profetas",desc:"Profetas e profetisas da Bíblia. Nome falado fica vermelho.",w:"170px",groups:[
+  profetas:{n:6,fit:1,refs:["Isaías 1:1", "Jeremias 1:1", "Ezequiel 1:3", "Daniel 1:6", "Oséias 1:1", "Joel 1:1", "Amós 1:1", "Obadias 1:1", "Jonas 1:1", "Miquéias 1:1", "Naum 1:1", "Habacuque 1:1", "Sofonias 1:1", "Ageu 1:1", "Zacarias 1:1", "Malaquias 1:1", "Judas 1:14", "Deuteronômio 34:10", "Êxodo 7:1", "Êxodo 15:20", "Juízes 4:4", "1 Samuel 3:20", "2 Samuel 7:2", "1 Samuel 22:5", "1 Reis 11:29", "1 Reis 18:36", "1 Reis 19:16", "1 Reis 22:8", "2 Reis 22:14", "Lucas 1:76", "Lucas 2:36", "Atos 11:28", "Apocalipse 12:17; 19:10"],tv:[8,"1.5vw","6vh"],title:"Profetas",desc:"Profetas e profetisas da Bíblia. Nome falado fica vermelho.",w:"170px",groups:[
     {name:"Profetas maiores",items:["Isaías","Jeremias","Ezequiel","Daniel"]},
     {name:"Profetas menores",items:["Oséias","Joel","Amós","Obadias","Jonas","Miquéias","Naum","Habacuque","Sofonias","Ageu","Zacarias","Malaquias"]},
     {name:"Outros profetas e profetisas",items:["Enoque","Moisés","Arão","Miriã","Débora","Samuel","Natã","Gade","Aías","Elias","Eliseu","Micaías","Hulda","João Batista","Ana","Ágabo"]},
@@ -431,15 +444,28 @@ $("menu").innerHTML=menuItems.map(([k,n,t,d])=>`<button class="card" data-go="${
 $("menu").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)location.hash=b.dataset.go});
 
 /* lista com marcação */
-/* dicas das listas numeradas: 1ª, 2ª (mais fácil) e 3ª quase entrega (começo da resposta e tamanho) */
-function quase(t){const w=t.replace(/[(),]/g," ").trim().split(/\s+/);const n=w.join("").length;
-  return w.length>2?`Começa com “${w.slice(0,2).join(" ")}…” e tem ${w.length} palavras`:w.length===2?`Começa com “${w[0].slice(0,2)}…” e tem 2 palavras`:`Começa com “${t.slice(0,2)}…” e tem ${n} letras`}
+/* dica por ícone (Pragas, Discípulos, Mandamentos e Livros) */
 const refOf=(L,k)=>(L.refs&&L.refs[k])||"";
-function hintsOf(L,k){const all=L.groups.flatMap(g=>g.items);return [L.hints[k],L.hints2[k],quase(all[k])]}
-let hLv=0;
+/* encaixe: acha o número de colunas e o tamanho de letra para todos os quadros caberem na altura disponível */
+function fitBox(box,avail,cMin,cMax,fMin,fMax){const tiles=[...box.querySelectorAll(".tile,.tvt")];let best=null;
+  const wide=t=>{const e=t.querySelector("span")||t;return e.scrollWidth>e.clientWidth+1||t.scrollWidth>t.clientWidth+1};
+  const ok=()=>{if(box.scrollHeight>avail+1)return false;for(const t of tiles)if(wide(t))return false;return true};
+  for(let c=cMin;c<=cMax;c++){box.style.setProperty("--fc",c);let lo=fMin,hi=fMax;box.style.setProperty("--ff",lo+"px");if(!ok())continue;
+    while(hi-lo>.5){const m=(lo+hi)/2;box.style.setProperty("--ff",m+"px");if(ok())lo=m;else hi=m}
+    if(!best||lo>best.f+.3)best={c,f:lo}}
+  if(!best){/* não cabe: usa a letra mínima com o número de colunas que fica mais baixo, sem cortar nomes */
+    box.style.setProperty("--ff",fMin+"px");let bh=1e9;
+    for(let c=cMin;c<=cMax;c++){box.style.setProperty("--fc",c);if(tiles.some(wide))continue;if(box.scrollHeight<bh){bh=box.scrollHeight;best={c,f:fMin}}}
+    if(!best)best={c:cMin,f:fMin}}box.style.setProperty("--fc",best.c);box.style.setProperty("--ff",best.f+"px");return best}
+function fitList(){const L=LISTS[cur],b=$("gBody");b.classList.toggle("fit",!!L.fit);if(!L.fit)return;
+  const k=[cur,innerWidth,innerHeight,hOpen,hint>=0].join("|");
+  if(fitList.k===k){b.style.setProperty("--fc",fitList.r.c);b.style.setProperty("--ff",fitList.r.f+"px");return}
+  const top=b.getBoundingClientRect().top+scrollY,avail=Math.max(260,innerHeight-top-6);
+  fitList.r=fitBox(b,avail,2,innerWidth<700?8:12,8,innerWidth<700?22:34);fitList.k=k}
+addEventListener("resize",()=>{if(!TV&&view==="list"){clearTimeout(fitList.t);fitList.t=setTimeout(()=>{fitList.k="";renderList()},200)}});
 let cur=null,used=[],hint=-1,hOpen=false,hidden=false,mix=false,perm=null,tvOn=load("tvon",true);
 function newPerm(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function renderTvBtns(){document.querySelectorAll("[data-tvtoggle]").forEach(b=>{b.textContent=tvOn?"Telão: mostrando":"Telão: pausado";b.setAttribute("aria-pressed",tvOn)})}
+function renderTvBtns(){document.querySelectorAll("[data-tvtoggle]").forEach(b=>{b.textContent=tvOn?"Telão: mostrando":"Telão: pausado";b.setAttribute("aria-label",b.textContent);b.dataset.ic=tvOn?"📺":"🚫📺";b.setAttribute("aria-pressed",tvOn)})}
 document.addEventListener("click",e=>{if(e.target.closest("[data-tvtoggle]")){tvOn=!tvOn;save("tvon",tvOn);renderTvBtns();publish()}});
 renderTvBtns();
 function total(){return LISTS[cur].groups.reduce((a,g)=>a+g.items.length,0)}
@@ -452,23 +478,24 @@ function renderList(){
       return `<button class="tile${u?" used":""}" data-k="${k}" aria-pressed="${u}"><span>${label}${u&&refOf(L,k)?`<small class="rf">${esc(refOf(L,k))}</small>`:""}</span></button>`}).join("")+`</div>`).join("");
   const t=total();$("gCount").textContent=`${used.length} falados · ${t-used.length} disponíveis`;
   $("undo").disabled=!used.length;
-  const H=L.hints;$("hintBtn").hidden=!H;if(!H){hOpen=false;hint=-1}
+  const H=L.icons,all=L.groups.flatMap(g=>g.items);$("hintBtn").hidden=!H;if(!H){hOpen=false;hint=-1}
   if(hint>=0&&used.includes(hint))hint=-1;
   $("hintBtn").setAttribute("aria-expanded",hOpen);$("hPanel").hidden=!hOpen;
-  if(hOpen)$("hPanel").innerHTML=`<h3>Dica para qual número?</h3><div class="hnums">`+H.map((_,k)=>used.includes(k)?"":`<button data-h="${k}" class="${k===hint?"on":""}" aria-pressed="${k===hint}">${k+1}</button>`).join("")+`</div>`+
-    (hint>=0?`<div class="hbox"><b>Dicas para o ${hint+1}${esc(L.ord)}</b>${hintsOf(L,hint).slice(0,hLv+1).map((t,i)=>`<span class="hl"><i>${i+1}</i>${esc(t)}</span>`).join("")}${hLv<2?`<button data-more>Mais uma dica (${hLv+2} de 3)</button>`:""}<button data-h="-1">Tirar do telão</button></div>`:`<p class="note sl" style="margin:10px 0 0">A dica aparece aqui e no telão. Quando acertarem, ela some sozinha.</p>`);
+  const nm=k=>L.big?`${k+1}${L.ord}`:all[k];
+  if(hOpen)$("hPanel").innerHTML=`<h3>Dica para ${L.big?"qual número":"qual livro"}?</h3><div class="hnums${L.big?"":" hbooks"}">`+H.map((_,k)=>used.includes(k)?"":`<button data-h="${k}" class="${k===hint?"on":""}" aria-pressed="${k===hint}">${L.big?k+1:esc(all[k])}</button>`).join("")+`</div>`+
+    (hint>=0?`<div class="hbox"><b>Dica para ${esc(nm(hint))}</b><span class="hic">${H[hint]}</span><button data-h="-1">Tirar do telão</button></div>`:`<p class="note sl" style="margin:10px 0 0">A dica aparece em ícones aqui e no telão${L.big?"":", sem mostrar o nome"}. Quando acertarem, ela some sozinha.</p>`);
+  fitList();
   publish();
 }
 $("hintBtn").onclick=()=>{hOpen=!hOpen;renderList()};
-$("hPanel").addEventListener("click",e=>{if(e.target.closest("[data-more]")){hLv=Math.min(2,hLv+1);save(cur+"-dicanv",hLv);renderList();return}
-  const b=e.target.closest("[data-h]");if(!b)return;const k=+b.dataset.h;hint=k===hint?-1:k;hLv=0;save(cur+"-dica",hint);save(cur+"-dicanv",0);renderList()});
+$("hPanel").addEventListener("click",e=>{const b=e.target.closest("[data-h]");if(!b)return;const k=+b.dataset.h;hint=k===hint?-1:k;save(cur+"-dica",hint);renderList()});
 $("gBody").addEventListener("click",e=>{const b=e.target.closest(".tile");if(!b)return;const k=+b.dataset.k;
   used=used.includes(k)?used.filter(x=>x!==k):[...used,k];save(cur,used);renderList()});
 $("undo").onclick=()=>{used.pop();save(cur,used);renderList()};
 let confirmT=0;
 $("reset").onclick=()=>{hint=-1;const b=$("reset");
-  if(!confirmT){b.textContent="Toque de novo para limpar";confirmT=setTimeout(()=>{confirmT=0;b.textContent="Recomeçar"},2500);return}
-  clearTimeout(confirmT);confirmT=0;b.textContent="Recomeçar";used=[];save(cur,used);renderList()};
+  if(!confirmT){b.textContent="Toque de novo para limpar";b.dataset.ic="⟲ Toque de novo";confirmT=setTimeout(()=>{confirmT=0;b.textContent="Recomeçar";b.dataset.ic="⟲"},2500);return}
+  clearTimeout(confirmT);confirmT=0;b.textContent="Recomeçar";b.dataset.ic="⟲";used=[];save(cur,used);renderList()};
 
 /* quem sou eu */
 let order=[],pos=0,shown=1,revealed=false;
@@ -595,13 +622,15 @@ $("tvLink").textContent=location.href.split(/[?#]/)[0]+"?telao";
 /* navegação */
 function fs(){/*tela cheia*/const d=document.documentElement;try{(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen())?.catch?.(()=>{})}catch(e){}}
 $("full").onclick=fs;$("full2").onclick=fs;
+/* iPhone não tem tela cheia para páginas: esconde o botão */
+if(!document.documentElement.requestFullscreen)["full","full2","full3","full4"].forEach(id=>$(id).hidden=true);
 $("back").onclick=$("back2").onclick=$("back3").onclick=$("back4").onclick=()=>{location.hash="inicio"};
 let view="home";
 function route(){
   const h=location.hash.slice(1);
   $("home").hidden=$("game").hidden=$("who").hidden=$("verse").hidden=$("mim").hidden=true;vStop();mStop();
   let sec="home";
-  if(LISTS[h]){view="list";sec="game";cur=h;hint=load(h+"-dica",-1);hLv=load(h+"-dicanv",0);hOpen=hint>=0;if(h==="discipulos"&&!load("disc-ordem2",false)){save("discipulos",[]);save("disc-ordem2",true)}used=load(h,[]);hidden=load(h+"-hide",false);mix=load(h+"-mix",false);perm=load(h+"-perm",null);if(mix&&(!perm||perm.length!==total())){perm=newPerm(total());save(h+"-perm",perm)}}
+  if(LISTS[h]){view="list";sec="game";cur=h;hint=load(h+"-dica",-1);hOpen=hint>=0;if(h==="discipulos"&&!load("disc-ordem2",false)){save("discipulos",[]);save("disc-ordem2",true)}used=load(h,[]);hidden=load(h+"-hide",false);mix=load(h+"-mix",false);perm=load(h+"-perm",null);if(mix&&(!perm||perm.length!==total())){perm=newPerm(total());save(h+"-perm",perm)}}
   else if(h==="quem-sou-eu"){view="who";sec="who";if(!order.length)shuffle();shown=1;revealed=false}
   else if(h==="ache-o-verso"){view="verse";sec="verse";vShown=false;vT0=0;vStopAt=0}
   else if(h==="mimica"){view="mim";sec="mim";mCat=-1;mW=-1;mOk=false;mSeen=false;mT0=0;mStopAt=0}
@@ -615,7 +644,7 @@ function route(){
 /* sincronização com o monitor 2 */
 function publish(){
   if(TV||!started)return;
-  const st={view,cur,used,hint,hLv,hidden,mix,perm,tvOn,who:order.length?{i:order[pos],pos,shown,revealed}:null,verse:{pos:vPos,shown:vShown,t0:vT0,stop:vStopAt},mim:{c:mCat,w:mW,ok:mOk,t0:mT0,stop:mStopAt},players,teams,ts:Date.now()};
+  const st={view,cur,used,hint,hidden,mix,perm,tvOn,who:order.length?{i:order[pos],pos,shown,revealed}:null,verse:{pos:vPos,shown:vShown,t0:vT0,stop:vStopAt},mim:{c:mCat,w:mW,ok:mOk,t0:mT0,stop:mStopAt},players,teams,ts:Date.now()};
   save("live",st);try{bc&&bc.postMessage(st)}catch(e){}
   if(!userActed||remoteRender)return;
   clearTimeout(publish.t);publish.t=setTimeout(()=>pushLive(st),60);
@@ -696,6 +725,8 @@ const U=v=>String(v).replace(/(\d*\.?\d+)vw/g,"calc($1*var(--u))");
 const tall=()=>innerHeight>innerWidth;
 function tvCols(c,big,long){if(!tall())return c;return big?(long?1:2):Math.min(c,3)}
 function tvF(f){return tall()?`max(${U(f)},calc(1.9*var(--u)))`:U(f)}
+const hkOf=(L,s,u)=>L.icons&&s.hint>=0&&!u.has(s.hint)?s.hint:-1;
+function hintBanner(L,hk,hid,num){return hk<0?"":`<div class="tvhint gold icon${flying.has(hid)?" hold":""}" data-sp="${hid}"><span class="lvt">Dica${num?` · ${hk+1}${esc(L.ord)}`:""}</span><div class="tvic">${L.icons[hk]}</div></div>`}
 function renderTV(){
   const s=tvState||{view:"home",players:[]};
   let title="",count="",body="";
@@ -709,12 +740,15 @@ function renderTV(){
     const fresh=tvPrev[key]?said.filter(k=>!old.has(k)):[];
     if(fresh.length){const k=fresh[fresh.length-1];spotNext={id:key+":"+k,k,text:all[k],ref:refOf(L,k),tag:L.ord?`${k+1}${L.ord}`:""};flying.add(spotNext.id)}
     if(L.big){/* listas numeradas: cada número tem o seu lugar; o que não foi falado fica como espaço vazio */
-      const hk=L.hints&&s.hint>=0&&!u.has(s.hint)?s.hint:-1,lv=Math.min(2,s.hLv|0),hs=hk>=0?hintsOf(L,hk):[],hid=`hint:${key}:${hk}:${lv}`,ph=(tvPrev.hint||{})[key];
-      if(hk>=0&&tvPrev[key]&&ph!==hk+":"+lv&&!fresh.length){spotNext={id:hid,text:hs[lv],tag:`Dica ${lv+1} de 3 · ${hk+1}${L.ord}`,cls:"hint",ms:2600};flying.add(hid)}
-      tvPrev.hint={...(tvPrev.hint||{}),[key]:hk>=0?hk+":"+lv:-1};
-      body=(hk>=0?`<div class="tvhint gold${flying.has(hid)?" hold":""}" data-sp="${hid}"><span class="lvt">Dica ${lv+1} de 3 · ${hk+1}${esc(L.ord)}</span><br>${esc(hs[lv])}${lv?`<div class="tvold">${hs.slice(0,lv).map(t=>esc(t)).join(" · ")}</div>`:""}</div>`:"")+`<div class="tvgrid" style="--c:${tvCols(c,1,c<=2)};--f:${tvF(f)};--th:${tall()?"auto":th}">`+all.map((it,k)=>u.has(k)?`<div class="tvt used${flying.has(key+":"+k)?" hold":""}" data-sp="${key}:${k}"><i>${k+1}</i><span>${esc(it)}${refOf(L,k)?`<span class="rf">${esc(refOf(L,k))}</span>`:""}</span></div>`:`<div class="tvt empty${k===hk?" ask":""}" data-sp="${key}:${k}"><i>${k+1}</i></div>`).join("")+`</div>`;
-    }else body=n?`<div class="tvgrid" style="--c:${gc};--f:${gf};--th:${gh}">`+said.map(k=>`<div class="tvt used${flying.has(key+":"+k)?" hold":""}" data-sp="${key}:${k}">${L.big?`<i>${k+1}</i>`:""}<span>${esc(all[k])}${refOf(L,k)?`<span class="rf">${esc(refOf(L,k))}</span>`:""}</span></div>`).join("")+`</div>`
-      :`<p class="tvwait">Os nomes falados vão aparecer aqui</p>`;
+      const hk=hkOf(L,s,u),hid=`hint:${key}:${hk}`;
+      if(hk>=0&&tvPrev[key]&&(tvPrev.hint||{})[key]!==hk&&!fresh.length){spotNext={id:hid,text:L.icons[hk],tag:`Dica · ${hk+1}${L.ord}`,cls:"hint icon",ms:2600};flying.add(hid)}
+      tvPrev.hint={...(tvPrev.hint||{}),[key]:hk};
+      body=hintBanner(L,hk,hid,true)+`<div class="tvgrid" style="--c:${tvCols(c,1,c<=2)};--f:${tvF(f)};--th:${tall()?"auto":th}">`+all.map((it,k)=>u.has(k)?`<div class="tvt used${flying.has(key+":"+k)?" hold":""}" data-sp="${key}:${k}"><i>${k+1}</i><span>${esc(it)}${refOf(L,k)?`<span class="rf">${esc(refOf(L,k))}</span>`:""}</span></div>`:`<div class="tvt empty${k===hk?" ask":""}" data-sp="${key}:${k}"><i>${k+1}</i></div>`).join("")+`</div>`;
+    }else{const hk=hkOf(L,s,u),hid=`hint:${key}:${hk}`;
+      if(hk>=0&&tvPrev[key]&&(tvPrev.hint||{})[key]!==hk&&!fresh.length){spotNext={id:hid,text:L.icons[hk],tag:"Dica",cls:"hint icon",ms:2600};flying.add(hid)}
+      tvPrev.hint={...(tvPrev.hint||{}),[key]:hk};
+      body=hintBanner(L,hk,hid,false)+(n?`<div class="tvgrid${L.fit?" fit":""}" style="--c:${gc};--f:${gf};--th:${gh}">`+said.map(k=>`<div class="tvt used${flying.has(key+":"+k)?" hold":""}" data-sp="${key}:${k}">${L.big?`<i>${k+1}</i>`:""}<span>${esc(all[k])}${refOf(L,k)?`<span class="rf">${esc(refOf(L,k))}</span>`:""}</span></div>`).join("")+`</div>`
+      :`<p class="tvwait">Os nomes falados vão aparecer aqui</p>`)}
     tvPrev[key]=[...u];
   }else if(s.view==="who"&&s.who){
     const [name,ref,hints]=WHO[s.who.i],w=s.who,pw=tvPrev.who;title="Dinâmica 5 · Quem sou eu?";count=`Personagem ${w.pos+1} de ${WHO.length}`;
@@ -744,6 +778,12 @@ function renderTV(){
     body=`<div class="tvhome">${document.querySelector(".logo").outerHTML}<h1 class="brand">DINÂMICA<small>IGREJA</small></h1></div>`;
   }
   $("tvTitle").textContent=title;$("tvCount").textContent=count;$("tvMain").innerHTML=body;
+  const fg=document.querySelector(".tvgrid.fit");
+  if(fg){const k=[s.cur,(s.used||[]).length,innerWidth,innerHeight,s.hint].join("|"),u=Math.min(innerWidth,tall()?innerHeight*.52:innerHeight*1.78)/100;
+    if(renderTV.fk===k){fg.style.setProperty("--fc",renderTV.fr.c);fg.style.setProperty("--ff",renderTV.fr.f+"px")}
+    else{const tm=$("tvMain"),ban=tm.querySelector(".tvhint"),bh=ban?ban.offsetHeight+innerHeight*.03:0;
+      const avail=tall()?innerHeight-tm.getBoundingClientRect().top-bh-innerHeight*.06:tm.clientHeight-bh-8;
+      renderTV.fr=fitBox(fg,Math.max(120,avail),tall()?2:3,tall()?6:12,9,u*(tall()?4:5));renderTV.fk=k}}
   if(spotNext){const sp=spotNext;spotNext=null;spotlight(sp)}
   const ps=(s.players||[]).map(p=>({...p})).sort((a,b)=>b.pts-a.pts),max=ps.length?ps[0].pts:0,oldP=tvPrev.players||{};
   const ts=(s.teams||[]).map(t=>({name:t.name,pts:teamTotal(t,s.players||[])})).sort((a,b)=>b.pts-a.pts),tmax=ts.length?ts[0].pts:0,oldT=tvPrev.teams||{};
