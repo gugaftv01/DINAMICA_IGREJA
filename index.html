@@ -165,7 +165,8 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
 .cat{min-height:92px;border-radius:16px;border:2px solid var(--line);background:var(--tile);color:var(--ink);font-weight:800;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px}
 .cat span{font-size:30px;line-height:1}
 .vtemas{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.vtemas .cat{font-size:16px;min-height:84px;text-align:center}
-.vwords button{padding:0 14px;font-size:17px}.vwords button.done{opacity:.55}
+.vwords button{padding:0 14px;font-size:17px}.vwords button.done::after{content:" ✓";color:#1f9d55}
+.hnums button.ok{border-color:#1f9d55;color:#1f9d55}
 .cat.on{background:var(--gold);border-color:var(--gold);color:#0d2a30}
 .secret{margin-top:14px;width:100%;min-height:120px;border-radius:18px;border:3px dashed var(--gold);background:transparent;color:#fff;font:800 clamp(30px,7vw,58px)/1.1 Cinzel,serif;padding:14px}
 .secret.cov{font:700 20px/1.3 "Nunito Sans",sans-serif;color:var(--gold)}
@@ -479,10 +480,9 @@ function renderList(){
   const t=total();$("gCount").textContent=`${used.length} falados · ${t-used.length} disponíveis`;
   $("undo").disabled=!used.length;
   const H=L.icons,all=L.groups.flatMap(g=>g.items);$("hintBtn").hidden=!H;if(!H){hOpen=false;hint=-1}
-  if(hint>=0&&used.includes(hint))hint=-1;
   $("hintBtn").setAttribute("aria-expanded",hOpen);$("hPanel").hidden=!hOpen;
   const nm=k=>L.big?`${k+1}${L.ord}`:all[k];
-  if(hOpen)$("hPanel").innerHTML=`<h3>Dica para ${L.big?"qual número":"qual livro"}?</h3><div class="hnums${L.big?"":" hbooks"}">`+H.map((_,k)=>used.includes(k)?"":`<button data-h="${k}" class="${k===hint?"on":""}" aria-pressed="${k===hint}">${L.big?k+1:esc(all[k])}</button>`).join("")+`</div>`+
+  if(hOpen)$("hPanel").innerHTML=`<h3>Dica para ${L.big?"qual número":"qual livro"}?</h3><div class="hnums${L.big?"":" hbooks"}">`+H.map((_,k)=>`<button data-h="${k}" class="${k===hint?"on":used.includes(k)?"ok":""}" aria-pressed="${k===hint}">${used.includes(k)?"✓ ":""}${L.big?k+1:esc(all[k])}</button>`).join("")+`</div>`+
     (hint>=0?`<div class="hbox"><b>Dica para ${esc(nm(hint))}</b><span class="hic">${H[hint]}</span><button data-h="-1">Tirar do telão</button></div>`:`<p class="note sl" style="margin:10px 0 0">A dica aparece em ícones aqui e no telão${L.big?"":", sem mostrar o nome"}. Quando acertarem, ela some sozinha.</p>`);
   fitList();
   publish();
@@ -490,6 +490,7 @@ function renderList(){
 $("hintBtn").onclick=()=>{hOpen=!hOpen;renderList()};
 $("hPanel").addEventListener("click",e=>{const b=e.target.closest("[data-h]");if(!b)return;const k=+b.dataset.h;hint=k===hint?-1:k;save(cur+"-dica",hint);renderList()});
 $("gBody").addEventListener("click",e=>{const b=e.target.closest(".tile");if(!b)return;const k=+b.dataset.k;
+  if(!used.includes(k)&&k===hint){hint=-1;save(cur+"-dica",-1)}
   used=used.includes(k)?used.filter(x=>x!==k):[...used,k];save(cur,used);renderList()});
 $("undo").onclick=()=>{used.pop();save(cur,used);renderList()};
 let confirmT=0;
@@ -725,7 +726,7 @@ const U=v=>String(v).replace(/(\d*\.?\d+)vw/g,"calc($1*var(--u))");
 const tall=()=>innerHeight>innerWidth;
 function tvCols(c,big,long){if(!tall())return c;return big?(long?1:2):Math.min(c,3)}
 function tvF(f){return tall()?`max(${U(f)},calc(1.9*var(--u)))`:U(f)}
-const hkOf=(L,s,u)=>L.icons&&s.hint>=0&&!u.has(s.hint)?s.hint:-1;
+const hkOf=(L,s,u)=>L.icons&&s.hint>=0?s.hint:-1;
 function hintBanner(L,hk,hid,num){return hk<0?"":`<div class="tvhint gold icon${flying.has(hid)?" hold":""}" data-sp="${hid}"><span class="lvt">Dica${num?` · ${hk+1}${esc(L.ord)}`:""}</span><div class="tvic">${L.icons[hk]}</div></div>`}
 function renderTV(){
   const s=tvState||{view:"home",players:[]};
