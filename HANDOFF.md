@@ -18,14 +18,16 @@ A página inteira é o arquivo `index.html`: HTML, CSS e JS num arquivo só, sem
   | 2 Pragas do Egito (10) | `#pragas` |
   | 3 12 Discípulos | `#discipulos` |
   | 4 10 Mandamentos | `#mandamentos` |
-  | 5 Quem sou eu? (21 personagens, 4 dicas cada, ordem aleatória) | `#quem-sou-eu` |
+  | 5 Quem sou eu? (21 personagens, 4 dicas cada em níveis: Extremamente difícil 4 pts, Difícil 3, Médio 2, Fácil 1 — `NIV`/`NPTS`; ordem aleatória) | `#quem-sou-eu` |
   | 6 Profetas (33 nomes em 4 grupos, inclui "Ellen G. White" no grupo "Dom profético na Igreja Adventista") | `#profetas` |
   | 7 Ache o verso (Mulher, Dragão, 666, Besta, Igreja, Jesus, com cronômetro) | `#ache-o-verso` |
+  | 8 Mímica (array `MIM`: Pessoa, História, Objeto, 18 palavras cada; sorteia sem repetir, `din-mimica-usados`; palavra escondida no celular até tocar; cronômetro; "Acertou!" mostra no telão) | `#mimica` |
 
 - **Dinâmicas de lista (1, 2, 3, 4 e 6):** tocar num item deixa ele verde (#1f9d55) e tocar de novo desmarca. Botões: Desfazer e Recomeçar (pede 2 toques). Na tela do operador, os nomes sempre aparecem em ordem.
 - **Telão mostra SOMENTE o que o operador clicou** (pedido do usuário em 07/12):
-  - Listas: só os itens marcados, em verde, na ordem em que foram clicados. O item recém-clicado aparece GRANDE no centro (fundo escurecido) por 1,4 s e depois voa 0,7 s até o seu lugar na grade (funções `spotlight`/`endSpot`, classes `.spot`, `.spotbg`, `.tvt.hold`). Em "Quem sou eu?" o telão mostra o título "Quem sou eu?" enorme em dourado (`.tvwho`, 9vw) acima das dicas. Antes de qualquer clique aparece "Os nomes falados vão aparecer aqui".
-  - Quem sou eu?: só as dicas já liberadas, sem espaços reservados.
+  - Listas: só os itens marcados, em verde, na ordem em que foram clicados. O item recém-clicado OCUPA A TELA TODA (fundo verde, letra ajustada ao tamanho) por 1,8 s e depois encolhe 0,75 s até o seu lugar na grade (funções `spotlight`/`endSpot`, classe `.spot`, alvo achado por `data-sp`, `.hold` esconde o alvo durante o voo). O mesmo destaque em tela cheia vale para cada nova dica de "Quem sou eu?" (2,6 s, com etiqueta do nível), para a resposta revelada (dourado) e para a palavra da Mímica ao tocar "Acertou!". Em "Quem sou eu?" o telão mostra o título "Quem sou eu?" enorme em dourado (`.tvwho`, 9vw) acima das dicas. Antes de qualquer clique aparece "Os nomes falados vão aparecer aqui".
+  - Quem sou eu?: a dica mais nova fica GRANDE num quadro (`.tvhint`, 4,4vw) e as anteriores ficam numa lista menor acima, cada uma com a etiqueta colorida do nível. Ao revelar, aparece o nome e todas as dicas.
+  - Mímica: tipo (ícone + nome), "?" e cronômetro; a palavra só aparece depois de "Acertou!".
   - Ache o verso: "?" até o operador apertar "Valendo!" ou "Mostrar versos".
   - O placar aparece sempre que houver jogadores, inclusive com o telão na tela inicial.
   - Os botões antigos "Esconder nomes no telão" e "Embaralhar no telão" foram REMOVIDOS por ficarem sem função. As variáveis `hidden`, `mix` e `perm` continuam no JS e no `publish()`, mas não fazem nada; dá para apagar.

@@ -107,9 +107,33 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .tvwait{text-align:center;font-size:2.4vw;color:#cfe3e1;opacity:.7}
 .tvq{font:800 16vw/1 Cinzel,serif;color:#f2c14e}
 .tvwho{font:800 9vw/1.02 Cinzel,serif;color:#f2c14e;text-shadow:0 .6vw 2.5vw rgba(0,0,0,.45);margin-bottom:1vh}
-.spotbg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:29;animation:fadein .3s}
-.spot{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;background:#1f9d55;border:.3vw solid #6fe0a0;color:#fff;font:800 8vw/1.05 "Nunito Sans",sans-serif;padding:3vh 5vw;border-radius:2vw;box-shadow:0 2vw 6vw rgba(0,0,0,.5);text-align:center;max-width:90vw;animation:spotin .45s cubic-bezier(.2,1.4,.4,1)}
-@keyframes spotin{from{transform:translate(-50%,-50%) scale(.2);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.spot{position:fixed;inset:0;z-index:30;background:radial-gradient(ellipse at 50% 40%,#2bbf6c,#15803d 75%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:4vh 4vw;text-align:center;transform-origin:0 0;animation:spotin .5s cubic-bezier(.2,1.3,.4,1)}
+.spot.hint{background:radial-gradient(ellipse at 50% 40%,#1d6470,#0a262b 75%)}
+.spot.sans{background:radial-gradient(ellipse at 50% 40%,#f7d27a,#d99a12 75%);color:#0d2a30}
+.spw{font:800 20vw/1.05 "Nunito Sans",sans-serif;max-width:92vw;text-shadow:0 .5vw 2vw rgba(0,0,0,.3);overflow-wrap:break-word}
+.spot.sans .spw{font-family:Cinzel,serif;text-shadow:none}
+.sptag{font:800 3vw/1 "Nunito Sans",sans-serif;padding:1.2vh 2.4vw;border-radius:999px;background:var(--lv,#f2c14e);color:#fff;letter-spacing:.02em}
+@keyframes spotin{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.hold{visibility:hidden}
+.lv0{--lv:#7b2cbf}.lv1{--lv:#d7263d}.lv2{--lv:#e07a12}.lv3{--lv:#1f9d55}
+.tvwho.sm{font-size:4.6vw;margin:0}
+.tvhint{margin:2.5vh auto 0;max-width:86vw;background:rgba(255,255,255,.12);border:.25vw solid var(--lv);border-radius:1.6vw;padding:2.6vh 3vw;font:800 4.4vw/1.15 "Nunito Sans",sans-serif;text-align:center}
+.tvhint .lvt{display:inline-block;margin-bottom:1.4vh;padding:.6vh 1.6vw;border-radius:999px;background:var(--lv);font-size:1.7vw}
+.tvlist li .lvt{display:inline-block;padding:.2vh .8vw;border-radius:999px;background:var(--lv);color:#fff;font-size:1.3vw;margin-right:1vw;vertical-align:middle}
+.tvlist.sm li{font-size:1.7vw;padding:1vh 1.3vw}
+.lvb{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--lv);color:#fff!important;font-size:13px;font-weight:800;white-space:nowrap}
+.hints li.lv0,.hints li.lv1,.hints li.lv2,.hints li.lv3{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+.hints li .lvb{justify-self:start}
+.hints li .tx{grid-column:1/-1;grid-row:2}
+.hints li .pts{color:var(--soft);font-size:14px;font-weight:700}
+.cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.cat{min-height:92px;border-radius:16px;border:2px solid var(--line);background:var(--tile);color:var(--ink);font-weight:800;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px}
+.cat span{font-size:30px;line-height:1}
+.cat.on{background:var(--gold);border-color:var(--gold);color:#0d2a30}
+.secret{margin-top:14px;width:100%;min-height:120px;border-radius:18px;border:3px dashed var(--gold);background:transparent;color:#fff;font:800 clamp(30px,7vw,58px)/1.1 Cinzel,serif;padding:14px}
+.secret.cov{font:700 20px/1.3 "Nunito Sans",sans-serif;color:var(--gold)}
+.tvcat{display:inline-flex;align-items:center;gap:1.5vw;font:800 4vw/1 Cinzel,serif;color:#f2c14e;margin:1vh 0 2vh}
+.tvcat span{font-size:5vw}
 @keyframes fadein{from{opacity:0}}
 .tvans{font:800 6.5vw/1.05 Cinzel,serif;margin:1vh 0}
 .tvref{font-size:2vw;color:#cfe3e1}
@@ -202,7 +226,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <button class="big red" id="wShow">Revelar resposta</button>
       <button class="big" id="wNext">Próximo personagem</button>
     </div>
-    <p class="note">Leia as dicas uma de cada vez. Quem acertar com menos dicas ganha mais pontos.</p>
+    <p class="note">As dicas vão da extremamente difícil até a fácil. Quem acertar logo na primeira ganha 4 pontos; na última, 1 ponto.</p>
     <div class="slot"></div>
   </div>
 </section>
@@ -250,6 +274,33 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   </div>
 </section>
 
+<section id="mim" hidden>
+  <div class="bar">
+    <button class="btn" id="back4">← Início</button>
+    <h2>Mímica</h2>
+    <span class="count" id="mCount"></span>
+    <button class="btn proj" data-proj>Projetar no monitor 2</button>
+    <button class="btn tvt-btn" data-tvtoggle aria-pressed="true">Telão: mostrando</button>
+    <button class="btn" id="full4">Tela cheia</button>
+  </div>
+  <div class="wrap who">
+    <p class="note" style="margin-top:0">A pessoa escolhe o tipo de palavra:</p>
+    <div class="cats" id="mCats"></div>
+    <div class="stage" style="margin-top:16px">
+      <div class="small" id="mCatName">Escolha pessoa, história ou objeto</div>
+      <button class="secret cov" id="mWord" hidden></button>
+      <div class="clock" id="mClock">0:00</div>
+    </div>
+    <div class="row">
+      <button class="big gold" id="mStart">Valendo!</button>
+      <button class="big red" id="mOk">Acertou!</button>
+      <button class="big" id="mNext">Outra palavra</button>
+    </div>
+    <p class="note">Só quem vai fazer a mímica toca no quadro para ver a palavra. Ninguém pode falar: só gestos! No telão aparece o tipo e o tempo; a palavra só aparece quando você tocar em “Acertou!”.</p>
+    <div class="slot"></div>
+  </div>
+</section>
+
 <section id="tv" hidden>
   <div class="tvhead"><h1 id="tvTitle"></h1><span id="tvCount"></span></div>
   <div class="tvbody"><div class="tvmain" id="tvMain"></div><aside class="tvscore" id="tvScore" hidden></aside></div>
@@ -283,28 +334,35 @@ const VERSO=[
  ["Igreja","Jesus manda mensagens às sete igrejas da Ásia; a última é Laodiceia.",[["Apocalipse 2:1","ao anjo da igreja em Éfeso escreve"],["Apocalipse 3:14","ao anjo da igreja em Laodiceia escreve"],["Apocalipse 22:16","eu, Jesus, enviei o meu anjo para vos testificar estas coisas às igrejas"]]],
  ["Jesus","O livro é a revelação de Jesus Cristo, do primeiro ao último capítulo.",[["Apocalipse 1:1","revelação de Jesus Cristo"],["Apocalipse 14:12","os que guardam os mandamentos de Deus e a fé em Jesus"],["Apocalipse 22:20","Amém! Vem, Senhor Jesus!"]]]
 ];
+const NIV=["Extremamente difícil","Difícil","Médio","Fácil"],NPTS=[4,3,2,1];
+/* dicas em ordem: extremamente difícil, difícil, médio, fácil */
 const WHO=[
- ["Noé","Gênesis 6 – 9",["Construí uma embarcação enorme","Deus mandou os animais até mim","Vi um arco-íris como promessa","Meus filhos foram Sem, Cam e Jafé"]],
- ["Abraão","Gênesis 12 – 22",["Saí de Ur dos caldeus sem saber para onde ia","Deus disse que minha descendência seria como as estrelas","Tive um filho quando tinha 100 anos","Sou chamado de pai da fé"]],
- ["Moisés","Êxodo 2 – 20",["Fui salvo das águas dentro de um cesto","Cresci no palácio do faraó","Vi uma sarça que ardia e não se consumia","Recebi as tábuas da lei no monte Sinai"]],
- ["Davi","1 Samuel 16 – 17",["Fui pastor de ovelhas","Tocava harpa para acalmar um rei","Venci um gigante com uma funda","Escrevi muitos salmos"]],
- ["Daniel","Daniel 1 – 6",["Fui levado cativo para Babilônia","Recusei a comida da mesa do rei","Orava três vezes por dia","Passei uma noite na cova dos leões"]],
- ["José do Egito","Gênesis 37 – 45",["Meu pai me deu uma túnica especial","Meus irmãos me venderam","Interpretei os sonhos do faraó","Virei governador do Egito"]],
- ["Jonas","Jonas 1 – 4",["Fugi de Deus num navio","Fui jogado ao mar","Fiquei três dias dentro de um grande peixe","Preguei em Nínive"]],
- ["Sansão","Juízes 13 – 16",["Fui nazireu desde o nascimento","Matei um leão com as mãos","Minha força estava ligada ao meu cabelo","Derrubei o templo dos filisteus"]],
- ["Ester","Ester 2 – 8",["Fui criada pelo meu primo Mardoqueu","Me tornei rainha da Pérsia","Jejuei antes de ir ao rei sem ser chamada","Salvei meu povo do plano de Hamã"]],
- ["Rute","Rute 1 – 4",["Eu era moabita","Disse: “O teu povo será o meu povo”","Colhi espigas nos campos","Casei com Boaz e fui bisavó de Davi"]],
- ["Elias","1 Reis 17 – 2 Reis 2",["Anunciei que não ia chover","Fui alimentado por corvos","Desafiei os profetas de Baal no Carmelo","Subi ao céu num redemoinho"]],
- ["Pedro","Mateus 14; Atos 2",["Eu era pescador","Andei sobre as águas por um instante","Neguei Jesus três vezes","Preguei no dia de Pentecostes"]],
- ["Paulo","Atos 9",["Nasci em Tarso","Persegui os cristãos","Fiquei cego no caminho de Damasco","Escrevi muitas cartas do Novo Testamento"]],
- ["Maria, mãe de Jesus","Lucas 1 – 2",["Morava em Nazaré","Recebi a visita do anjo Gabriel","Era noiva de um carpinteiro","Fui mãe de Jesus"]],
- ["Zaqueu","Lucas 19",["Era chefe dos cobradores de impostos","Morava em Jericó","Era baixinho","Subi numa árvore para ver Jesus"]],
- ["Lázaro","João 11",["Morava em Betânia","Minhas irmãs eram Marta e Maria","Fiquei quatro dias no túmulo","Jesus me ressuscitou"]],
- ["Gideão","Juízes 6 – 7",["Malhava trigo escondido","Pedi um sinal com uma lã","Deus reduziu meu exército para 300","Venci os midianitas com trombetas e tochas"]],
- ["Salomão","1 Reis 3 – 10",["Sou filho de Davi","Pedi sabedoria a Deus","Construí o templo em Jerusalém","Recebi a visita da rainha de Sabá"]],
- ["Adão","Gênesis 2 – 3",["Fui formado do pó da terra","Dei nome aos animais","Morei num jardim","Fui o primeiro homem"]],
- ["João Batista","Mateus 3",["Nasci quando meus pais já eram idosos","Comia gafanhotos e mel silvestre","Batizei Jesus no rio Jordão","Preparei o caminho do Senhor"]],
- ["Golias","1 Samuel 17",["Eu era um gigante","Era da cidade de Gate","Desafiei o exército de Israel por 40 dias","Fui derrubado por uma pedra"]]
+ ["Noé","Gênesis 5 – 9",["Meu avô foi o homem que mais viveu na Bíblia","Depois de um grande livramento, plantei uma vinha","Meus filhos foram Sem, Cam e Jafé","Construí uma arca e vi o arco-íris"]],
+ ["Abraão","Gênesis 11 – 22",["Meu pai se chamava Terá","Dei o dízimo a Melquisedeque","Deus mudou o meu nome e prometeu que minha descendência seria como as estrelas","Tive um filho, Isaque, quando tinha 100 anos"]],
+ ["Moisés","Êxodo 2 – 20",["Meu sogro se chamava Jetro e era sacerdote de Midiã","Vi uma sarça que ardia e não se consumia","Estendi a mão e o mar Vermelho se abriu","Recebi os Dez Mandamentos no monte Sinai"]],
+ ["Davi","1 Samuel 16 – 17",["Fui o caçula dos oito filhos de Jessé","Tocava harpa para acalmar o rei Saul","Fui rei de Israel e escrevi muitos salmos","Venci o gigante Golias com uma funda"]],
+ ["Daniel","Daniel 1 – 6",["Na Babilônia, me deram o nome de Beltessazar","Recusei a comida e o vinho da mesa do rei","Li a escrita misteriosa na parede do palácio","Passei uma noite na cova dos leões"]],
+ ["José do Egito","Gênesis 37 – 45",["Fui o primeiro filho de Raquel","Fui preso injustamente por causa da mulher de Potifar","Interpretei os sonhos do faraó e virei governador do Egito","Ganhei uma túnica especial e meus irmãos me venderam"]],
+ ["Jonas","Jonas 1 – 4",["Meu pai se chamava Amitai","Fiquei irritado porque secou a planta que me dava sombra","Deus me mandou pregar em Nínive, mas eu fugi num navio","Fiquei três dias dentro de um grande peixe"]],
+ ["Sansão","Juízes 13 – 16",["Propus um enigma sobre mel dentro de um leão","Meu pai se chamava Manoá e fui nazireu desde o nascimento","Fui enganado por Dalila","Minha força estava no meu cabelo comprido"]],
+ ["Ester","Ester 2 – 8",["Meu nome hebraico era Hadassa","Fui criada pelo meu primo Mardoqueu","Jejuei e fui ao rei sem ser chamada","Fui rainha e salvei meu povo do plano de Hamã"]],
+ ["Rute","Rute 1 – 4",["Meu primeiro marido se chamava Malom","Colhi espigas no campo de um parente da minha sogra","Disse à minha sogra: “O teu povo será o meu povo”","Casei com Boaz e fui bisavó do rei Davi"]],
+ ["Elias","1 Reis 17 – 2 Reis 2",["Eu era tesbita, de Gileade","Uma viúva de Sarepta me deu pão e a farinha dela não acabou","Fui alimentado por corvos junto a um riacho","Desci fogo do céu no monte Carmelo e subi num carro de fogo"]],
+ ["Pedro","Mateus 14 – 16; João 18",["Meu nome era Simão, filho de Jonas","Cortei a orelha de um servo do sumo sacerdote","Andei sobre as águas por um instante","Neguei Jesus três vezes antes de o galo cantar"]],
+ ["Paulo","Atos 9; 22; 28",["Fui aluno de Gamaliel","Naufraguei e fui picado por uma víbora em Malta","Nasci em Tarso e perseguia os cristãos","Fiquei cego no caminho de Damasco"]],
+ ["Maria, mãe de Jesus","Lucas 1 – 2",["Fui visitar minha parente Isabel, nas montanhas da Judeia","Era noiva de José, um carpinteiro de Nazaré","Recebi a visita do anjo Gabriel","Sou a mãe de Jesus"]],
+ ["Zaqueu","Lucas 19",["Prometi devolver quatro vezes mais a quem eu tivesse enganado","Era chefe dos cobradores de impostos em Jericó","Era muito baixinho","Subi numa árvore para ver Jesus passar"]],
+ ["Lázaro","João 11 – 12",["Depois que voltei à vida, os sacerdotes queriam me matar também","Morava em Betânia, perto de Jerusalém","Minhas irmãs eram Marta e Maria","Jesus me ressuscitou depois de quatro dias no túmulo"]],
+ ["Gideão","Juízes 6 – 7",["Derrubei à noite o altar de Baal que era do meu pai","Malhava trigo escondido quando um anjo apareceu","Pedi um sinal a Deus com uma lã","Venci os midianitas com 300 homens, trombetas e tochas"]],
+ ["Salomão","1 Reis 1 – 10",["Minha mãe se chamava Bate-Seba","Recebi a visita da rainha de Sabá","Construí o templo em Jerusalém","Pedi sabedoria a Deus e sou filho do rei Davi"]],
+ ["Adão","Gênesis 2 – 5",["Vivi 930 anos","Tive um filho chamado Sete","Dei nome a todos os animais","Fui o primeiro homem, feito do pó da terra"]],
+ ["João Batista","Lucas 1; Mateus 3",["Meu pai Zacarias ficou mudo até eu nascer","Comia gafanhotos e mel silvestre","Preparei o caminho do Senhor no deserto","Batizei Jesus no rio Jordão"]],
+ ["Golias","1 Samuel 17",["Minha armadura pesava cinco mil siclos de bronze","Eu era de Gate, cidade dos filisteus","Desafiei o exército de Israel por 40 dias","Eu era um gigante e fui derrubado por uma pedra"]]
+];
+const MIM=[
+ ["pessoa","🧍","Pessoa",["Noé","Moisés","Davi","Golias","Sansão","Jonas","Daniel","Zaqueu","Pedro","Abraão","Elias","Eva","Adão","João Batista","Paulo","Ester","Salomão","Rute"]],
+ ["historia","📖","História",["A arca de Noé","Davi e Golias","Jonas e o grande peixe","Daniel na cova dos leões","A travessia do mar Vermelho","A queda das muralhas de Jericó","O filho pródigo","O bom samaritano","Jesus anda sobre as águas","A multiplicação dos pães","Zaqueu sobe na árvore","A torre de Babel","Sansão derruba o templo","A ovelha perdida","O nascimento de Jesus","José vendido pelos irmãos","A cura do cego","O batismo de Jesus"]],
+ ["objeto","🏺","Objeto",["Arca","Funda","Harpa","Cajado","Coroa","Trombeta","Candeia","Rede de pesca","Cesto","Espada","Pão","Tábuas da lei","Escada","Túnica","Barco","Jarro","Sandália","Pedra"]]
 ];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -315,7 +373,7 @@ let bc=null;try{bc=new BroadcastChannel("dinamica-igreja")}catch(e){}
 let started=false;
 
 /* menu */
-const menuItems=[...Object.entries(LISTS).map(([k,l])=>[k,l.n,l.title,l.desc]),["quem-sou-eu",5,"Quem sou eu?","Dicas de personagens bíblicos, uma de cada vez."],["ache-o-verso",7,"Ache o verso","Palavras do Apocalipse: quem acha o verso primeiro?"]].sort((a,b)=>a[1]-b[1]);
+const menuItems=[...Object.entries(LISTS).map(([k,l])=>[k,l.n,l.title,l.desc]),["quem-sou-eu",5,"Quem sou eu?","Dicas do extremamente difícil ao fácil."],["ache-o-verso",7,"Ache o verso","Palavras do Apocalipse: quem acha o verso primeiro?"],["mimica",8,"Mímica","Pessoa, história ou objeto: imite sem falar!"]].sort((a,b)=>a[1]-b[1]);
 $("menu").innerHTML=menuItems.map(([k,n,t,d])=>`<button class="card" data-go="${k}"><span class="num">${n}</span><span><b>Dinâmica ${n} · ${esc(t)}</b><span class="d">${esc(d)}</span></span></button>`).join("");
 $("menu").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)location.hash=b.dataset.go});
 
@@ -350,7 +408,7 @@ function shuffle(){order=WHO.map((_,i)=>i);for(let i=order.length-1;i>0;i--){con
 function renderWho(){
   const [name,ref,hints]=WHO[order[pos]];
   $("wCount").textContent=`Personagem ${pos+1} de ${WHO.length}`;
-  $("wHints").innerHTML=hints.map((h,i)=>i<shown||revealed?`<li><b>Dica ${i+1}</b>${esc(h)}</li>`:`<li class="hide"><b>Dica ${i+1}</b>escondida</li>`).join("");
+  $("wHints").innerHTML=hints.map((h,i)=>`<li class="lv${i}${i<shown||revealed?"":" hide"}"><span class="lvb">${NIV[i]}</span><span class="tx">${i<shown||revealed?esc(h):"escondida"}</span><span class="pts">${NPTS[i]} pt${NPTS[i]>1?"s":""}</span></li>`).join("");
   $("wQ").hidden=revealed;$("wAns").hidden=!revealed;$("wAns").textContent=name;$("wRef").textContent=revealed?ref:"";
   $("wHint").disabled=revealed||shown>=hints.length;publish();
 }
@@ -373,6 +431,30 @@ $("vStart").onclick=()=>{clearInterval(vTimer);vT0=Date.now();vStopAt=0;$("vCloc
 $("vShow").onclick=()=>{vStop();vShown=true;renderVerse()};
 $("vNext").onclick=()=>{vStop();vT0=0;vStopAt=0;vPos=(vPos+1)%VERSO.length;vShown=false;renderVerse()};
 $("full3").onclick=fs;
+
+/* mímica */
+let mCat=-1,mW=-1,mSeen=false,mOk=false,mT0=0,mStopAt=0,mTimer=0,mUsed=load("mimica-usados",{});
+function mStop(){clearInterval(mTimer);mTimer=0;if(mT0&&!mStopAt){mStopAt=Date.now()}}
+function mDraw(c){const words=MIM[c][3],k=MIM[c][0];let u=(mUsed[k]||[]).filter(x=>x<words.length);
+  if(u.length>=words.length)u=[];const free=words.map((_,i)=>i).filter(i=>!u.includes(i));
+  mW=free[Math.floor(Math.random()*free.length)];u.push(mW);mUsed[k]=u;save("mimica-usados",mUsed);
+  mCat=c;mSeen=false;mOk=false;mStop();mT0=0;mStopAt=0;renderMim()}
+function renderMim(){
+  $("mCats").innerHTML=MIM.map(([k,ic,nm],i)=>`<button class="cat${i===mCat?" on":""}" data-c="${i}" aria-pressed="${i===mCat}"><span aria-hidden="true">${ic}</span>${nm}</button>`).join("");
+  const has=mCat>=0;$("mWord").hidden=!has;
+  $("mCatName").textContent=has?`${MIM[mCat][2]} · ${MIM[mCat][1]}`:"Escolha pessoa, história ou objeto";
+  if(has){const show=mSeen||mOk;$("mWord").className="secret"+(show?"":" cov");$("mWord").textContent=show?MIM[mCat][3][mW]:"Toque aqui para ver a palavra (só quem vai imitar)"}
+  const tot=has?MIM[mCat][3].length:0,u=has?(mUsed[MIM[mCat][0]]||[]).length:0;
+  $("mCount").textContent=has?`${u} de ${tot} usadas`:"";
+  $("mStart").disabled=!has||mOk;$("mOk").disabled=!has||mOk;$("mNext").disabled=!has;
+  $("mClock").textContent=clockText(mT0,mStopAt);publish();
+}
+$("mCats").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b)mDraw(+b.dataset.c)});
+$("mWord").onclick=()=>{if(mOk)return;mSeen=!mSeen;renderMim()};
+$("mStart").onclick=()=>{clearInterval(mTimer);mSeen=false;mT0=Date.now();mStopAt=0;mTimer=setInterval(()=>{$("mClock").textContent=clockText(mT0,0)},250);renderMim()};
+$("mOk").onclick=()=>{mStop();mOk=true;renderMim()};
+$("mNext").onclick=()=>{if(mCat>=0)mDraw(mCat)};
+$("full4").onclick=fs;
 
 /* placar: membros e equipes */
 let players=load("placar",[]),teams=load("equipes",[]);
@@ -438,26 +520,27 @@ $("tvLink").textContent=location.href.split(/[?#]/)[0]+"?telao";
 /* navegação */
 function fs(){/*tela cheia*/const d=document.documentElement;try{(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen())?.catch?.(()=>{})}catch(e){}}
 $("full").onclick=fs;$("full2").onclick=fs;
-$("back").onclick=$("back2").onclick=$("back3").onclick=()=>{location.hash="inicio"};
+$("back").onclick=$("back2").onclick=$("back3").onclick=$("back4").onclick=()=>{location.hash="inicio"};
 let view="home";
 function route(){
   const h=location.hash.slice(1);
-  $("home").hidden=$("game").hidden=$("who").hidden=$("verse").hidden=true;vStop();
+  $("home").hidden=$("game").hidden=$("who").hidden=$("verse").hidden=$("mim").hidden=true;vStop();mStop();
   let sec="home";
   if(LISTS[h]){view="list";sec="game";cur=h;used=load(h,[]);hidden=load(h+"-hide",false);mix=load(h+"-mix",false);perm=load(h+"-perm",null);if(mix&&(!perm||perm.length!==total())){perm=newPerm(total());save(h+"-perm",perm)}}
   else if(h==="quem-sou-eu"){view="who";sec="who";if(!order.length)shuffle();shown=1;revealed=false}
   else if(h==="ache-o-verso"){view="verse";sec="verse";vShown=false;vT0=0;vStopAt=0}
+  else if(h==="mimica"){view="mim";sec="mim";mCat=-1;mW=-1;mOk=false;mSeen=false;mT0=0;mStopAt=0}
   else view="home";
   $(sec).hidden=false;
   const slot=document.querySelector(`#${sec} .slot`);if(slot)slot.appendChild($("score"));
-  if(view==="list")renderList();else if(view==="who")renderWho();else if(view==="verse")renderVerse();else publish();
+  if(view==="list")renderList();else if(view==="who")renderWho();else if(view==="verse")renderVerse();else if(view==="mim")renderMim();else publish();
   scrollTo(0,0);
 }
 
 /* sincronização com o monitor 2 */
 function publish(){
   if(TV||!started)return;
-  const st={view,cur,used,hidden,mix,perm,tvOn,who:order.length?{i:order[pos],pos,shown,revealed}:null,verse:{pos:vPos,shown:vShown,t0:vT0,stop:vStopAt},players,teams,ts:Date.now()};
+  const st={view,cur,used,hidden,mix,perm,tvOn,who:order.length?{i:order[pos],pos,shown,revealed}:null,verse:{pos:vPos,shown:vShown,t0:vT0,stop:vStopAt},mim:{c:mCat,w:mW,ok:mOk,t0:mT0,stop:mStopAt},players,teams,ts:Date.now()};
   save("live",st);try{bc&&bc.postMessage(st)}catch(e){}
   if(!userActed||remoteRender)return;
   clearTimeout(publish.t);publish.t=setTimeout(()=>pushLive(st),60);
@@ -508,20 +591,25 @@ if(bc&&!TV)bc.onmessage=e=>{if(e.data==="ola")publish()};
 let tvState=null,tvPrev={},tvTick=0;
 /* destaque: o nome clicado aparece grande no meio e depois vai para o lugar dele */
 let flying=new Set(),spotNext=null,spotCur=null;
-function endSpot(){if(!spotCur)return;const c=spotCur;spotCur=null;clearTimeout(c.t);c.el.remove();c.bg.remove();flying.delete(c.id);
-  const t=document.querySelector(`.tvt[data-k="${c.k}"]`);if(t){t.classList.remove("hold");t.classList.add("pop")}}
+const spTarget=id=>document.querySelector(`[data-sp="${CSS.escape(id)}"]`);
+function endSpot(){if(!spotCur)return;const c=spotCur;spotCur=null;clearTimeout(c.t);c.el.remove();flying.delete(c.id);
+  const t=spTarget(c.id);if(t){t.classList.remove("hold");t.classList.add("pop")}}
+/* a palavra ocupa a tela toda; depois encolhe até o lugar dela */
 function spotlight(sp){
   endSpot();
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches){flying.delete(sp.id);const t=document.querySelector(`.tvt[data-k="${sp.k}"]`);if(t)t.classList.remove("hold");return}
-  const bg=document.createElement("div");bg.className="spotbg";const el=document.createElement("div");el.className="spot";el.textContent=sp.text;
-  $("tv").append(bg,el);spotCur={...sp,el,bg};const me=spotCur;
-  me.t=setTimeout(()=>{if(spotCur!==me)return;const t=document.querySelector(`.tvt[data-k="${sp.k}"]`);
-    if(!t){bg.animate([{opacity:1},{opacity:0}],{duration:300,fill:"forwards"});el.animate([{opacity:1},{opacity:0}],{duration:300,fill:"forwards"}).onfinish=endSpot;return}
-    const a=el.getBoundingClientRect(),b=t.getBoundingClientRect();
-    const dx=(b.left+b.width/2)-(a.left+a.width/2),dy=(b.top+b.height/2)-(a.top+a.height/2),sc=Math.min(b.width/a.width,b.height/a.height);
-    bg.animate([{opacity:1},{opacity:0}],{duration:650,fill:"forwards"});
-    el.animate([{transform:"translate(-50%,-50%) scale(1)"},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(${sc})`}],{duration:700,easing:"cubic-bezier(.55,0,.25,1)",fill:"forwards"}).onfinish=()=>{if(spotCur===me)endSpot()};
-  },1400);
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){flying.delete(sp.id);const t=spTarget(sp.id);if(t)t.classList.remove("hold");return}
+  const el=document.createElement("div");el.className="spot"+(sp.cls?" "+sp.cls:"");
+  el.innerHTML=(sp.tag?`<div class="sptag ${sp.lv||""}">${esc(sp.tag)}</div>`:"")+`<div class="spw">${esc(sp.text)}</div>`;
+  $("tv").append(el);spotCur={...sp,el};const me=spotCur;
+  const w=el.querySelector(".spw"),maxW=innerWidth*.92,maxH=innerHeight*(sp.tag?.7:.86);
+  let f=Math.min(innerWidth*(sp.text.length<=8?.2:.16),innerHeight*.5);w.style.fontSize=f+"px";
+  for(let n=0;n<40&&(w.scrollWidth>maxW+1||w.scrollHeight>maxH);n++){f*=.92;w.style.fontSize=f+"px"}
+  me.t=setTimeout(()=>{if(spotCur!==me)return;const t=spTarget(sp.id);
+    if(!t){el.animate([{opacity:1},{opacity:0}],{duration:350,fill:"forwards"}).onfinish=endSpot;return}
+    const b=t.getBoundingClientRect();
+    [...el.children].forEach(c=>c.animate([{opacity:1},{opacity:0}],{duration:250,fill:"forwards"}));
+    el.animate([{transform:"none",borderRadius:"0"},{transform:`translate(${b.left}px,${b.top}px) scale(${b.width/innerWidth},${b.height/innerHeight})`,borderRadius:"3vw"}],{duration:750,easing:"cubic-bezier(.55,0,.25,1)",fill:"forwards"}).onfinish=()=>{if(spotCur===me)endSpot()};
+  },sp.ms||1800);
 }
 function renderTV(){
   const s=tvState||{view:"home",players:[]};
@@ -535,13 +623,28 @@ function renderTV(){
     const [gc,gf,gh]=n<=8?[Math.min(c,4),"2.8vw","14vh"]:n<=20?[Math.max(c,5),"2vw","9vh"]:[c,f,th];
     const fresh=tvPrev[key]?said.filter(k=>!old.has(k)):[];
     if(fresh.length){const k=fresh[fresh.length-1];spotNext={id:key+":"+k,k,text:all[k]};flying.add(spotNext.id)}
-    body=n?`<div class="tvgrid" style="--c:${gc};--f:${gf};--th:${gh}">`+said.map(k=>`<div class="tvt used${flying.has(key+":"+k)?" hold":""}" data-k="${k}">${esc(all[k])}</div>`).join("")+`</div>`
+    body=n?`<div class="tvgrid" style="--c:${gc};--f:${gf};--th:${gh}">`+said.map(k=>`<div class="tvt used${flying.has(key+":"+k)?" hold":""}" data-sp="${key}:${k}">${esc(all[k])}</div>`).join("")+`</div>`
       :`<p class="tvwait">Os nomes falados vão aparecer aqui</p>`;
     tvPrev[key]=[...u];
   }else if(s.view==="who"&&s.who){
-    const [name,ref,hints]=WHO[s.who.i];title="Dinâmica 5 · Quem sou eu?";count=`Personagem ${s.who.pos+1} de ${WHO.length}`;
-    body=`<div class="tvc">${s.who.revealed?`<div class="tvans">${esc(name)}</div><div class="tvref">${esc(ref)}</div>`:`<div class="tvwho">Quem sou eu?</div>`}<ol class="tvlist">`+
-      hints.map((h,i)=>i<s.who.shown||s.who.revealed?`<li><b>Dica ${i+1}</b>${esc(h)}</li>`:"").join("")+`</ol></div>`;
+    const [name,ref,hints]=WHO[s.who.i],w=s.who,pw=tvPrev.who;title="Dinâmica 5 · Quem sou eu?";count=`Personagem ${w.pos+1} de ${WHO.length}`;
+    const n=w.revealed?hints.length:Math.min(w.shown,hints.length),last=n-1,hid=`who:${w.i}:${last}`,aid=`whoans:${w.i}`;
+    if(pw&&!w.revealed&&(pw.i!==w.i||pw.shown<w.shown)&&last>=0){spotNext={id:hid,text:hints[last],tag:`Dica ${last+1} · ${NIV[last]}`,lv:"lv"+last,cls:"hint",ms:2600};flying.add(hid)}
+    if(pw&&w.revealed&&!(pw.i===w.i&&pw.revealed)){spotNext={id:aid,text:name,cls:"sans",ms:2200};flying.add(aid)}
+    tvPrev.who={i:w.i,shown:w.shown,revealed:w.revealed};
+    const lt=i=>`<span class="lvt lv${i}">${NIV[i]}</span>`;
+    body=`<div class="tvc">`+(w.revealed?`<div class="tvans${flying.has(aid)?" hold":""}" data-sp="${aid}">${esc(name)}</div><div class="tvref">${esc(ref)}</div><ol class="tvlist sm">${hints.map((h,i)=>`<li>${lt(i)}${esc(h)}</li>`).join("")}</ol>`
+      :`<div class="tvwho${n>1?" sm":""}">Quem sou eu?</div>`+(n>1?`<ol class="tvlist sm">${hints.slice(0,last).map((h,i)=>`<li>${lt(i)}${esc(h)}</li>`).join("")}</ol>`:"")+
+       (last>=0?`<div class="tvhint lv${last}${flying.has(hid)?" hold":""}" data-sp="${hid}"><span class="lvt">Dica ${last+1} · ${NIV[last]}</span><br>${esc(hints[last])}</div>`:""))+`</div>`;
+  }else if(s.view==="mim"&&s.mim){
+    const m=s.mim,C=MIM[m.c],pm=tvPrev.mim;title="Dinâmica 8 · Mímica";
+    if(!C){body=`<div class="tvc"><div class="tvwho">Mímica</div><p class="tvwait">Escolha: pessoa, história ou objeto</p></div>`}
+    else{const wd=C[3][m.w],id=`mim:${m.c}:${m.w}`;count=C[2];
+      if(pm&&m.ok&&!(pm.ok&&pm.c===m.c&&pm.w===m.w)){spotNext={id,text:wd,ms:2200};flying.add(id)}
+      body=`<div class="tvc"><div class="tvcat"><span aria-hidden="true">${C[1]}</span>${esc(C[2])}</div>`+
+        (m.ok?`<div class="tvans${flying.has(id)?" hold":""}" data-sp="${id}">${esc(wd)}</div>`:`<div class="tvq">?</div>`)+
+        `<div class="tvclock" id="tvClock">${clockText(m.t0,m.stop)}</div></div>`}
+    tvPrev.mim={c:m.c,w:m.w,ok:m.ok};
   }else if(s.view==="verse"&&s.verse){
     const [w,mean,refs]=VERSO[s.verse.pos];title="Dinâmica 7 · Ache o verso";count=`Palavra ${s.verse.pos+1} de ${VERSO.length}`;
     const go=s.verse.t0||s.verse.shown;
@@ -562,12 +665,12 @@ function renderTV(){
 }
 if(TV){
   document.title="Telão · Dinâmica Igreja";
-  ["home","game","who","verse"].forEach(x=>$(x).hidden=true);$("tv").hidden=false;
+  ["home","game","who","verse","mim"].forEach(x=>$(x).hidden=true);$("tv").hidden=false;
   tvState=load("live",null);renderTV();
   if(bc){bc.onmessage=e=>{if(e.data&&typeof e.data==="object"){tvState=e.data;renderTV()}};bc.postMessage("ola")}
   listenLive();pullLive();setInterval(pullLive,500);
   addEventListener("storage",e=>{if(e.key==="din-live"){try{tvState=JSON.parse(e.newValue);renderTV()}catch(x){}}});
-  setInterval(()=>{const c=$("tvClock");if(c&&tvState&&tvState.verse)c.textContent=clockText(tvState.verse.t0,tvState.verse.stop)},250);
+  setInterval(()=>{const c=$("tvClock");if(!c||!tvState)return;const o=tvState.view==="mim"?tvState.mim:tvState.verse;if(o)c.textContent=clockText(o.t0,o.stop)},250);
   $("tv").addEventListener("click",()=>{try{document.documentElement.requestFullscreen?.().catch?.(()=>{})}catch(e){}});
   document.addEventListener("fullscreenchange",()=>{$("tvTip").hidden=!!document.fullscreenElement});
 }else{started=true;addEventListener("hashchange",route);route()}
