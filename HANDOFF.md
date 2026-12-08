@@ -101,3 +101,4 @@ A página inteira é o arquivo `index.html`: HTML, CSS e JS num arquivo só, sem
 
 - **Números (08/12):** Pragas, Mandamentos e Discípulos (`big:1`) mostram o número no celular e no telão; o destaque em tela cheia leva a etiqueta `L.ord` ("4º mandamento", "1ª praga", "1º chamado").
 - **Relógio (08/12):** o telão conta pelo próprio relógio a partir de quando recebe o "Valendo!" (`tvClk`/`tvBase`), então diferença de horário entre aparelhos não faz mais o tempo começar adiantado. No celular, tocar no relógio também começa a contar do zero.
+- **Espaços numerados no telão (08/12):** nas listas numeradas (`big:1`) o telão mostra todos os números em ordem; o que ainda não foi falado fica como quadro tracejado vazio só com o número (`.tvt.empty`). As outras listas continuam mostrando só os itens falados, na ordem do clique.
