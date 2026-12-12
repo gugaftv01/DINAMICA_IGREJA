@@ -163,6 +163,21 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
 @keyframes jumbA{from{transform:translate(-6vw,1.2vh) rotate(-4deg)}to{transform:translate(7vw,-1.5vh) rotate(5deg)}}
 @keyframes jumbB{from{transform:translate(6vw,-1vh) rotate(4deg)}to{transform:translate(-7vw,1.6vh) rotate(-5deg)}}
 .badflash small{display:block;font-size:.38em;margin-top:2vh;font-weight:800}
+.plist .conf{background:var(--gold);color:#0d2a30;font-size:22px}
+.confetti{position:fixed;inset:0;z-index:95;pointer-events:none}
+#podPh{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 30%,#1d6470,#0a262b 75%);color:#fff;overflow:auto;padding:22px 14px 30px;font-size:12px;text-align:center}
+#podPh .podh{font:800 30px/1.1 Cinzel,serif;color:#f2c14e;margin:0 0 6px}.podrow{justify-content:center}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:1.2em;margin:1.5em auto 0;max-width:62em}
+.pcol{flex:1 1 0;max-width:17em;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center}.pcol.none{visibility:hidden}
+.pmed{font-size:3.4em;line-height:1}.pnm{font:800 1.7em/1.1 Cinzel,serif;margin:.3em 0 .1em;overflow-wrap:anywhere}.ppt{font-weight:800;color:#f2c14e;margin-bottom:.5em;font-size:1.2em}
+.pblk{width:100%;border-radius:.7em .7em 0 0;display:flex;justify-content:center;padding-top:.5em;color:#0d2a30;box-shadow:inset 0 -.6em 1.2em rgba(0,0,0,.18)}
+.pblk span{font:800 3em/1 "Nunito Sans",sans-serif}
+.p1 .pblk{height:13em;background:linear-gradient(#ffe08a,#d99a12)}.p2 .pblk{height:9.5em;background:linear-gradient(#f3f4f6,#9ca3af)}.p3 .pblk{height:7em;background:linear-gradient(#f5c08f,#b4652a)}
+.p1 .pnm{font-size:2.1em;color:#ffe08a}
+.prest{list-style:none;padding:0;margin:1.4em auto 0;max-width:34em;display:grid;gap:.45em;text-align:left}.prest li{display:flex;gap:.7em;background:rgba(255,255,255,.1);border-radius:.6em;padding:.5em .9em;font-weight:700;font-size:1.3em}.prest li span{margin-left:auto;color:#f2c14e}
+.pod.anim .pcol{animation:rise .8s both}.pod.anim .p3{animation-delay:.2s}.pod.anim .p2{animation-delay:1.1s}.pod.anim .p1{animation-delay:2s}
+@keyframes rise{from{transform:translateY(70%);opacity:0}to{transform:none;opacity:1}}
+.tvpod{font-size:calc(1.8*var(--u));color:#fff;width:100%}
 .tvold{margin-top:1.2vh;font-size:calc(1.6*var(--u));font-weight:700;opacity:.7}
 .tvic{font-size:calc(7*var(--u));line-height:1.1;margin-top:.5vh}
 .tvhint.icon{padding:1.6vh 3vw}
@@ -365,7 +380,7 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
       </form>
       <ul id="pList" class="plist"></ul>
       <p class="note sl" id="tHint" hidden>Escolha a equipe de cada membro: os pontos dele também somam para a equipe.</p>
-      <div class="row"><button class="big" id="pZero" type="button">Zerar pontos</button></div>
+      <div class="row"><button class="big gold" id="podT" type="button" hidden>🏆 Pódio das equipes</button><button class="big gold" id="podP" type="button" hidden>🏆 Pódio dos membros</button><button class="big" id="pZero" type="button">Zerar pontos</button></div>
     </div></div>
     <p class="note" id="vMean"></p>
     <p class="note">Quem achar primeiro lê o verso em voz alta. Trechos da Almeida Revista e Atualizada (resumidos); significados com base em estudos adventistas.</p>
@@ -421,6 +436,13 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
     <div class="slot"></div>
   </div>
 </section>
+
+<div id="podPh" hidden role="dialog" aria-modal="true" aria-label="Pódio">
+  <h2 class="podh" id="podTitle">🏆 Pódio</h2>
+  <div id="podBody"></div>
+  <div class="row podrow"><button class="big gold" id="podConf" type="button">🎉 Soltar confete</button><button class="big" id="podClose" type="button">Fechar pódio</button></div>
+  <p class="note" style="color:#cfe3e1">O pódio também aparece no monitor 2.</p>
+</div>
 
 <section id="tv" hidden>
   <div class="tvhead"><h1 id="tvTitle"></h1><span id="tvCount"></span></div>
@@ -696,12 +718,13 @@ const btns=(kind,i,name)=>`<button class="minus" data-k="${kind}" data-a="-1" da
 function renderPlayers(){
   const tt=teams.map(t=>teamTotal(t)),tmax=Math.max(0,...tt);
   $("tList").innerHTML=teams.length?teams.map((t,i)=>{const n=players.filter(p=>p.team===t.name).length;
-    return `<li class="team${tmax>0&&tt[i]===tmax?" lead":""}"><span class="nm">${esc(t.name)}<small>${n?`${n} membro${n>1?"s":""} · `:""}${t.pts} ponto${t.pts===1?"":"s"} direto${t.pts===1?"":"s"}</small></span><span class="pt">${tt[i]}</span>${btns("t",i,t.name)}</li>`}).join("")
+    return `<li class="team${tmax>0&&tt[i]===tmax?" lead":""}"><span class="nm">${esc(t.name)}<small>${n?`${n} membro${n>1?"s":""} · `:""}${t.pts} ponto${t.pts===1?"":"s"} direto${t.pts===1?"":"s"}</small></span><span class="pt">${tt[i]}</span>${tmax>0&&tt[i]===tmax?`<button class="conf" data-cf="t" data-i="${i}" aria-label="Soltar confete para ${esc(t.name)}">🎉</button>`:""}${btns("t",i,t.name)}</li>`}).join("")
     :`<li class="empty">Sem equipes. Crie se quiser jogar em grupos.</li>`;
   const max=Math.max(0,...players.map(p=>p.pts));
   const sel=(p,i)=>teams.length?`<select class="tsel" data-i="${i}" aria-label="Equipe de ${esc(p.name)}"><option value="">Sem equipe</option>${teams.map(t=>`<option${t.name===p.team?" selected":""}>${esc(t.name)}</option>`).join("")}</select>`:"";
-  $("pList").innerHTML=players.length?players.map((p,i)=>`<li class="${max>0&&p.pts===max?"lead":""}"><span class="nm">${esc(p.name)}</span><span class="pt">${p.pts}</span>${sel(p,i)}${btns("p",i,p.name)}</li>`).join(""):`<li class="empty">Adicione os nomes de quem vai jogar.</li>`;
+  $("pList").innerHTML=players.length?players.map((p,i)=>`<li class="${max>0&&p.pts===max?"lead":""}"><span class="nm">${esc(p.name)}</span><span class="pt">${p.pts}</span>${max>0&&p.pts===max?`<button class="conf" data-cf="p" data-i="${i}" aria-label="Soltar confete para ${esc(p.name)}">🎉</button>`:""}${sel(p,i)}${btns("p",i,p.name)}</li>`).join(""):`<li class="empty">Adicione os nomes de quem vai jogar.</li>`;
   $("tHint").hidden=!(teams.length&&players.length);
+  $("podT").hidden=teams.length<2;$("podP").hidden=players.length<2;if(pod.on)renderPod();
   publish();
 }
 $("tForm").addEventListener("submit",e=>{e.preventDefault();const n=$("tName").value.trim();if(!n)return;
@@ -715,6 +738,27 @@ function onScore(e){const b=e.target.closest("button[data-a]");if(!b)return;cons
   saveAll();renderPlayers()}
 $("tList").addEventListener("click",onScore);$("pList").addEventListener("click",onScore);
 $("pList").addEventListener("change",e=>{const s2=e.target.closest(".tsel");if(!s2)return;players[+s2.dataset.i].team=s2.value;saveAll();renderPlayers()});
+/* confete e pódio */
+let cf={n:0,name:"",k:""},pod={k:"",on:false};
+function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const c=document.createElement("canvas");c.className="confetti";document.body.append(c);
+  const x=c.getContext("2d"),W=c.width=innerWidth,H=c.height=innerHeight,col=["#f2c14e","#d7263d","#2bbf6c","#3b82f6","#a855f7","#ffffff","#f97316"],sz=Math.max(1,Math.min(W,H)/700);
+  const P=Array.from({length:Math.round(160+W/6)},()=>({x:Math.random()*W,y:-Math.random()*H*.8-20,w:(6+Math.random()*8)*sz,h:(9+Math.random()*10)*sz,vx:(Math.random()-.5)*2.5,vy:(2+Math.random()*3.5)*sz,r:Math.random()*6,vr:(Math.random()-.5)*.3,s:Math.random()*6,c:col[Math.random()*col.length|0]}));
+  const t0=performance.now();(function f(t){x.clearRect(0,0,W,H);let alive=0;for(const p of P){p.x+=p.vx+Math.sin(t/350+p.s)*.8;p.y+=p.vy;p.vy+=.025*sz;p.r+=p.vr;if(p.y<H+30)alive++;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,Math.abs(Math.cos(t/200+p.s))*p.h+1);x.restore()}
+    if(alive&&t-t0<8000)requestAnimationFrame(f);else c.remove()})(t0)}
+function podList(k,ps,ts){return k==="t"?ts.map(t=>({name:t.name,pts:teamTotal(t,ps)})):ps.map(p=>({name:p.name,pts:p.pts|0}))}
+function podHTML(list,anim){const L=list.slice().sort((a,b)=>b.pts-a.pts),place=p=>1+L.filter(x=>x.pts>p.pts).length,med=["","🥇","🥈","🥉"];
+  const top=[[L[1],"p2"],[L[0],"p1"],[L[2],"p3"]];
+  return `<div class="pod${anim?" anim":""}">`+top.map(([p,c])=>p?`<div class="pcol ${c}"><div class="pmed">${med[place(p)]||"🏅"}</div><div class="pnm">${esc(p.name)}</div><div class="ppt">${p.pts|0} ponto${(p.pts|0)===1?"":"s"}</div><div class="pblk"><span>${place(p)}º</span></div></div>`:`<div class="pcol ${c} none"></div>`).join("")+`</div>`+
+    (L.length>3?`<ol class="prest">${L.slice(3).map(p=>`<li><b>${place(p)}º</b>${esc(p.name)}<span>${p.pts|0}</span></li>`).join("")}</ol>`:"")}
+function renderPod(anim){$("podPh").hidden=!pod.on;if(!pod.on)return;
+  $("podTitle").textContent=pod.k==="t"?"🏆 Pódio das equipes":"🏆 Pódio dos membros";$("podBody").innerHTML=podHTML(podList(pod.k,players,teams),anim)}
+function fireConf(k,name){cf={n:Date.now(),name,k};confetti();publish()}
+$("podT").onclick=()=>{pod={k:"t",on:true};renderPod(true);publish();setTimeout(()=>{if(pod.on)fireConf("t",podList("t",players,teams).sort((a,b)=>b.pts-a.pts)[0]?.name||"")},2800)};
+$("podP").onclick=()=>{pod={k:"p",on:true};renderPod(true);publish();setTimeout(()=>{if(pod.on)fireConf("p",podList("p",players,teams).sort((a,b)=>b.pts-a.pts)[0]?.name||"")},2800)};
+$("podClose").onclick=()=>{pod={k:pod.k,on:false};renderPod();publish()};
+$("podConf").onclick=()=>{const L=podList(pod.k,players,teams).sort((a,b)=>b.pts-a.pts);fireConf(pod.k,L[0]?L[0].name:"")};
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-cf]");if(!b)return;const k=b.dataset.cf,i=+b.dataset.i,it=(k==="t"?teams:players)[i];if(it)fireConf(k,it.name)});
+
 let zeroT=0;
 $("pZero").onclick=()=>{const b=$("pZero");if(!zeroT){b.textContent="Toque de novo para zerar";zeroT=setTimeout(()=>{zeroT=0;b.textContent="Zerar pontos"},2500);return}
   clearTimeout(zeroT);zeroT=0;b.textContent="Zerar pontos";players.forEach(p=>p.pts=0);teams.forEach(t=>t.pts=0);saveAll();renderPlayers()};
@@ -803,7 +847,7 @@ function route(){
 /* sincronização com o monitor 2 */
 function publish(){
   if(TV||!started)return;
-  const st={view,cur,used,hint,hl,hidden,mix,perm,tvOn,who:order.length?{i:order[pos],pos,shown,revealed}:null,verse:{pos:vPos,shown:vShown,t0:vT0,stop:vStopAt},mim:{c:mCat,w:mW,ok:mOk,t0:mT0,stop:mStopAt},qz:qG?{g:qG,i:qOrd[qPos],pos:qPos,st:qSt,rv:qRv,p:qPerm,sel:qSel,wr:qWrong,win:qWin,err:qErr}:null,players,teams,ts:Date.now()};
+  const st={view,cur,used,hint,hl,hidden,mix,perm,tvOn,cf,pod,who:order.length?{i:order[pos],pos,shown,revealed}:null,verse:{pos:vPos,shown:vShown,t0:vT0,stop:vStopAt},mim:{c:mCat,w:mW,ok:mOk,t0:mT0,stop:mStopAt},qz:qG?{g:qG,i:qOrd[qPos],pos:qPos,st:qSt,rv:qRv,p:qPerm,sel:qSel,wr:qWrong,win:qWin,err:qErr}:null,players,teams,ts:Date.now()};
   save("live",st);try{bc&&bc.postMessage(st)}catch(e){}
   if(!userActed||remoteRender)return;
   clearTimeout(publish.t);publish.t=setTimeout(()=>pushLive(st),60);
@@ -829,6 +873,7 @@ function clean(st){if(!st||typeof st!=="object")return null;
     who:w&&int(w.i,WHO.length)>=0?{i:int(w.i,WHO.length),pos:Math.max(0,int(w.pos,WHO.length)),shown:Math.max(0,int(w.shown,10)),revealed:!!w.revealed}:null,
     verse:{pos:Math.max(0,int(v.pos,VERSO.length)),shown:!!v.shown,t0:num(v.t0),stop:num(v.stop)},
     mim:{c:mc,w:mc>=0?int(m.w,MIM[mc][3].length):-1,ok:!!m.ok,t0:num(m.t0),stop:num(m.stop)},
+    cf:{n:num(st.cf&&st.cf.n),name:String((st.cf&&st.cf.name)||"").slice(0,40),k:st.cf&&st.cf.k==="t"?"t":"p"},pod:{k:st.pod&&st.pod.k==="t"?"t":"p",on:!!(st.pod&&st.pod.on)},
     qz:(()=>{const q=st.qz&&typeof st.qz==="object"?st.qz:null,Q=q&&Object.hasOwn(QZ,q.g)?QZ[q.g]:null;if(!Q)return null;const i=int(q.i,Q.items.length);if(i<0)return null;
       const n=q.g==="linha-do-tempo"?Q.items[i][1].length:0,p=n?(Array.isArray(q.p)?q.p:[]).map(k=>int(k,n)):null;
       return {g:q.g,i,pos:Math.max(0,int(q.pos,Q.items.length)),st:Math.max(0,int(q.st,60)),rv:!!q.rv,sel:n&&Array.isArray(q.sel)?[...new Set(q.sel.map(k=>int(k,n)).filter(k=>k>=0))]:[],wr:n&&Array.isArray(q.wr)?q.wr.map(k=>int(k,n)).filter(k=>k>=0):[],win:!!q.win,err:Math.max(0,int(q.err,1e6)),p:p&&p.length===n&&new Set(p).size===n&&p.every(k=>k>=0)?p:p?[...Array(n).keys()]:null}})(),
@@ -984,6 +1029,11 @@ function renderTV(){
   }else{
     body=`<div class="tvhome">${document.querySelector(".logo").outerHTML}<h1 class="brand">DINÂMICA<small>IGREJA</small></h1></div>`;
   }
+  const podOn=s.tvOn!==false&&s.pod&&s.pod.on,podNew=podOn&&!(tvPrev.pod&&tvPrev.pod.on&&tvPrev.pod.k===s.pod.k);
+  if(podOn){title=s.pod.k==="t"?"🏆 Pódio das equipes":"🏆 Pódio dos membros";count="";body=`<div class="tvpod">${podHTML(podList(s.pod.k,s.players||[],s.teams||[]),podNew||Date.now()<(renderTV.podUntil||0))}</div>`;if(podNew)renderTV.podUntil=Date.now()+2600}
+  tvPrev.pod=s.pod?{...s.pod}:null;
+  const cfNew=s.cf&&s.cf.n&&tvPrev.cfn!=null&&s.cf.n!==tvPrev.cfn&&s.tvOn!==false;tvPrev.cfn=s.cf?s.cf.n:0;
+  if(cfNew){confetti();if(s.cf.name&&!podOn){spotNext={id:"cf:"+s.cf.n,text:"🎉 "+s.cf.name,tag:s.cf.k==="t"?"Equipe vencedora":"Vencedor",cls:"sans",ms:3000}}}
   $("tvTitle").textContent=title;$("tvCount").textContent=count;$("tvMain").innerHTML=body;
   const fg=document.querySelector(".tvgrid.fit");
   if(fg){const k=[s.cur,(s.used||[]).length,innerWidth,innerHeight,s.hint,s.hl].join("|"),u=Math.min(innerWidth,tall()?innerHeight*.52:innerHeight*1.78)/100;
@@ -996,7 +1046,7 @@ function renderTV(){
   const ps=(s.players||[]).map(p=>({...p})).sort((a,b)=>b.pts-a.pts),max=ps.length?ps[0].pts:0,oldP=tvPrev.players||{};
   const ts=(s.teams||[]).map(t=>({name:t.name,pts:teamTotal(t,s.players||[])})).sort((a,b)=>b.pts-a.pts),tmax=ts.length?ts[0].pts:0,oldT=tvPrev.teams||{};
   const row=(p,m,old)=>`<li class="${m>0&&p.pts===m?"lead":""}${old[p.name]!=null&&old[p.name]<p.pts?" pop":""}"><span>${esc(p.name)}</span><b>${p.pts|0}</b></li>`;
-  $("tvScore").hidden=!(ps.length||ts.length)||s.tvOn===false;
+  $("tvScore").hidden=!(ps.length||ts.length)||s.tvOn===false||!!(s.pod&&s.pod.on);
   $("tvScore").innerHTML=(ts.length?`<h2>Equipes</h2><ol>${ts.map(t=>row(t,tmax,oldT)).join("")}</ol>`:"")+
     (ps.length?`<h2${ts.length?' class="m"':""}>${ts.length?"Membros":"Placar"}</h2><ol${ts.length?' class="sm"':""}>${ps.map(p=>row(p,ts.length?0:max,oldP)).join("")}</ol>`:"");
   tvPrev.players=Object.fromEntries(ps.map(p=>[p.name,p.pts]));tvPrev.teams=Object.fromEntries(ts.map(t=>[t.name,t.pts]));
