@@ -129,6 +129,21 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
 .btn#hintBtn[aria-expanded=true]{background:var(--gold);color:#0d2a30;border-color:var(--gold)}
 .tvic.sm{font-size:calc(4*var(--u));margin:.4vh 0}
 .hbox .hints{flex:1 1 100%;margin:4px 0 0}.hbox .hints li{color:var(--ink)}.hbox .hints li.hide{color:var(--soft)}
+.stage .emo{font-size:clamp(44px,11vw,92px);line-height:1.2;margin:6px 0}
+.stage .quote{font:800 clamp(24px,5vw,40px)/1.25 Cinzel,serif;color:#fff;margin:8px 0}
+.stage .quote .gap{color:var(--gold);letter-spacing:.1em}.stage .quote b{color:var(--gold)}
+.stage .verd{font:800 clamp(34px,8vw,64px)/1 "Nunito Sans",sans-serif;margin:10px 0 4px}.verd.ok{color:#4ade80}.verd.no{color:#ff8b98}
+.hints li.ord{display:flex;gap:12px;align-items:baseline}.hints li.ord i{flex:none;font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#0d2a30;display:grid;place-items:center;font-weight:800}
+.hints li.ord small{color:var(--soft);font-weight:700;margin-left:auto;white-space:nowrap}
+.tvemo{font-size:calc(13*var(--u));line-height:1.15;margin:2vh 0}
+.tvquote{font:800 calc(5*var(--u))/1.2 Cinzel,serif;max-width:calc(88*var(--u));margin:1vh auto 2vh}
+.tvquote .gap{color:#f2c14e;letter-spacing:.15em}.tvquote b{color:#f2c14e}
+.tvverd{font:800 calc(9*var(--u))/1 "Nunito Sans",sans-serif;margin:1vh 0}.tvverd.ok{color:#4ade80}.tvverd.no{color:#ff8b98}
+.tvlist li i{display:inline-grid;place-items:center;width:calc(3*var(--u));height:calc(3*var(--u));border-radius:50%;background:#f2c14e;color:#0d2a30;font-style:normal;font-weight:800;margin-right:calc(1.2*var(--u))}
+.tvlist li .rf{float:right;color:#cfe3e1;font-size:.8em}
+.spot.no{background:radial-gradient(ellipse at 50% 40%,#e0485a,#8f1222 75%)}
+.tvc .tvsmall.tip{margin-top:1vh}
+#qSecret{color:var(--ink)}#qSecret:not(.cov){font-size:clamp(22px,5vw,34px)}
 .tvold{margin-top:1.2vh;font-size:calc(1.6*var(--u));font-weight:700;opacity:.7}
 .tvic{font-size:calc(7*var(--u));line-height:1.1;margin-top:.5vh}
 .tvhint.icon{padding:1.6vh 3vw}
@@ -365,6 +380,29 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
   </div>
 </section>
 
+<section id="quiz" hidden>
+  <div class="bar">
+    <button class="btn" id="back5" data-ic="←" aria-label="Início">← Início</button>
+    <h2 id="qTitle">Dinâmica</h2>
+    <span class="count" id="qCount"></span>
+    <button class="btn proj" data-proj data-ic="🖥️" aria-label="Projetar no monitor 2">Projetar no monitor 2</button>
+    <button class="btn tvt-btn" data-tvtoggle data-ic="📺" aria-pressed="true">Telão: mostrando</button>
+    <button class="btn" id="full5" data-ic="⛶" aria-label="Tela cheia">Tela cheia</button>
+  </div>
+  <div class="wrap who">
+    <div class="stage" id="qStage"></div>
+    <ol class="hints" id="qList"></ol>
+    <button class="secret cov" id="qSecret"></button>
+    <div class="row">
+      <button class="big gold" id="qStep">Próxima dica</button>
+      <button class="big red" id="qShow">Revelar resposta</button>
+      <button class="big" id="qNext">Próxima</button>
+    </div>
+    <p class="note" id="qNote"></p>
+    <div class="slot"></div>
+  </div>
+</section>
+
 <section id="tv" hidden>
   <div class="tvhead"><h1 id="tvTitle"></h1><span id="tvCount"></span></div>
   <div class="tvbody"><div class="tvmain" id="tvMain"></div><aside class="tvscore" id="tvScore" hidden></aside></div>
@@ -460,8 +498,18 @@ const TV=new URLSearchParams(location.search).has("telao");
 let bc=null;try{bc=new BroadcastChannel("dinamica-igreja")}catch(e){}
 let started=false;
 
+/* dinâmicas 9 a 13: perguntas com resposta (parábolas, quem disse, linha do tempo, verdadeiro ou falso, complete o versículo) */
+const QZ={
+  parabolas:{n:9,ic:"😀",t:"Parábola em emojis",d:"Adivinhe a parábola ou o milagre pelos ícones.",note:"Mostre os ícones e deixe o grupo adivinhar. Quem acertar primeiro ganha 1 ponto no placar.",items:[["🐑🐑🐑 ➕ 🔍 ➡️ 🎉", "A ovelha perdida", "Lucas 15:4 – 7", "Parábola"], ["🪙🧹🔍 ➡️ 🎉", "A dracma perdida", "Lucas 15:8 – 10", "Parábola"], ["👦💰🐷 ➡️ 🏃🤗", "O filho pródigo", "Lucas 15:11 – 32", "Parábola"], ["🚶🤕 ➡️ 🫏❤️", "O bom samaritano", "Lucas 10:30 – 37", "Parábola"], ["🧑‍🌾🌱 ➡️ 🪨🌵🌾", "O semeador", "Mateus 13:3 – 9", "Parábola"], ["🌱🤏 ➡️ 🌳🐦", "O grão de mostarda", "Mateus 13:31 – 32", "Parábola"], ["👰🪔🪔 ➡️ 🛢️❌", "As dez virgens", "Mateus 25:1 – 13", "Parábola"], ["💰💰💰 ➡️ 🕳️", "Os talentos", "Mateus 25:14 – 30", "Parábola"], ["🏠🪨 🆚 🏠🏖️", "As duas casas: na rocha e na areia", "Mateus 7:24 – 27", "Parábola"], ["💎🛒 ➡️ 🏷️💸", "A pérola de grande valor", "Mateus 13:45 – 46", "Parábola"], ["🌾 ➕ 🌿 ➡️ 🔥", "O joio e o trigo", "Mateus 13:24 – 30", "Parábola"], ["🙏🧑‍⚖️ ➡️ 👩🔁", "A viúva insistente e o juiz", "Lucas 18:1 – 8", "Parábola"], ["🏛️🙏😎 🆚 🙏😔", "O fariseu e o publicano", "Lucas 18:9 – 14", "Parábola"], ["💰🏚️ ➡️ 🌾🌾🏚️💀", "O rico insensato", "Lucas 12:16 – 21", "Parábola"], ["🍞🐟🐟 ➡️ 👥👥👥", "A multiplicação dos pães", "João 6:5 – 13", "Milagre"], ["💧🏺 ➡️ 🍷💒", "Água transformada em vinho", "João 2:1 – 11", "Milagre"], ["🌊🚶 ➡️ ⛵😱", "Jesus anda sobre as águas", "Mateus 14:25 – 33", "Milagre"], ["🪦⚰️ ➡️ 🚶‍♂️🙌", "A ressurreição de Lázaro", "João 11:38 – 44", "Milagre"], ["🌧️⛵ ➡️ 🗣️ ➡️ 🌤️", "Jesus acalma a tempestade", "Marcos 4:37 – 41", "Milagre"], ["🎣❌ ➡️ 🎣🐟🐟🐟", "A pesca maravilhosa", "Lucas 5:4 – 7", "Milagre"], ["👁️❌ ➡️ 🟫💦 ➡️ 👁️✅", "O cego de nascença", "João 9:6 – 7", "Milagre"], ["🛏️🏠⬇️ ➡️ 🚶", "O paralítico descido pelo telhado", "Marcos 2:3 – 12", "Milagre"]]},
+  "quem-disse":{n:10,ic:"💬",t:"Quem disse?",d:"Uma frase famosa da Bíblia: quem falou?",steps:4,note:"A frase é a dica mais difícil (4 pontos). Cada dica a mais vale um ponto a menos: 3, 2 e 1.",items:[["“Eis-me aqui, envia-me a mim.”", "Isaías", "Isaías 6:8", ["Disse isso depois de ver o Senhor num alto trono", "Um serafim tocou nos seus lábios com uma brasa", "Profeta que escreveu o livro de 66 capítulos"]], ["“O teu povo é o meu povo, e o teu Deus é o meu Deus.”", "Rute", "Rute 1:16", ["Disse à sogra, na estrada para Belém", "Era moabita", "Casou depois com Boaz"]], ["“Eu e a minha casa serviremos ao Senhor.”", "Josué", "Josué 24:15", ["Disse isso já idoso, em Siquém", "Atravessou o Jordão com o povo", "Sucessor de Moisés"]], ["“Senhor meu e Deus meu!”", "Tomé", "João 20:28", ["Disse isso oito dias depois da ressurreição", "Também era chamado Dídimo", "Só acreditou depois de ver as marcas dos cravos"]], ["“Tu és o Cristo, o Filho do Deus vivo.”", "Pedro", "Mateus 16:16", ["Respondeu a Jesus em Cesareia de Filipe", "Recebeu as chaves do Reino", "Negou Jesus três vezes"]], ["“Fala, porque o teu servo ouve.”", "Samuel", "1 Samuel 3:10", ["Disse isso à noite, deitado no templo", "Era um menino que servia com Eli", "Filho de Ana"]], ["“Se eu perecer, pereci.”", "Ester", "Ester 4:16", ["Pediu três dias de jejum antes de agir", "Ia entrar sem ser chamada diante do rei", "Rainha judia da Pérsia"]], ["“O Senhor o deu e o Senhor o tomou; bendito seja o nome do Senhor.”", "Jó", "Jó 1:21", ["Disse isso depois de perder tudo num só dia", "Morava na terra de Uz", "Exemplo de paciência"]], ["“Combati o bom combate, acabei a carreira, guardei a fé.”", "Paulo", "2 Timóteo 4:7", ["Escreveu isso na prisão, perto da morte", "Escrevia a um jovem pastor", "Antes se chamava Saulo"]], ["“Eis aqui a serva do Senhor; cumpra-se em mim segundo a tua palavra.”", "Maria, mãe de Jesus", "Lucas 1:38", ["Respondeu ao anjo Gabriel", "Morava em Nazaré", "Era noiva de José"]], ["“Convém que ele cresça e que eu diminua.”", "João Batista", "João 3:30", ["Disse isso aos seus discípulos", "Batizava no rio Jordão", "Comia gafanhotos e mel silvestre"]], ["“Sou eu, porventura, guardador do meu irmão?”", "Caim", "Gênesis 4:9", ["Respondeu a uma pergunta de Deus", "Era lavrador da terra", "Filho de Adão e Eva"]], ["“Tu vens a mim com espada, mas eu vou a ti em nome do Senhor.”", "Davi", "1 Samuel 17:45", ["Disse isso no vale de Elá", "Levava uma funda e cinco pedras", "Enfrentou o gigante Golias"]], ["“Se não for o teu Espírito conosco, não nos faças subir daqui.”", "Moisés", "Êxodo 33:15", ["Disse isso depois do bezerro de ouro", "Falava com Deus face a face", "Levou o povo para fora do Egito"]], ["“Ainda que todos se escandalizem, eu nunca me escandalizarei.”", "Pedro", "Mateus 26:33", ["Disse isso na noite da última ceia", "Depois cortou a orelha de um servo", "O galo cantou depois que ele negou"]], ["“Que farei de Jesus, chamado Cristo?”", "Pôncio Pilatos", "Mateus 27:22", ["Perguntou isso à multidão", "Lavou as mãos diante do povo", "Governador romano da Judeia"]]]},
+  "linha-do-tempo":{n:11,ic:"⏳",t:"Linha do tempo",d:"Coloque os fatos na ordem certa.",note:"A equipe diz a ordem certa usando as letras (ex.: C, A, D, B). Acertou tudo: 2 pontos.",items:[["Antigo Testamento", [["Criação", "Gênesis 1"], ["Dilúvio", "Gênesis 7"], ["Chamado de Abraão", "Gênesis 12"], ["Saída do Egito", "Êxodo 12"], ["Davi rei", "2 Samuel 5"]]], ["Vida de José", [["Ganha a túnica colorida", "Gênesis 37:3"], ["É vendido pelos irmãos", "Gênesis 37:28"], ["É preso no Egito", "Gênesis 39:20"], ["Explica os sonhos do faraó", "Gênesis 41:25"], ["Perdoa os irmãos", "Gênesis 45:4 – 5"]]], ["Vida de Moisés", [["Salvo no cesto no rio Nilo", "Êxodo 2:3"], ["Foge para Midiã", "Êxodo 2:15"], ["A sarça ardente", "Êxodo 3:2"], ["Abertura do Mar Vermelho", "Êxodo 14:21"], ["Recebe os 10 mandamentos", "Êxodo 20"]]], ["Reis de Israel", [["Saul", "1 Samuel 10"], ["Davi", "2 Samuel 5"], ["Salomão", "1 Reis 1"], ["Divisão do reino", "1 Reis 12"]]], ["Vida de Davi", [["É ungido por Samuel", "1 Samuel 16:13"], ["Vence Golias", "1 Samuel 17:50"], ["Foge de Saul", "1 Samuel 19:12"], ["Vira rei de todo Israel", "2 Samuel 5:3"], ["Leva a arca para Jerusalém", "2 Samuel 6:15"]]], ["Vida de Jesus", [["Nascimento em Belém", "Lucas 2:7"], ["No templo aos 12 anos", "Lucas 2:42"], ["Batismo no Jordão", "Mateus 3:16"], ["Tentação no deserto", "Mateus 4:1"], ["Transfiguração", "Mateus 17:2"]]], ["Semana da Paixão", [["Entrada triunfal em Jerusalém", "Mateus 21:9"], ["Última ceia", "Mateus 26:26"], ["Oração no Getsêmani", "Mateus 26:39"], ["Crucificação", "Mateus 27:35"], ["Ressurreição", "Mateus 28:6"]]], ["Igreja primitiva", [["Jesus sobe ao céu", "Atos 1:9"], ["Pentecostes", "Atos 2:1 – 4"], ["Morte de Estêvão", "Atos 7:59"], ["Conversão de Saulo", "Atos 9:3 – 6"], ["Concílio de Jerusalém", "Atos 15:6"]]], ["Profetas e reis", [["Elias no monte Carmelo", "1 Reis 18"], ["Eliseu cura Naamã", "2 Reis 5"], ["Queda de Samaria", "2 Reis 17:6"], ["Daniel levado para a Babilônia", "Daniel 1:1 – 6"], ["Volta do cativeiro com Esdras", "Esdras 7"]]]]},
+  "verdadeiro-ou-falso":{n:12,ic:"✅",t:"Verdadeiro ou falso",d:"Perguntas rápidas: verdadeiro ou falso?",note:"Todos respondem levantando a mão ou um cartão V/F antes de você revelar.",items:[["Jonas ficou 7 dias dentro do grande peixe.", false, "Foram 3 dias e 3 noites.", "Jonas 1:17"], ["Noé levou um casal de cada animal impuro e sete pares de cada animal limpo.", true, "Animais limpos: sete pares; impuros: um casal.", "Gênesis 7:2"], ["Davi derrubou Golias com uma espada.", false, "Derrubou com uma funda e uma pedra; só depois usou a espada do próprio Golias.", "1 Samuel 17:49 – 51"], ["Moisés escreveu os 10 mandamentos com a própria mão.", false, "Foram escritos pelo dedo de Deus.", "Êxodo 31:18"], ["Jesus nasceu em Belém.", true, "Nasceu em Belém da Judeia.", "Mateus 2:1"], ["Adão e Eva comeram uma maçã.", false, "A Bíblia fala só do “fruto” da árvore, sem dizer qual.", "Gênesis 3:6"], ["Os três reis magos aparecem com nome na Bíblia.", false, "A Bíblia não diz os nomes nem que eram três.", "Mateus 2:1 – 11"], ["Sansão perdeu a força quando cortaram o seu cabelo.", true, "Dalila mandou raspar as sete tranças.", "Juízes 16:19"], ["Pedro negou Jesus três vezes.", true, "Antes que o galo cantasse.", "Mateus 26:75"], ["Zaqueu subiu numa palmeira para ver Jesus.", false, "Subiu num sicômoro.", "Lucas 19:4"], ["Elias subiu ao céu num redemoinho.", true, "Com um carro de fogo e cavalos de fogo.", "2 Reis 2:11"], ["O primeiro milagre de Jesus foi a multiplicação dos pães.", false, "Foi transformar água em vinho, em Caná.", "João 2:11"], ["Paulo escreveu cartas da prisão.", true, "Por exemplo, Filipenses e Filemom.", "Filipenses 1:13"], ["Matusalém foi o homem que viveu mais tempo na Bíblia.", true, "Viveu 969 anos.", "Gênesis 5:27"], ["Daniel foi jogado na fornalha ardente.", false, "Quem foi para a fornalha foram seus três amigos; Daniel foi para a cova dos leões.", "Daniel 3:20; 6:16"], ["Jesus tinha 12 discípulos.", true, "Ele escolheu doze.", "Lucas 6:13"], ["O Mar Vermelho foi aberto por Josué.", false, "Foi por Moisés; Josué atravessou o rio Jordão.", "Êxodo 14:21"], ["A Bíblia tem 66 livros.", true, "39 no Antigo Testamento e 27 no Novo.", "—"], ["Judas traiu Jesus por 30 moedas de prata.", true, "Combinou com os principais sacerdotes.", "Mateus 26:15"], ["Abraão era filho de Isaque.", false, "É o contrário: Isaque era filho de Abraão.", "Gênesis 21:3"], ["Maná caía do céu todos os dias, inclusive no sábado.", false, "No sexto dia caía porção dobrada e no sábado não caía.", "Êxodo 16:26"], ["Lázaro ficou quatro dias no túmulo.", true, "Jesus o ressuscitou depois de quatro dias.", "João 11:39"], ["Saulo ficou cego no caminho de Damasco.", true, "Ficou três dias sem ver.", "Atos 9:8 – 9"], ["A torre de Babel foi construída depois do dilúvio.", true, "Os descendentes de Noé a construíram.", "Gênesis 11:1 – 9"], ["Rute era israelita.", false, "Rute era moabita.", "Rute 1:4"]]},
+  "complete-o-versiculo":{n:13,ic:"📖",t:"Complete o versículo",d:"Aparece o começo do verso: termine!",steps:1,note:"Cada palavra a mais que você mostra deixa mais fácil. Quem completar sem ajuda ganha 2 pontos.",items:[["O Senhor é o meu pastor;", "nada me faltará.", "Salmos 23:1"], ["Porque Deus amou o mundo de tal maneira", "que deu o seu Filho unigênito.", "João 3:16"], ["Tudo posso", "naquele que me fortalece.", "Filipenses 4:13"], ["No princípio criou Deus", "os céus e a terra.", "Gênesis 1:1"], ["Lâmpada para os meus pés é a tua palavra", "e luz para o meu caminho.", "Salmos 119:105"], ["Eu sou o caminho,", "a verdade e a vida.", "João 14:6"], ["O temor do Senhor", "é o princípio da sabedoria.", "Provérbios 9:10"], ["Lembra-te do dia de sábado,", "para o santificar.", "Êxodo 20:8"], ["Buscai primeiro o reino de Deus e a sua justiça,", "e todas estas coisas vos serão acrescentadas.", "Mateus 6:33"], ["Vinde a mim, todos os que estais cansados e sobrecarregados,", "e eu vos aliviarei.", "Mateus 11:28"], ["O salário do pecado é a morte,", "mas o dom gratuito de Deus é a vida eterna.", "Romanos 6:23"], ["Confia no Senhor de todo o teu coração", "e não te estribes no teu próprio entendimento.", "Provérbios 3:5"], ["Deus é o nosso refúgio e fortaleza,", "socorro bem presente na angústia.", "Salmos 46:1"], ["Ensina a criança no caminho em que deve andar,", "e, ainda quando for velho, não se desviará dele.", "Provérbios 22:6"], ["Na casa de meu Pai", "há muitas moradas.", "João 14:2"], ["Se confessarmos os nossos pecados,", "ele é fiel e justo para nos perdoar.", "1 João 1:9"], ["Ora, a fé é a certeza de coisas que se esperam,", "a convicção de fatos que se não veem.", "Hebreus 11:1"], ["O amor é paciente,", "é benigno.", "1 Coríntios 13:4"], ["Eis que estou à porta e bato;", "se alguém ouvir a minha voz e abrir a porta, entrarei.", "Apocalipse 3:20"], ["Eis que venho sem demora,", "e comigo está o galardão.", "Apocalipse 22:12"]]}
+};
+const qWords=it=>it[1].split(" ");
+const qSteps=(g,it)=>g==="quem-disse"?4:g==="complete-o-versiculo"?qWords(it).length:0;
 /* menu */
-const menuItems=[...Object.entries(LISTS).map(([k,l])=>[k,l.n,l.title,l.desc]),["quem-sou-eu",5,"Quem sou eu?","Dicas do extremamente difícil ao fácil."],["ache-o-verso",7,"Ache o verso","Temas: Apocalipse, Santuário, Discípulos, Novo e Antigo Testamento."],["mimica",8,"Mímica","Pessoa, história ou objeto: imite sem falar!"]].sort((a,b)=>a[1]-b[1]);
+const menuItems=[...Object.entries(LISTS).map(([k,l])=>[k,l.n,l.title,l.desc]),["quem-sou-eu",5,"Quem sou eu?","Dicas do extremamente difícil ao fácil."],["ache-o-verso",7,"Ache o verso","Temas: Apocalipse, Santuário, Discípulos, Novo e Antigo Testamento."],["mimica",8,"Mímica","Pessoa, história ou objeto: imite sem falar!"],...Object.entries(QZ).map(([k,q])=>[k,q.n,q.t,q.d])].sort((a,b)=>a[1]-b[1]);
 $("menu").innerHTML=menuItems.map(([k,n,t,d])=>`<button class="card" data-go="${k}"><span class="num">${n}</span><span><b>Dinâmica ${n} · ${esc(t)}</b><span class="d">${esc(d)}</span></span></button>`).join("");
 $("menu").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)location.hash=b.dataset.go});
 
@@ -582,6 +630,37 @@ $("mOk").onclick=()=>{mStop();mOk=true;renderMim()};
 $("mNext").onclick=()=>{if(mCat>=0)mDraw(mCat)};
 $("full4").onclick=fs;$("mClock").onclick=()=>{if(mCat>=0&&!mOk)$("mStart").click()};
 
+/* dinâmicas 9 a 13 */
+let qG=null,qOrd=[],qPos=0,qSt=0,qRv=false,qSeen=false,qPerm=null;
+const qShuf=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function qStart(g){qG=g;const sv=load("qz-"+g,null),N=QZ[g].items.length;
+  if(sv&&Array.isArray(sv.ord)&&sv.ord.length===N){qOrd=sv.ord;qPos=Math.min(sv.pos|0,N-1)}else{qOrd=qShuf(N);qPos=0}qItem()}
+function qItem(){qSt=0;qRv=false;qSeen=false;const it=QZ[qG].items[qOrd[qPos]];
+  if(qG==="linha-do-tempo"){const n=it[1].length;do{qPerm=qShuf(n)}while(n>1&&qPerm.every((v,i)=>v===i))}else qPerm=null;
+  save("qz-"+qG,{ord:qOrd,pos:qPos})}
+function qAnswer(g,it,p){return g==="parabolas"?it[1]:g==="quem-disse"?it[1]:g==="verdadeiro-ou-falso"?(it[1]?"VERDADEIRO":"FALSO"):g==="complete-o-versiculo"?it[1]:p.map(k=>String.fromCharCode(65+p.indexOf(k))).join("")}
+function renderQuiz(){const Q=QZ[qG],it=Q.items[qOrd[qPos]],N=Q.items.length,stp=qSteps(qG,it);
+  $("qTitle").textContent=Q.t;$("qCount").textContent=`${qPos+1} de ${N}`;$("qNote").textContent=Q.note;
+  let st="",li="",sec="";
+  if(qG==="parabolas"){st=`<div class="small">${esc(it[3])}</div><div class="emo">${it[0]}</div>`+(qRv?`<div class="ans">${esc(it[1])}</div><div class="small">${esc(it[2])}</div>`:"");sec=it[1]}
+  else if(qG==="quem-disse"){const cl=[it[0],...it[3]];st=qRv?`<div class="ans">${esc(it[1])}</div><div class="small">${esc(it[2])}</div>`:`<div class="q">?</div>`;
+    li=cl.map((h,i)=>`<li class="lv${i}${i<=qSt||qRv?"":" hide"}"><span class="lvb">${NIV[i]}</span><span class="tx">${i<=qSt||qRv?esc(h):"escondida"}</span><span class="pts">${NPTS[i]} pt${NPTS[i]>1?"s":""}</span></li>`).join("");sec=it[1]}
+  else if(qG==="linha-do-tempo"){const f=it[1];st=`<div class="small">Coloque na ordem certa</div><div class="ans">${esc(it[0])}</div>`;
+    li=qRv?f.map(([t,r],k)=>`<li class="ord"><i>${k+1}</i><span>${esc(t)}</span><small>${esc(r)}</small></li>`).join(""):qPerm.map((k,j)=>`<li class="ord"><i>${String.fromCharCode(65+j)}</i><span>${esc(f[k][0])}</span></li>`).join("");
+    sec="Ordem certa: "+f.map((_,k)=>String.fromCharCode(65+qPerm.indexOf(k))).join(", ")}
+  else if(qG==="verdadeiro-ou-falso"){st=`<div class="small">Verdadeiro ou falso?</div><div class="quote">${esc(it[0])}</div>`+(qRv?`<div class="verd ${it[1]?"ok":"no"}">${it[1]?"✅ VERDADEIRO":"❌ FALSO"}</div><div class="small">${esc(it[2])}${it[3]!=="—"?" · "+esc(it[3]):""}</div>`:"");sec=it[1]?"Verdadeiro":"Falso"}
+  else{const w=qWords(it);st=`<div class="small">Complete o versículo</div><div class="quote">${esc(it[0])} `+(qRv?`<b>${esc(it[1])}</b>`:esc(w.slice(0,qSt).join(" "))+` <span class="gap">${w.slice(qSt).map(x=>"_".repeat(Math.min(6,x.length))).join(" ")}</span>`)+`</div>`+(qRv?`<div class="small">${esc(it[2])}</div>`:"");sec=it[1]+" ("+it[2]+")"}
+  $("qStage").innerHTML=st;$("qList").innerHTML=li;$("qList").hidden=!li;
+  $("qSecret").hidden=qRv;$("qSecret").className="secret"+(qSeen?"":" cov");$("qSecret").textContent=qSeen?sec:"Resposta (só para você): toque para ver";
+  $("qStep").hidden=!stp;$("qStep").disabled=qRv||qSt>=stp-(qG==="quem-disse"?1:0);
+  $("qStep").textContent=qG==="complete-o-versiculo"?"Mostrar mais uma palavra":`Próxima dica (${Math.min(qSt+2,4)} de 4)`;
+  $("qShow").disabled=qRv;$("qShow").textContent=qG==="linha-do-tempo"?"Mostrar ordem certa":"Revelar resposta";
+  $("qNext").textContent=qPos+1<N?"Próxima":"Recomeçar do início";publish()}
+$("qStep").onclick=()=>{qSt++;renderQuiz()};
+$("qShow").onclick=()=>{qRv=true;renderQuiz()};
+$("qSecret").onclick=()=>{qSeen=!qSeen;renderQuiz()};
+$("qNext").onclick=()=>{const N=QZ[qG].items.length;if(qPos+1<N)qPos++;else{qOrd=qShuf(N);qPos=0}qItem();renderQuiz()};
+
 /* placar: membros e equipes */
 let players=load("placar",[]),teams=load("equipes",[]);
 const teamTotal=(t,ps=players)=>t.pts+ps.filter(p=>p.team===t.name).reduce((x,p)=>x+p.pts,0);
@@ -674,28 +753,30 @@ $("tvLink").textContent=location.href.split(/[?#]/)[0]+"?telao";
 function fs(){/*tela cheia*/const d=document.documentElement;try{(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen())?.catch?.(()=>{})}catch(e){}}
 $("full").onclick=fs;$("full2").onclick=fs;
 /* iPhone não tem tela cheia para páginas: esconde o botão */
-if(!document.documentElement.requestFullscreen)["full","full2","full3","full4"].forEach(id=>$(id).hidden=true);
-$("back").onclick=$("back2").onclick=$("back3").onclick=$("back4").onclick=()=>{location.hash="inicio"};
+$("full5").onclick=fs;
+if(!document.documentElement.requestFullscreen)["full","full2","full3","full4","full5"].forEach(id=>$(id).hidden=true);
+$("back").onclick=$("back2").onclick=$("back3").onclick=$("back4").onclick=$("back5").onclick=()=>{location.hash="inicio"};
 let view="home";
 function route(){
   const h=location.hash.slice(1);
-  $("home").hidden=$("game").hidden=$("who").hidden=$("verse").hidden=$("mim").hidden=true;vStop();mStop();
+  $("home").hidden=$("game").hidden=$("who").hidden=$("verse").hidden=$("mim").hidden=$("quiz").hidden=true;vStop();mStop();
   let sec="home";
   if(LISTS[h]){view="list";sec="game";cur=h;hint=load(h+"-dica",-1);hl=load(h+"-dical",0);hOpen=hint>=0;if(h==="discipulos"&&!load("disc-ordem2",false)){save("discipulos",[]);save("disc-ordem2",true)}used=load(h,[]);hidden=load(h+"-hide",false);mix=load(h+"-mix",false);perm=load(h+"-perm",null);if(mix&&(!perm||perm.length!==total())){perm=newPerm(total());save(h+"-perm",perm)}}
   else if(h==="quem-sou-eu"){view="who";sec="who";if(!order.length)shuffle();shown=1;revealed=false}
   else if(h==="ache-o-verso"){view="verse";sec="verse";vShown=false;vT0=0;vStopAt=0}
   else if(h==="mimica"){view="mim";sec="mim";mCat=-1;mW=-1;mOk=false;mSeen=false;mT0=0;mStopAt=0}
+  else if(QZ[h]){view="quiz";sec="quiz";qStart(h)}
   else view="home";
   $(sec).hidden=false;
   const slot=document.querySelector(`#${sec} .slot`);if(slot)slot.appendChild($("score"));
-  if(view==="list")renderList();else if(view==="who")renderWho();else if(view==="verse")renderVerse();else if(view==="mim")renderMim();else publish();
+  if(view==="list")renderList();else if(view==="who")renderWho();else if(view==="verse")renderVerse();else if(view==="mim")renderMim();else if(view==="quiz")renderQuiz();else publish();
   scrollTo(0,0);
 }
 
 /* sincronização com o monitor 2 */
 function publish(){
   if(TV||!started)return;
-  const st={view,cur,used,hint,hl,hidden,mix,perm,tvOn,who:order.length?{i:order[pos],pos,shown,revealed}:null,verse:{pos:vPos,shown:vShown,t0:vT0,stop:vStopAt},mim:{c:mCat,w:mW,ok:mOk,t0:mT0,stop:mStopAt},players,teams,ts:Date.now()};
+  const st={view,cur,used,hint,hl,hidden,mix,perm,tvOn,who:order.length?{i:order[pos],pos,shown,revealed}:null,verse:{pos:vPos,shown:vShown,t0:vT0,stop:vStopAt},mim:{c:mCat,w:mW,ok:mOk,t0:mT0,stop:mStopAt},qz:qG?{g:qG,i:qOrd[qPos],pos:qPos,st:qSt,rv:qRv,p:qPerm}:null,players,teams,ts:Date.now()};
   save("live",st);try{bc&&bc.postMessage(st)}catch(e){}
   if(!userActed||remoteRender)return;
   clearTimeout(publish.t);publish.t=setTimeout(()=>pushLive(st),60);
@@ -716,11 +797,14 @@ function clean(st){if(!st||typeof st!=="object")return null;
   const L=LISTS[st.cur]?st.cur:null,N=L?LISTS[L].groups.reduce((a,g)=>a+g.items.length,0):0;
   const w=st.who&&typeof st.who==="object"?st.who:null,m=st.mim&&typeof st.mim==="object"?st.mim:{},v=st.verse&&typeof st.verse==="object"?st.verse:{};
   const mc=int(m.c,MIM.length);
-  return {view:["home","list","who","verse","mim"].includes(st.view)?st.view:"home",cur:L,
+  return {view:["home","list","who","verse","mim","quiz"].includes(st.view)?st.view:"home",cur:L,
     used:(Array.isArray(st.used)?st.used:[]).map(k=>int(k,N)).filter(k=>k>=0),hint:L?int(st.hint,N):-1,hl:Math.max(0,int(st.hl,4)),tvOn:st.tvOn!==false,
     who:w&&int(w.i,WHO.length)>=0?{i:int(w.i,WHO.length),pos:Math.max(0,int(w.pos,WHO.length)),shown:Math.max(0,int(w.shown,10)),revealed:!!w.revealed}:null,
     verse:{pos:Math.max(0,int(v.pos,VERSO.length)),shown:!!v.shown,t0:num(v.t0),stop:num(v.stop)},
     mim:{c:mc,w:mc>=0?int(m.w,MIM[mc][3].length):-1,ok:!!m.ok,t0:num(m.t0),stop:num(m.stop)},
+    qz:(()=>{const q=st.qz&&typeof st.qz==="object"?st.qz:null,Q=q&&Object.hasOwn(QZ,q.g)?QZ[q.g]:null;if(!Q)return null;const i=int(q.i,Q.items.length);if(i<0)return null;
+      const n=q.g==="linha-do-tempo"?Q.items[i][1].length:0,p=n?(Array.isArray(q.p)?q.p:[]).map(k=>int(k,n)):null;
+      return {g:q.g,i,pos:Math.max(0,int(q.pos,Q.items.length)),st:Math.max(0,int(q.st,60)),rv:!!q.rv,p:p&&p.length===n&&new Set(p).size===n&&p.every(k=>k>=0)?p:p?[...Array(n).keys()]:null}})(),
     players:pl(st.players),teams:pl(st.teams).map(t=>({name:t.name,pts:t.pts})),ts:num(st.ts)}}
 function applyLive(raw){try{const st=clean(JSON.parse(raw||"null"));if(st&&(!tvState||!tvState.ts||st.ts>tvState.ts)){tvState=st;renderTV()}}catch(e){}}
 /* escuta ao vivo pelo SDK do Firebase (o banco avisa na hora); se não carregar, fica só a consulta */
@@ -837,6 +921,25 @@ function renderTV(){
         (m.ok?`<div class="tvans${flying.has(id)?" hold":""}" data-sp="${id}">${esc(wd)}<span class="rf">${esc(C[4][m.w])}</span></div>`:`<div class="tvq">?</div>`)+
         `<div class="tvclock" id="tvClock">${tvClk(m)}</div></div>`}
     tvPrev.mim={c:m.c,w:m.w,ok:m.ok};
+  }else if(s.view==="quiz"&&s.qz){
+    const z=s.qz,Q=QZ[z.g],it=Q.items[z.i],pz=tvPrev.qz,same=pz&&pz.g===z.g&&pz.i===z.i;title=`Dinâmica ${Q.n} · ${Q.t}`;count=`${z.pos+1} de ${Q.items.length}`;
+    const aid=`qz:${z.g}:${z.i}`,newRv=pz&&z.rv&&!(same&&pz.rv),hold=x=>flying.has(x)?" hold":"";
+    const head=`<div class="tvcat"><span aria-hidden="true">${Q.ic}</span>${esc(Q.t)}</div>`;
+    if(z.g==="parabolas"){if(newRv){spotNext={id:aid,text:it[1],ref:it[2],cls:"sans",ms:2400};flying.add(aid)}
+      body=`<div class="tvc">${head}<div class="tvsmall">${esc(it[3])}</div><div class="tvemo">${it[0]}</div>`+(z.rv?`<div class="tvans${hold(aid)}" data-sp="${aid}">${esc(it[1])}</div><div class="tvref">${esc(it[2])}</div>`:"")+`</div>`}
+    else if(z.g==="quem-disse"){const cl=it[3],n=Math.min(z.st,3),hid=`qzc:${z.i}:${n}`,lt=i=>`<span class="lvt lv${i}">${NIV[i]}</span>`;
+      if(pz&&!z.rv&&same&&z.st>pz.st&&n>=1){spotNext={id:hid,text:cl[n-1],tag:`Dica ${n+1} · ${NIV[n]}`,lv:"lv"+n,cls:"hint",ms:2600};flying.add(hid)}
+      if(newRv){spotNext={id:aid,text:it[1],ref:it[2],cls:"sans",ms:2400};flying.add(aid)}
+      body=`<div class="tvc"><div class="tvwho sm">Quem disse?</div><div class="tvquote">${esc(it[0])}</div>`+
+        (z.rv?`<div class="tvans${hold(aid)}" data-sp="${aid}">${esc(it[1])}</div><div class="tvref">${esc(it[2])}</div>`:"")+
+        (n?`<ol class="tvlist sm">${cl.slice(0,n).map((h,i)=>`<li${i===n-1&&!z.rv?` class="${hold(hid).trim()}" data-sp="${hid}"`:""}>${lt(i+1)}${esc(h)}</li>`).join("")}</ol>`:"")+`</div>`}
+    else if(z.g==="linha-do-tempo"){const f=it[1],p=z.p||f.map((_,k)=>k);
+      body=`<div class="tvc">${head}<div class="tvwho sm">${esc(it[0])}</div><ol class="tvlist">`+(z.rv?f.map(([t,r],k)=>`<li><i>${k+1}</i>${esc(t)}<span class="rf">${esc(r)}</span></li>`).join(""):p.map((k,j)=>`<li><i>${String.fromCharCode(65+j)}</i>${esc(f[k][0])}</li>`).join(""))+`</ol>`+(z.rv?"":`<p class="tvsmall tip">Qual é a ordem certa?</p>`)+`</div>`}
+    else if(z.g==="verdadeiro-ou-falso"){if(newRv){spotNext={id:aid,text:it[1]?"VERDADEIRO":"FALSO",ref:it[2],cls:it[1]?"":"no",ms:2400};flying.add(aid)}
+      body=`<div class="tvc">${head}<div class="tvquote">${esc(it[0])}</div>`+(z.rv?`<div class="tvverd ${it[1]?"ok":"no"}${hold(aid)}" data-sp="${aid}">${it[1]?"✅ VERDADEIRO":"❌ FALSO"}</div><div class="tvsmall">${esc(it[2])}</div>${it[3]!=="—"?`<div class="tvref">${esc(it[3])}</div>`:""}`:"")+`</div>`}
+    else{const w=qWords(it),k=Math.min(z.st,w.length);if(newRv){spotNext={id:aid,text:it[1],ref:it[2],ms:2600};flying.add(aid)}
+      body=`<div class="tvc">${head}<div class="tvquote${z.rv?hold(aid):""}"${z.rv?` data-sp="${aid}"`:""}>${esc(it[0])} `+(z.rv?`<b>${esc(it[1])}</b>`:esc(w.slice(0,k).join(" "))+` <span class="gap">${w.slice(k).map(x=>"_".repeat(Math.min(6,x.length))).join(" ")}</span>`)+`</div>`+(z.rv?`<div class="tvref">${esc(it[2])}</div>`:"")+`</div>`}
+    tvPrev.qz={g:z.g,i:z.i,st:z.st,rv:z.rv};
   }else if(s.view==="verse"&&s.verse){
     const [w,mean,refs,ti]=VERSO[s.verse.pos]||VERSO[0],T=TEMAS[ti];title="Dinâmica 7 · Ache o verso";count=T[2];
     const go=s.verse.t0||s.verse.shown;
@@ -863,7 +966,7 @@ function renderTV(){
 }
 if(TV){
   document.title="Telão · Dinâmica Igreja";
-  ["home","game","who","verse","mim"].forEach(x=>$(x).hidden=true);$("tv").hidden=false;
+  ["home","game","who","verse","mim","quiz"].forEach(x=>$(x).hidden=true);$("tv").hidden=false;
   tvState=clean(load("live",null));renderTV();
   if(bc){bc.onmessage=e=>{if(e.data&&typeof e.data==="object"){tvState=clean(e.data);renderTV()}};bc.postMessage("ola")}
   onAuthorized.push(()=>{listenLive();pullLive();setInterval(pullLive,500)});
