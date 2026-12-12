@@ -195,6 +195,11 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
 .btn.tvt-btn[aria-pressed=false]{background:#d7263d;border-color:#d7263d}
 .tvoff{text-align:center;opacity:.9}
 [hidden]{display:none!important}
+#gate{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 50% 30%,#15525c,#0a262b 75%);color:#fff;display:grid;place-items:center;padding:24px;text-align:center}
+#gate .gbox{max-width:420px;display:grid;gap:14px;justify-items:center}
+#gate p{font-size:18px;line-height:1.4;margin:0}
+#gate .big{width:100%}
+#acct button{background:none;border:0;color:var(--red);font-weight:800;text-decoration:underline;padding:0 4px}
 @media(max-width:600px){.bar{padding:6px 8px;gap:5px}.bar .btn{min-height:34px;min-width:34px;padding:2px 6px;font-size:0;border-radius:10px}.bar .btn[data-ic]::before{content:attr(data-ic);font-size:15px}.bar h2{font-size:16px;flex:1 1 calc(100% - 60px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar .btn:not([id^=back]){order:3}.count{font-size:12px;order:2;flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (orientation:portrait){
@@ -308,6 +313,7 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
       <h3>Placar</h3>
       <p class="note sl">O placar é o mesmo em todas as dinâmicas e aparece no monitor 2.</p>
       <p class="cloud" id="cloudSt">Conectando ao banco…</p>
+      <p class="note sl" id="acct" hidden></p>
       <h4 class="sh">Equipes</h4>
       <form id="tForm" class="addp">
         <label for="tName" class="sr">Nome da equipe</label>
@@ -363,6 +369,15 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
   <button id="tvTip">Clique aqui para tela cheia (ou aperte F11)</button>
 </section>
 <div id="toast" role="status" hidden></div>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT">
+  <div class="gbox">
+    <h1 class="brand" id="gateT">DINÂMICA<small>IGREJA</small></h1>
+    <p id="gateMsg">Carregando…</p>
+    <button class="big gold" id="gateIn" hidden>Entrar com Google</button>
+    <button class="big" id="gateOut" hidden>Trocar de conta</button>
+    <button class="big" id="gateLocal" hidden>Usar só neste aparelho</button>
+  </div>
+</div>
 
 <script>
 {
@@ -592,6 +607,32 @@ $("pZero").onclick=()=>{const b=$("pZero");if(!zeroT){b.textContent="Toque de no
 renderPlayers();
 
 /* placar no banco (Firebase Firestore, projeto dinamica-igreja) */
+/* acesso: só entra quem tem conta Google autorizada nas regras do Firebase.
+   O login fica salvo no navegador: a janela do telão aberta pelo botão entra direto. */
+const FB_CFG={apiKey:"AIzaSyAnaFkM7z1zUAaBirRyHxCOZlUe22QAbYs",authDomain:"dinamica-igreja.firebaseapp.com",projectId:"dinamica-igreja",appId:"1:699032908282:web:e7f3d97d929fd1a9813443"};
+const FBV=`https://www.gstatic.com/firebasejs/10.12.2/`;
+let fbApp=null,fbAuth=null,authMod=null,me=null,authorized=false,onAuthorized=[];
+async function fbInit(){if(fbApp)return fbApp;const {initializeApp}=await import(FBV+"firebase-app.js");fbApp=initializeApp(FB_CFG);return fbApp}
+async function token(){try{return me?await me.getIdToken():null}catch(e){return null}}
+async function aFetch(url,opt={}){const t=await token();const h={...(opt.headers||{})};if(t)h.authorization="Bearer "+t;return fetch(url,{...opt,headers:h})}
+function gate(msg,btns={}){$("gate").hidden=false;$("gateMsg").textContent=msg;$("gateIn").hidden=!btns.in;$("gateOut").hidden=!btns.out;$("gateLocal").hidden=!btns.local}
+function letIn(){if(authorized)return;authorized=true;$("gate").hidden=true;showAcct();onAuthorized.splice(0).forEach(f=>f())}
+function showAcct(){const a=$("acct");if(!a)return;a.hidden=!me;if(me)a.innerHTML=`Conectado como ${esc(me.email||"")}<button type="button" id="acctOut">Sair</button>`}
+async function checkAccess(){gate("Verificando acesso…");
+  try{const r=await aFetch(FB_URL,{cache:"no-store"});
+    if(r.ok||r.status===404){letIn();return}
+    if(r.status===401||r.status===403){gate(`A conta ${me.email} não tem permissão para usar o site.`,{out:1});return}
+    letIn()}catch(e){letIn()}}
+async function startAuth(){
+  gate("Carregando…");
+  try{await fbInit();authMod=await import(FBV+"firebase-auth.js");fbAuth=authMod.getAuth(fbApp);
+    authMod.onAuthStateChanged(fbAuth,u=>{me=u;if(u)checkAccess();else{authorized&&location.reload();gate(TV?"Para abrir o telão, entre com a conta Google do administrador.":"Entre com a conta Google do administrador para usar o site.",{in:1})}});
+  }catch(e){gate("Sem internet: não dá para entrar com Google agora. Você pode usar só neste aparelho (o placar online e o telão em outro aparelho não funcionam).",{local:1})}
+}
+$("gateIn").onclick=async()=>{try{await authMod.signInWithPopup(fbAuth,new authMod.GoogleAuthProvider())}catch(e){if(e&&e.code!=="auth/popup-closed-by-user"&&e.code!=="auth/cancelled-popup-request")gate("Não deu para entrar ("+(e.code||"erro")+"). Tente de novo.",{in:1})}};
+$("gateOut").onclick=()=>{authMod&&authMod.signOut(fbAuth)};
+$("gateLocal").onclick=()=>{authorized=true;$("gate").hidden=true};
+document.addEventListener("click",e=>{if(e.target.closest("#acctOut"))authMod&&authMod.signOut(fbAuth)});
 const FB_URL="https://firestore.googleapis.com/v1/projects/dinamica-igreja/databases/(default)/documents/placar/atual?key=AIzaSyAnaFkM7z1zUAaBirRyHxCOZlUe22QAbYs";
 let pending=0,pushQ=Promise.resolve(),seeded=false,cloudOk=null;
 function setCloud(ok){if(ok===cloudOk)return;cloudOk=ok;const el=$("cloudSt");el.className="cloud "+(ok?"ok":"off");
@@ -606,10 +647,11 @@ function fromFs(d){const out={players:[],teams:[]};
   return out}
 const norm=()=>JSON.stringify({players:players.map(p=>({name:p.name,pts:p.pts,team:p.team||""})),teams:teams.map(t=>({name:t.name,pts:t.pts}))});
 function push(){pending++;const body=JSON.stringify(toFs());
-  pushQ=pushQ.then(()=>fetch(FB_URL,{method:"PATCH",headers:{"content-type":"application/json"},body}).then(r=>setCloud(r.ok)).catch(()=>setCloud(false))).finally(()=>{pending--});}
+  pushQ=pushQ.then(()=>aFetch(FB_URL,{method:"PATCH",headers:{"content-type":"application/json"},body}).then(r=>setCloud(r.ok)).catch(()=>setCloud(false))).finally(()=>{pending--});}
 async function pull(){
   if(pending)return;
-  try{const r=await fetch(FB_URL,{cache:"no-store"});
+  try{const r=await aFetch(FB_URL,{cache:"no-store"});
+    if(r.status===401||r.status===403){setCloud(false);return}
     if(r.status===404){setCloud(true);if(!seeded){seeded=true;if(players.length&&!TV)push()}return}
     if(!r.ok)throw 0;
     const got=fromFs(await r.json());setCloud(true);seeded=true;if(pending)return;
@@ -617,7 +659,7 @@ async function pull(){
       if(TV){tvState=tvState||{view:"home"};tvState.players=players;tvState.teams=teams;renderTV()}else{remoteRender=true;try{renderPlayers()}finally{remoteRender=false}}}
   }catch(e){setCloud(false)}
 }
-pull();setInterval(pull,2000);
+onAuthorized.push(()=>{pull();setInterval(pull,2000)});
 $("tvLink").textContent=location.href.split(/[?#]/)[0]+"?telao";
 
 /* navegação */
@@ -657,15 +699,27 @@ addEventListener("hashchange",()=>{if(userActed)publish()});
 /* estado do telão no banco: permite abrir a tela 2 em outro aparelho */
 const LIVE_URL=FB_URL.replace("placar/atual","telao/atual");
 function pushLive(st){const body=JSON.stringify({fields:{estado:{stringValue:JSON.stringify(st)},atualizado:{integerValue:String(st.ts)}}});
-  fetch(LIVE_URL,{method:"PATCH",headers:{"content-type":"application/json"},body}).catch(()=>{})}
+  aFetch(LIVE_URL,{method:"PATCH",headers:{"content-type":"application/json"},body}).catch(()=>{})}
 let liveBusy=false,listening=false;
-function applyLive(raw){try{const st=JSON.parse(raw||"null");if(st&&(!tvState||!tvState.ts||st.ts>tvState.ts)){tvState=st;renderTV()}}catch(e){}}
+const int=(v,max)=>{v=Number(v);return Number.isInteger(v)&&v>=0&&(max==null||v<max)?v:-1};
+const num=v=>Number.isFinite(Number(v))?Number(v):0;
+function clean(st){if(!st||typeof st!=="object")return null;
+  const pl=a=>(Array.isArray(a)?a:[]).slice(0,100).map(p=>({name:String((p&&p.name)||"").slice(0,40),pts:Math.max(0,num(p&&p.pts)|0),team:String((p&&p.team)||"").slice(0,30)}));
+  const L=LISTS[st.cur]?st.cur:null,N=L?LISTS[L].groups.reduce((a,g)=>a+g.items.length,0):0;
+  const w=st.who&&typeof st.who==="object"?st.who:null,m=st.mim&&typeof st.mim==="object"?st.mim:{},v=st.verse&&typeof st.verse==="object"?st.verse:{};
+  const mc=int(m.c,MIM.length);
+  return {view:["home","list","who","verse","mim"].includes(st.view)?st.view:"home",cur:L,
+    used:(Array.isArray(st.used)?st.used:[]).map(k=>int(k,N)).filter(k=>k>=0),hint:L?int(st.hint,N):-1,tvOn:st.tvOn!==false,
+    who:w&&int(w.i,WHO.length)>=0?{i:int(w.i,WHO.length),pos:Math.max(0,int(w.pos,WHO.length)),shown:Math.max(0,int(w.shown,10)),revealed:!!w.revealed}:null,
+    verse:{pos:Math.max(0,int(v.pos,VERSO.length)),shown:!!v.shown,t0:num(v.t0),stop:num(v.stop)},
+    mim:{c:mc,w:mc>=0?int(m.w,MIM[mc][3].length):-1,ok:!!m.ok,t0:num(m.t0),stop:num(m.stop)},
+    players:pl(st.players),teams:pl(st.teams).map(t=>({name:t.name,pts:t.pts})),ts:num(st.ts)}}
+function applyLive(raw){try{const st=clean(JSON.parse(raw||"null"));if(st&&(!tvState||!tvState.ts||st.ts>tvState.ts)){tvState=st;renderTV()}}catch(e){}}
 /* escuta ao vivo pelo SDK do Firebase (o banco avisa na hora); se não carregar, fica só a consulta */
 async function listenLive(){
   try{const V="10.12.2",base=`https://www.gstatic.com/firebasejs/${V}/`;
-    const {initializeApp}=await import(base+"firebase-app.js");
+    const app=await fbInit();
     const {initializeFirestore,doc,onSnapshot}=await import(base+"firebase-firestore.js");
-    const app=initializeApp({apiKey:"AIzaSyAnaFkM7z1zUAaBirRyHxCOZlUe22QAbYs",authDomain:"dinamica-igreja.firebaseapp.com",projectId:"dinamica-igreja",appId:"1:699032908282:web:e7f3d97d929fd1a9813443"});
     const db=initializeFirestore(app,{experimentalAutoDetectLongPolling:true});
     onSnapshot(doc(db,"telao","atual"),snap=>{listening=true;const d=snap.data();if(d)applyLive(d.estado)},()=>{listening=false});
     onSnapshot(doc(db,"placar","atual"),snap=>{const d=snap.data();if(!d)return;
@@ -675,7 +729,7 @@ async function listenLive(){
 }
 async function pullLive(){
   if(liveBusy||document.hidden||(listening&&Date.now()-(pullLive.last||0)<4000))return;liveBusy=true;pullLive.last=Date.now();
-  try{const r=await fetch(LIVE_URL,{cache:"no-store"});if(!r.ok)return;const d=await r.json();
+  try{const r=await aFetch(LIVE_URL,{cache:"no-store"});if(!r.ok)return;const d=await r.json();
     applyLive(d.fields&&d.fields.estado&&d.fields.estado.stringValue)}catch(e){}
   finally{liveBusy=false}
 }
@@ -788,7 +842,7 @@ function renderTV(){
   if(spotNext){const sp=spotNext;spotNext=null;spotlight(sp)}
   const ps=(s.players||[]).map(p=>({...p})).sort((a,b)=>b.pts-a.pts),max=ps.length?ps[0].pts:0,oldP=tvPrev.players||{};
   const ts=(s.teams||[]).map(t=>({name:t.name,pts:teamTotal(t,s.players||[])})).sort((a,b)=>b.pts-a.pts),tmax=ts.length?ts[0].pts:0,oldT=tvPrev.teams||{};
-  const row=(p,m,old)=>`<li class="${m>0&&p.pts===m?"lead":""}${old[p.name]!=null&&old[p.name]<p.pts?" pop":""}"><span>${esc(p.name)}</span><b>${p.pts}</b></li>`;
+  const row=(p,m,old)=>`<li class="${m>0&&p.pts===m?"lead":""}${old[p.name]!=null&&old[p.name]<p.pts?" pop":""}"><span>${esc(p.name)}</span><b>${p.pts|0}</b></li>`;
   $("tvScore").hidden=!(ps.length||ts.length)||s.tvOn===false;
   $("tvScore").innerHTML=(ts.length?`<h2>Equipes</h2><ol>${ts.map(t=>row(t,tmax,oldT)).join("")}</ol>`:"")+
     (ps.length?`<h2${ts.length?' class="m"':""}>${ts.length?"Membros":"Placar"}</h2><ol${ts.length?' class="sm"':""}>${ps.map(p=>row(p,ts.length?0:max,oldP)).join("")}</ol>`:"");
@@ -797,15 +851,16 @@ function renderTV(){
 if(TV){
   document.title="Telão · Dinâmica Igreja";
   ["home","game","who","verse","mim"].forEach(x=>$(x).hidden=true);$("tv").hidden=false;
-  tvState=load("live",null);renderTV();
-  if(bc){bc.onmessage=e=>{if(e.data&&typeof e.data==="object"){tvState=e.data;renderTV()}};bc.postMessage("ola")}
-  listenLive();pullLive();setInterval(pullLive,500);
-  addEventListener("storage",e=>{if(e.key==="din-live"){try{tvState=JSON.parse(e.newValue);renderTV()}catch(x){}}});
+  tvState=clean(load("live",null));renderTV();
+  if(bc){bc.onmessage=e=>{if(e.data&&typeof e.data==="object"){tvState=clean(e.data);renderTV()}};bc.postMessage("ola")}
+  onAuthorized.push(()=>{listenLive();pullLive();setInterval(pullLive,500)});
+  addEventListener("storage",e=>{if(e.key==="din-live"){try{tvState=clean(JSON.parse(e.newValue));renderTV()}catch(x){}}});
   setInterval(()=>{const c=$("tvClock");if(!c||!tvState)return;const o=tvState.view==="mim"?tvState.mim:tvState.verse;if(o)c.textContent=tvClk(o)},250);
   $("tv").addEventListener("click",()=>{try{document.documentElement.requestFullscreen?.().catch?.(()=>{})}catch(e){}});
   document.addEventListener("fullscreenchange",()=>{$("tvTip").hidden=!!document.fullscreenElement});
   setTimeout(()=>$("tvTip").classList.add("fade"),10000);
 }else{started=true;addEventListener("hashchange",route);route()}
+startAuth();
 }
 </script>
 </body>
