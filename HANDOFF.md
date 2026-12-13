@@ -21,7 +21,11 @@ A página inteira é o arquivo `index.html`: HTML, CSS e JS num arquivo só, sem
   | 5 Quem sou eu? (21 personagens, 4 dicas cada em níveis: Extremamente difícil 4 pts, Difícil 3, Médio 2, Fácil 1 — `NIV`/`NPTS`; ordem aleatória) | `#quem-sou-eu` |
   | 6 Profetas (33 nomes em 4 grupos, inclui "Ellen G. White" no grupo "Dom profético na Igreja Adventista") | `#profetas` |
   | 7 Ache o verso (array `TEMAS`: Apocalipse 10 palavras, Santuário 8, Discípulos 6, Novo Testamento 6, Antigo Testamento 6; `VERSO` é a lista plana com o índice do tema no fim; o celular mostra botões de tema e de palavra; palavras já jogadas ficam apagadas, `din-verso-feitos`; cronômetro) | `#ache-o-verso` |
-  | 8 Mímica (array `MIM`: Pessoa, História, Objeto, 30 palavras cada, com referência e texto do versículo ARA em `MIMT`; tocar no tipo mostra a palavra atual dele, `din-mimica-atual`, e só "Outra palavra" sorteia nova; botão "Zerar palavras" (2 toques) limpa `din-mimica-usados` e `din-mimica-atual`; sorteia sem repetir, `din-mimica-usados`; palavra escondida no celular até tocar; cronômetro; "Acertou!" mostra no telão) | `#mimica` |
+  | 14 Onde está escrito? (24 frases; passo 1 mostra o livro, revelar mostra a referência) | `#onde-esta-escrito` |
+| 15 Palavra embaralhada (30 palavras; `qScr` embaralha igual no celular e no telão; passos: dica, 1ª letra) | `#palavra-embaralhada` |
+| 16 Que lugar é esse? (20 lugares, 4 dicas como Parábolas, tipo "Lugar") | `#que-lugar` |
+| 17 Sábado e santuário (20 perguntas com resposta, versículo e explicação) | `#sabado-santuario` |
+| 8 Mímica (array `MIM`: Pessoa, História, Objeto, 30 palavras cada, com referência e texto do versículo ARA em `MIMT`; tocar no tipo mostra a palavra atual dele, `din-mimica-atual`, e só "Outra palavra" sorteia nova; botão "Zerar palavras" (2 toques) limpa `din-mimica-usados` e `din-mimica-atual`; sorteia sem repetir, `din-mimica-usados`; palavra escondida no celular até tocar; cronômetro; "Acertou!" mostra no telão) | `#mimica` |
 
 - **Dinâmicas de lista (1, 2, 3, 4 e 6):** tocar num item deixa ele verde (#1f9d55) e tocar de novo desmarca. Botões: Desfazer e Recomeçar (pede 2 toques). Na tela do operador, os nomes sempre aparecem em ordem.
 - **Telão mostra SOMENTE o que o operador clicou** (pedido do usuário em 07/12):
