@@ -29,7 +29,7 @@ A página inteira é o arquivo `index.html`: HTML, CSS e JS num arquivo só, sem
 | 19 Daniel 2 e 7 (8 sequências, renderer da linha do tempo via `LIN()`) | `#daniel-2-7` |
 | 20 As 3 mensagens angélicas (15, perguntas via `ASK()`) | `#tres-anjos` |
 | 21 Batismo e Santa Ceia (15, perguntas via `ASK()`) | `#batismo-ceia` |
-| Níveis: QZ com `lv:1` mostra Todos/Fácil/Médio/Difícil (`#qLv`, chave `din-qzlv-<id>`); o último campo de cada item é "f", "m" ou "d" (`lvlOf`, `qPool`) | — |
+| Níveis: escolhidos UMA vez na tela inicial (`#homeLv`, chave `din-nivel`) e valem para todas as perguntas (QLV), Quem sou eu (WLV), Mímica (MLV) e Ache o verso (VLVS). As barras dentro das dinâmicas (`#qLv`,`#wLv`,`#vLv`,`#mLv`) ficam escondidas por CSS. Listas 1,2,3,4,6 não têm nível. | — |
 | 8 Mímica (array `MIM`: Pessoa, História, Objeto, 30 palavras cada, com referência e texto do versículo ARA em `MIMT`; tocar no tipo mostra a palavra atual dele, `din-mimica-atual`, e só "Outra palavra" sorteia nova; botão "Zerar palavras" (2 toques) limpa `din-mimica-usados` e `din-mimica-atual`; sorteia sem repetir, `din-mimica-usados`; palavra escondida no celular até tocar; cronômetro; "Acertou!" mostra no telão) | `#mimica` |
 
 - **Dinâmicas de lista (1, 2, 3, 4 e 6):** tocar num item deixa ele verde (#1f9d55) e tocar de novo desmarca. Botões: Desfazer e Recomeçar (pede 2 toques). Na tela do operador, os nomes sempre aparecem em ordem.
