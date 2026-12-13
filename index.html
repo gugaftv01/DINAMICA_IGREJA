@@ -409,6 +409,7 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
       <button class="big red" id="mOk">Acertou!</button>
       <button class="big" id="mNext">Outra palavra</button>
     </div>
+    <div class="row"><button class="big" id="mZero" type="button">⟲ Zerar palavras</button></div>
     <p class="note">Só quem vai fazer a mímica toca no quadro para ver a palavra. Ninguém pode falar: só gestos! No telão aparece o tipo e o tempo; a palavra só aparece quando você tocar em “Acertou!”.</p>
     <div class="slot"></div>
   </div>
@@ -679,6 +680,12 @@ $("mWord").onclick=()=>{if(mOk)return;mSeen=!mSeen;renderMim()};
 $("mStart").onclick=()=>{clearInterval(mTimer);mSeen=false;mT0=Date.now();mStopAt=0;mTimer=setInterval(()=>{$("mClock").textContent=clockText(mT0,0)},250);renderMim()};
 $("mOk").onclick=()=>{mStop();mOk=true;renderMim()};
 $("mNext").onclick=()=>{if(mCat>=0)mDraw(mCat)};
+let mZeroT=0;
+$("mZero").onclick=()=>{const b=$("mZero");
+  if(!mZeroT){b.textContent="Toque de novo para zerar";mZeroT=setTimeout(()=>{mZeroT=0;b.textContent="⟲ Zerar palavras"},2500);return}
+  clearTimeout(mZeroT);mZeroT=0;b.textContent="⟲ Zerar palavras";
+  mUsed={};mCur={};save("mimica-usados",mUsed);save("mimica-atual",mCur);
+  mStop();mCat=-1;mW=-1;mOk=false;mSeen=false;mT0=0;mStopAt=0;renderMim()};
 $("full4").onclick=fs;$("mClock").onclick=()=>{if(mCat>=0&&!mOk)$("mStart").click()};
 
 /* dinâmicas 9 a 13 */
