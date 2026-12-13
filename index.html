@@ -220,6 +220,10 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
 .hnums button.ok{border-color:#1f9d55;color:#1f9d55}
 .lvbar{justify-content:center;margin-bottom:14px}
 #qLv,#wLv,#vLv,#mLv{display:none!important}
+.mlv{grid-column:1/-1;margin:18px 0 0;padding:12px 18px;border-radius:14px;color:#fff}.mlv:first-child{margin-top:0}
+.mlv h2{margin:0;font:800 24px Cinzel,serif}.mlv p{margin:2px 0 0;font-size:15px;opacity:.9}
+.mlv-f{background:#1f9d55}.mlv-m{background:#e07a12}.mlv-d{background:#d7263d}
+.card.lvc-f{border-left:8px solid #1f9d55}.card.lvc-m{border-left:8px solid #e07a12}.card.lvc-d{border-left:8px solid #d7263d}
 .lvhome{max-width:1100px;margin:0 auto 22px;text-align:center;padding:16px;border:2px solid var(--line);border-radius:18px;background:var(--tile)}
 .lvhome h2{font:800 22px Cinzel,serif;margin:0 0 12px}.lvhome .lvbar{margin:0}.lvhome .hnums button{min-width:120px;font-size:20px;min-height:60px}.lvhome .note{margin:10px 0 0}
 .cat.on{background:var(--gold);border-color:var(--gold);color:#0d2a30}
@@ -299,7 +303,6 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
   <div class="band">
     <div class="projrow"><button class="big gold" data-proj>Projetar no monitor 2</button>
       <span>Abre uma segunda janela para o telão. Arraste para o monitor 2 e clique nela para tela cheia. Tudo o que você marcar aqui aparece lá.<br>Telão em <b>outro aparelho</b>? Abra nele: <b id="tvLink"></b></span></div>
-    <div class="lvhome"><h2>Escolha o nível</h2><div class="hnums lvbar" id="homeLv" aria-label="Nível das dinâmicas"></div><p class="note">Vale para as perguntas, “Quem sou eu?”, Mímica e “Ache o verso”. As listas (Livros, Pragas, Discípulos, Mandamentos e Profetas) não têm nível.</p></div>
     <nav class="menu" id="menu" aria-label="Escolha a dinâmica"></nav>
     <p class="note">Toque numa dinâmica para abrir. O que você marcar fica guardado neste aparelho até apertar “Recomeçar”.</p>
   </div>
@@ -588,8 +591,10 @@ const qScr=w=>{const W=w.toUpperCase(),a=[...W];let s=7;for(const c of W)s=(Math
   for(let t=0;t<20;t++){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(a.join("")!==W)break}return a.join(" ")};
 /* menu */
 const menuItems=[...Object.entries(LISTS).map(([k,l])=>[k,l.n,l.title,l.desc]),["quem-sou-eu",5,"Quem sou eu?","Dicas do extremamente difícil ao fácil."],["ache-o-verso",7,"Ache o verso","Temas: Apocalipse, Santuário, Discípulos, Novo e Antigo Testamento."],["mimica",8,"Mímica","Pessoa, história ou objeto: imite sem falar!"],...Object.entries(QZ).map(([k,q])=>[k,q.n,q.t,q.d])].sort((a,b)=>a[1]-b[1]);
-$("menu").innerHTML=menuItems.map(([k,n,t,d])=>`<button class="card" data-go="${k}"><span class="num">${n}</span><span><b>Dinâmica ${n} · ${esc(t)}</b><span class="d">${esc(d)}</span></span></button>`).join("");
-$("homeLv").addEventListener("click",e=>{const b=e.target.closest("[data-lv]");if(!b)return;save("nivel",b.dataset.lv);$("homeLv").innerHTML=lvBar(b.dataset.lv)});
+/* nível de cada dinâmica (pelo número) */
+const DLV={2:"f",4:"f",8:"f",9:"f",12:"f",15:"f",1:"m",3:"m",5:"m",7:"m",10:"m",13:"m",16:"m",21:"m",6:"d",11:"d",14:"d",17:"d",18:"d",19:"d",20:"d"};
+const DLVT={f:["🟢","Nível fácil","Para começar, crianças e visitantes"],m:["🟡","Nível médio","Para quem já conhece as histórias da Bíblia"],d:["🔴","Nível difícil","Para quem estuda a Bíblia e as doutrinas"]};
+$("menu").innerHTML=["f","m","d"].map(L=>`<div class="mlv mlv-${L}"><h2>${DLVT[L][0]} ${DLVT[L][1]}</h2><p>${DLVT[L][2]}</p></div>`+menuItems.filter(([,n])=>(DLV[n]||"m")===L).map(([k,n,t,d])=>`<button class="card lvc-${L}" data-go="${k}"><span class="num">${n}</span><span><b>Dinâmica ${n} · ${esc(t)}</b><span class="d">${esc(d)}</span></span></button>`).join("")).join("");
 $("menu").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)location.hash=b.dataset.go});
 
 /* lista com marcação */
@@ -650,11 +655,11 @@ $("reset").onclick=()=>{hint=-1;const b=$("reset");
 
 /* quem sou eu */
 let order=[],pos=0,shown=1,revealed=false;
-let wLv=load("nivel","");
+let wLv="";
 function shuffle(){order=WHO.map((_,i)=>i).filter(i=>!wLv||WHO[i][3]===wLv);if(!order.length)order=WHO.map((_,i)=>i);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}pos=0}
 function renderWho(){
   const [name,ref,hints]=WHO[order[pos]];
-  $("wCount").textContent=`Personagem ${pos+1} de ${order.length} · ${LVN[WHO[order[pos]][3]]}`;$("wLv").innerHTML=lvBar(wLv);
+  $("wCount").textContent=`Personagem ${pos+1} de ${order.length}`;$("wLv").innerHTML=lvBar(wLv);
   $("wHints").innerHTML=hints.map((h,i)=>`<li class="lv${i}${i<shown||revealed?"":" hide"}"><span class="lvb">${NIV[i]}</span><span class="tx">${i<shown||revealed?esc(h):"escondida"}</span><span class="pts">${NPTS[i]} pt${NPTS[i]>1?"s":""}</span></li>`).join("");
   $("wQ").hidden=revealed;$("wAns").hidden=!revealed;$("wAns").textContent=name;$("wRef").textContent=revealed?ref:"";
   $("wHint").disabled=revealed||shown>=hints.length;publish();
@@ -670,14 +675,14 @@ let vPos=0,vShown=false,vT0=0,vStopAt=0,vTimer=0;
 const fmt=ms=>{const s=Math.max(0,Math.floor(ms/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
 const clockText=(t0,stop)=>t0?fmt((stop||Date.now())-t0):"0:00";
 function vStop(){clearInterval(vTimer);vTimer=0;if(vT0&&!vStopAt){vStopAt=Date.now();publish()}}
-let vLv=load("nivel","");
+let vLv="";
 const vIdx=ti=>{const a=VERSO.map((x,i)=>i).filter(i=>VERSO[i][3]===ti&&(!vLv||VERSO[i][4]===vLv));return a.length?a:VERSO.map((x,i)=>i).filter(i=>VERSO[i][3]===ti)};
 function renderVerse(){
   const [w,mean,refs,ti]=VERSO[vPos],T=TEMAS[ti],idx=vIdx(ti).map(i=>[VERSO[i],i]);$("vLv").innerHTML=lvBar(vLv);
   $("vTemas").innerHTML=TEMAS.map(([k,ic,nm],i)=>`<button class="cat${i===ti?" on":""}" data-t="${i}" aria-pressed="${i===ti}"><span aria-hidden="true">${ic}</span>${nm}</button>`).join("");
   $("vWords").innerHTML=idx.map(([x,i])=>`<button data-v="${i}" class="${i===vPos?"on":vDone.includes(i)?"done":""}" aria-pressed="${i===vPos}">${esc(x[0])}</button>`).join("");
   $("vWhere").textContent=T[3];
-  $("vCount").textContent=`${T[2]} · palavra ${Math.max(1,idx.findIndex(([,i])=>i===vPos)+1)} de ${idx.length} · ${LVN[VERSO[vPos][4]]}`;$("vWord").textContent=w;
+  $("vCount").textContent=`${T[2]} · palavra ${Math.max(1,idx.findIndex(([,i])=>i===vPos)+1)} de ${idx.length}`;$("vWord").textContent=w;
   $("vList").innerHTML=vShown?refs.map(([r,t])=>`<li><b>${esc(r)}</b>“${esc(t)}”</li>`).join(""):"";
   $("vMean").textContent=vShown?mean:"";$("vShow").disabled=vShown;$("vClock").textContent=clockText(vT0,vStopAt);publish();
 }
@@ -693,7 +698,7 @@ $("full3").onclick=fs;$("vClock").onclick=()=>$("vStart").click();
 /* mímica */
 let mCat=-1,mW=-1,mSeen=false,mOk=false,mT0=0,mStopAt=0,mTimer=0,mUsed=load("mimica-usados",{}),mCur=load("mimica-atual",{});
 /* tocar no tipo só mostra a palavra atual daquele tipo; palavra nova só em “Outra palavra” */
-let mLv=load("nivel","");
+let mLv="";
 const mOkLv=(c,i)=>!mLv||MIM[c][6][i]===mLv,mPool=c=>{const a=MIM[c][3].map((_,i)=>i).filter(i=>mOkLv(c,i));return a.length?a:MIM[c][3].map((_,i)=>i)};
 function mPick(c){const k=MIM[c][0],w=mCur[k];
   if(c===mCat&&mW>=0&&mOkLv(c,mW)){renderMim();return}
@@ -707,10 +712,10 @@ function renderMim(){
   $("mCats").innerHTML=MIM.map(([k,ic,nm],i)=>`<button class="cat${i===mCat?" on":""}" data-c="${i}" aria-pressed="${i===mCat}"><span aria-hidden="true">${ic}</span>${nm}</button>`).join("");
   const has=mCat>=0;$("mWord").hidden=!has;
   $("mLv").innerHTML=lvBar(mLv);
-  $("mCatName").textContent=has?`${MIM[mCat][2]} · ${MIM[mCat][1]} · ${LVN[MIM[mCat][6][mW]]}`:"Escolha pessoa, história ou objeto";
+  $("mCatName").textContent=has?`${MIM[mCat][2]} · ${MIM[mCat][1]}`:"Escolha pessoa, história ou objeto";
   if(has){const show=mSeen||mOk;$("mWord").className="secret"+(show?"":" cov");$("mWord").innerHTML=show?`${esc(MIM[mCat][3][mW])}<small class="rf" style="display:block;font:700 16px 'Nunito Sans',sans-serif;color:#cfe3e1;margin-top:6px">${esc(MIM[mCat][4][mW])}</small><small style="display:block;font:italic 600 17px/1.35 'Nunito Sans',sans-serif;color:#fff;margin-top:8px">${esc(MIM[mCat][5][mW]||"")}</small>`:"Toque aqui para ver a palavra (só quem vai imitar)"}
   const pl=has?mPool(mCat):[],ua=has?(mUsed[MIM[mCat][0]]||[]):[],u=pl.filter(i=>ua.includes(i)).length;
-  $("mCount").textContent=has?`${u} de ${pl.length} usadas`+(mLv?` · ${LVN[mLv]}`:""):"";
+  $("mCount").textContent=has?`${u} de ${pl.length} usadas`:"";
   $("mStart").disabled=!has||mOk;$("mOk").disabled=!has||mOk;$("mNext").disabled=!has;
   $("mClock").textContent=clockText(mT0,mStopAt);publish();
 }
@@ -732,7 +737,7 @@ $("full4").onclick=fs;$("mClock").onclick=()=>{if(mCat>=0&&!mOk)$("mStart").clic
 let qG=null,qOrd=[],qPos=0,qSt=0,qRv=false,qSeen=false,qPerm=null,qSel=[],qWrong=[],qWin=false,qErr=0;
 const qClues=(cl,st,rv)=>cl.map((h,i)=>`<li class="lv${i}${i<=st||rv?"":" hide"}"><span class="lvb">${NIV[i]}</span><span class="tx">${i<=st||rv?esc(h):"escondida"}</span><span class="pts">${NPTS[i]} pt${NPTS[i]>1?"s":""}</span></li>`).join("");
 const qShuf=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function qPool(g){const Q=QZ[g],L=Q.lv?load("nivel",""):"";const a=Q.items.map((_,i)=>i).filter(i=>!L||lvlOf(Q.items[i])===L);return a.length?a:Q.items.map((_,i)=>i)}
+function qPool(g){const Q=QZ[g],L=Q.lv?"":"";const a=Q.items.map((_,i)=>i).filter(i=>!L||lvlOf(Q.items[i])===L);return a.length?a:Q.items.map((_,i)=>i)}
 const qMix=a=>qShuf(a.length).map(k=>a[k]);
 function qStart(g){qG=g;const sv=load("qz-"+g,null),pool=qPool(g),N=pool.length;
   if(sv&&Array.isArray(sv.ord)&&sv.ord.length===N&&sv.ord.every(i=>pool.includes(i))){qOrd=sv.ord;qPos=Math.min(sv.pos|0,N-1)}else{qOrd=qMix(pool);qPos=0}qItem()}
@@ -740,8 +745,8 @@ function qItem(){qSt=0;qRv=false;qSeen=false;qSel=[];qWrong=[];qWin=false;qErr=0
   if(LIN(qG)){const n=it[1].length;do{qPerm=qShuf(n)}while(n>1&&qPerm.every((v,i)=>v===i))}else qPerm=null;
   save("qz-"+qG,{ord:qOrd,pos:qPos})}
 function renderQuiz(){const Q=QZ[qG],it=Q.items[qOrd[qPos]],N=qOrd.length,stp=qSteps(qG,it);
-  $("qTitle").textContent=Q.t;$("qCount").textContent=`${qPos+1} de ${N}`+(lvlOf(it)&&Q.lv?` · ${LVN[lvlOf(it)]}`:"");
-  const LV=Q.lv?load("nivel",""):"";$("qLv").hidden=!Q.lv;if(Q.lv)$("qLv").innerHTML=lvBar(LV);$("qNote").textContent=Q.note;
+  $("qTitle").textContent=Q.t;$("qCount").textContent=`${qPos+1} de ${N}`;
+  const LV=Q.lv?"":"";$("qLv").hidden=!Q.lv;if(Q.lv)$("qLv").innerHTML=lvBar(LV);$("qNote").textContent=Q.note;
   let st="",li="",sec="";
   if(qG==="parabolas"||qG==="que-lugar"){st=qRv?`<div class="small">${esc(it[2])}</div><div class="ans">${esc(it[0])}</div><div class="small">${esc(it[1])}</div>`:`<div class="small">${qTxt(it)}</div><div class="q">?</div>`;li=qClues(it[3],qSt,qRv);sec=it[0]}
   else if(qG==="quem-disse"){st=qRv?`<div class="ans">${esc(it[1])}</div><div class="small">${esc(it[2])}</div>`:`<div class="q">?</div>`;li=qClues([it[0],...it[3]],qSt,qRv);sec=it[1]}
@@ -895,7 +900,7 @@ let view="home";
 function route(){
   const h=location.hash.slice(1);
   $("home").hidden=$("game").hidden=$("who").hidden=$("verse").hidden=$("mim").hidden=$("quiz").hidden=true;vStop();mStop();
-  {const NL=load("nivel","");if(NL!==wLv){wLv=NL;order=[]}vLv=NL;mLv=NL;$("homeLv").innerHTML=lvBar(NL)}
+  {const NL="";if(NL!==wLv){wLv=NL;order=[]}vLv=NL;mLv=NL}
   let sec="home";
   if(LISTS[h]){view="list";sec="game";cur=h;hint=load(h+"-dica",-1);hl=load(h+"-dical",0);hOpen=hint>=0;if(h==="discipulos"&&!load("disc-ordem2",false)){save("discipulos",[]);save("disc-ordem2",true)}used=load(h,[]);hidden=load(h+"-hide",false);mix=load(h+"-mix",false);perm=load(h+"-perm",null);if(mix&&(!perm||perm.length!==total())){perm=newPerm(total());save(h+"-perm",perm)}}
   else if(h==="quem-sou-eu"){view="who";sec="who";if(!order.length)shuffle();shown=1;revealed=false}
@@ -1044,7 +1049,7 @@ function renderTV(){
       :`<p class="tvwait">Os nomes falados vão aparecer aqui</p>`)}
     tvPrev[key]=[...u];
   }else if(s.view==="who"&&s.who){
-    const [name,ref,hints]=WHO[s.who.i],w=s.who,pw=tvPrev.who;title="Dinâmica 5 · Quem sou eu?";count=`Personagem ${w.pos+1} de ${w.n||WHO.length} · ${LVN[WHO[s.who.i][3]]}`;
+    const [name,ref,hints]=WHO[s.who.i],w=s.who,pw=tvPrev.who;title="Dinâmica 5 · Quem sou eu?";count=`Personagem ${w.pos+1} de ${w.n||WHO.length}`;
     const n=w.revealed?hints.length:Math.min(w.shown,hints.length),last=n-1,hid=`who:${w.i}:${last}`,aid=`whoans:${w.i}`;
     if(pw&&!w.revealed&&(pw.i!==w.i||pw.shown<w.shown)&&last>=0){spotNext={id:hid,text:hints[last],tag:`Dica ${last+1} · ${NIV[last]}`,lv:"lv"+last,cls:"hint",ms:2600};flying.add(hid)}
     if(pw&&w.revealed&&!(pw.i===w.i&&pw.revealed)){spotNext={id:aid,text:name,ref,cls:"sans",ms:2400};flying.add(aid)}
@@ -1063,7 +1068,7 @@ function renderTV(){
         `<div class="tvclock" id="tvClock">${tvClk(m)}</div></div>`}
     tvPrev.mim={c:m.c,w:m.w,ok:m.ok};
   }else if(s.view==="quiz"&&s.qz){
-    const z=s.qz,Q=QZ[z.g],it=Q.items[z.i],pz=tvPrev.qz,same=pz&&pz.g===z.g&&pz.i===z.i;title=`Dinâmica ${Q.n} · ${Q.t}`;count=`${z.pos+1} de ${z.n||Q.items.length}`+(Q.lv&&lvlOf(it)?` · ${LVN[lvlOf(it)]}`:"");
+    const z=s.qz,Q=QZ[z.g],it=Q.items[z.i],pz=tvPrev.qz,same=pz&&pz.g===z.g&&pz.i===z.i;title=`Dinâmica ${Q.n} · ${Q.t}`;count=`${z.pos+1} de ${z.n||Q.items.length}`;
     const aid=`qz:${z.g}:${z.i}`,newRv=pz&&z.rv&&!(same&&pz.rv),hold=x=>flying.has(x)?" hold":"";
     const head=`<div class="tvcat"><span aria-hidden="true">${Q.ic}</span>${esc(Q.t)}</div>`;
     if(z.g==="parabolas"||z.g==="que-lugar"){const cl=it[3],n=Math.min(z.st,3),hid=`qzc:${z.g}:${z.i}:${n}`,lt=i=>`<span class="lvt lv${i}">${NIV[i]}</span>`;
