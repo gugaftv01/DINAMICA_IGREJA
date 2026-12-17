@@ -1,0 +1,58 @@
+rules_version = '2';
+// Regras do Firestore do projeto dinamica-igreja.
+// Cole este arquivo inteiro em Firebase Console > Firestore Database > Regras e publique.
+// Só entra quem usa a própria conta Google (e-mail verificado) e tem um documento
+// em admins/{e-mail}, criado à mão no console. Nenhum e-mail fica no repositório.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdm() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email));
+    }
+
+    // placar: o operador e o telão (?telao) só leem depois de entrar com o Google,
+    // então a leitura também é só para ADM.
+    match /placar/{doc} {
+      allow read: if isAdm();
+      allow create, update: if isAdm()
+        && doc == 'atual'
+        && request.resource.data.keys().hasOnly(['jogadores', 'atualizado'])
+        && request.resource.data.keys().hasAll(['jogadores', 'atualizado'])
+        && request.resource.data.jogadores is list
+        && request.resource.data.jogadores.size() <= 300
+        && request.resource.data.atualizado is int;
+      allow delete: if false;
+    }
+
+    // estado do telão (o que aparece no monitor 2)
+    match /telao/{doc} {
+      allow read: if isAdm();
+      allow create, update: if isAdm()
+        && doc == 'atual'
+        && request.resource.data.keys().hasOnly(['estado', 'atualizado'])
+        && request.resource.data.keys().hasAll(['estado', 'atualizado'])
+        && request.resource.data.estado is string
+        && request.resource.data.estado.size() < 100000
+        && request.resource.data.atualizado is int;
+      allow delete: if false;
+    }
+
+    // lista de ADM: o documento admins/{e-mail} é criado no console.
+    // Cada pessoa só lê o próprio (a página usa isso para liberar a entrada).
+    match /admins/{email} {
+      allow read: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == email;
+      allow write: if false;
+    }
+
+    // todo o resto fica fechado
+    match /{caminho=**} {
+      allow read, write: if false;
+    }
+  }
+}

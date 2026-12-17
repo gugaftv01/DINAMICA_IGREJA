@@ -470,6 +470,7 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
     <h1 class="brand" id="gateT">DINÂMICA<small>IGREJA</small></h1>
     <p id="gateMsg">Carregando…</p>
     <button class="big gold" id="gateIn" hidden>Entrar com Google</button>
+    <button class="big gold" id="gateRetry" hidden>Tentar de novo</button>
     <button class="big" id="gateOut" hidden>Trocar de conta</button>
     <button class="big" id="gateLocal" hidden>Usar só neste aparelho</button>
   </div>
@@ -836,31 +837,52 @@ $("pZero").onclick=()=>{const b=$("pZero");if(!zeroT){b.textContent="Toque de no
 renderPlayers();
 
 /* placar no banco (Firebase Firestore, projeto dinamica-igreja) */
-/* acesso: só entra quem tem conta Google autorizada nas regras do Firebase.
-   O login fica salvo no navegador: a janela do telão aberta pelo botão entra direto. */
+/* acesso: só entra quem entra com a própria conta Google e tem um documento em admins/{e-mail} no Firestore
+   (a lista fica no Firebase Console, fora do repositório; quem garante são as regras em firestore.rules).
+   Se não der para conferir (erro, sem internet, 404), NÃO libera.
+   O módulo de login só é baixado ao tocar em "Entrar com Google" ou se alguém já entrou neste aparelho;
+   assim a janela do telão aberta pelo botão entra direto. */
 const FB_CFG={apiKey:"AIzaSyAnaFkM7z1zUAaBirRyHxCOZlUe22QAbYs",authDomain:"dinamica-igreja.firebaseapp.com",projectId:"dinamica-igreja",appId:"1:699032908282:web:e7f3d97d929fd1a9813443"};
 const FBV=`https://www.gstatic.com/firebasejs/10.12.2/`;
-let fbApp=null,fbAuth=null,authMod=null,me=null,authorized=false,onAuthorized=[];
+const LKEY="din-login";
+let fbApp=null,fbAuth=null,authMod=null,me=null,authorized=false,localOnly=false,onAuthorized=[],authP=null;
 async function fbInit(){if(fbApp)return fbApp;const {initializeApp}=await import(FBV+"firebase-app.js");fbApp=initializeApp(FB_CFG);return fbApp}
 async function token(){try{return me?await me.getIdToken():null}catch(e){return null}}
-async function aFetch(url,opt={}){const t=await token();const h={...(opt.headers||{})};if(t)h.authorization="Bearer "+t;return fetch(url,{...opt,headers:h})}
-function gate(msg,btns={}){$("gate").hidden=false;$("gateMsg").textContent=msg;$("gateIn").hidden=!btns.in;$("gateOut").hidden=!btns.out;$("gateLocal").hidden=!btns.local}
+async function aFetch(url,opt={}){const t=await token();if(!t)throw new Error("sem login");const h={...(opt.headers||{})};h.authorization="Bearer "+t;return fetch(url,{...opt,headers:h})}
+function gate(msg,btns={}){$("gate").hidden=false;$("gateMsg").textContent=msg;$("gateIn").hidden=!btns.in;$("gateRetry").hidden=!btns.retry;$("gateOut").hidden=!btns.out;$("gateLocal").hidden=!btns.local}
 function letIn(){if(authorized)return;authorized=true;$("gate").hidden=true;showAcct();onAuthorized.splice(0).forEach(f=>f())}
 function showAcct(){const a=$("acct");if(!a)return;a.hidden=!me;if(me)a.innerHTML=`Conectado como ${esc(me.email||"")}<button type="button" id="acctOut">Sair</button>`}
-async function checkAccess(){gate("Verificando acesso…");
-  try{const r=await aFetch(FB_URL,{cache:"no-store"});
-    if(r.ok||r.status===404){letIn();return}
-    if(r.status===401||r.status===403){gate(`A conta ${me.email} não tem permissão para usar o site.`,{out:1});return}
-    letIn()}catch(e){letIn()}}
-async function startAuth(){
-  gate("Carregando…");
-  try{await fbInit();authMod=await import(FBV+"firebase-auth.js");fbAuth=authMod.getAuth(fbApp);
-    authMod.onAuthStateChanged(fbAuth,u=>{me=u;if(u)checkAccess();else{authorized&&location.reload();gate(TV?"Para abrir o telão, entre com a conta Google do administrador.":"Entre com a conta Google do administrador para usar o site.",{in:1})}});
-  }catch(e){gate("Sem internet: não dá para entrar com Google agora. Você pode usar só neste aparelho (o placar online e o telão em outro aparelho não funcionam).",{local:1})}
-}
-$("gateIn").onclick=async()=>{try{await authMod.signInWithPopup(fbAuth,new authMod.GoogleAuthProvider())}catch(e){if(e&&e.code!=="auth/popup-closed-by-user"&&e.code!=="auth/cancelled-popup-request")gate("Não deu para entrar ("+(e.code||"erro")+"). Tente de novo.",{in:1})}};
+const admUrl=e=>`https://firestore.googleapis.com/v1/projects/${FB_CFG.projectId}/databases/(default)/documents/admins/${encodeURIComponent(e)}?key=${FB_CFG.apiKey}`;
+const ehGoogle=u=>!!(u&&u.email&&u.emailVerified&&(u.providerData||[]).some(p=>p.providerId==="google.com"));
+const semPermissao=u=>gate(`A conta ${(u&&u.email)||""} não tem permissão para usar o site.`,{out:1});
+async function checkAccess(){gate("Verificando acesso…");const u=me;
+  if(!ehGoogle(u)){semPermissao(u);return}
+  try{const r=await aFetch(admUrl(u.email),{cache:"no-store"});if(me!==u)return;
+    if(r.ok){letIn();return}
+    if(r.status===401||r.status===403||r.status===404){semPermissao(u);return}
+    gate("Não deu para conferir o acesso agora. Tente de novo.",{retry:1,out:1})}
+  catch(e){if(me===u)gate("Não deu para conferir o acesso (sem internet?). Tente de novo.",{retry:1,out:1})}}
+const pedeEntrar=()=>gate(TV?"Para abrir o telão, entre com a sua conta Google de administrador.":"Entre com a sua conta Google de administrador para usar o site.",{in:1});
+const semNet=()=>gate("Sem internet: não dá para entrar com Google agora. Você pode tentar de novo ou usar só neste aparelho (o placar online e o telão em outro aparelho não funcionam).",{in:1,local:1});
+function loadAuth(){return authP||(authP=(async()=>{await fbInit();authMod=await import(FBV+"firebase-auth.js");fbAuth=authMod.getAuth(fbApp);
+    authMod.onAuthStateChanged(fbAuth,u=>{me=u;try{u?localStorage.setItem(LKEY,"1"):localStorage.removeItem(LKEY)}catch(e){}
+      if(u)checkAccess();else{if(authorized&&!localOnly){location.reload();return}pedeEntrar()}});
+    authMod.getRedirectResult(fbAuth).catch(()=>{})})().catch(e=>{authP=null;throw e}))}
+function startAuth(){let ja=false;try{ja=!!localStorage.getItem(LKEY)}catch(e){}
+  if(ja){gate("Carregando…");loadAuth().catch(semNet)}else pedeEntrar()}
+["pointerdown","focus"].forEach(t=>$("gateIn").addEventListener(t,()=>{loadAuth().catch(()=>{})},{once:true}));
+$("gateIn").onclick=async()=>{const b=$("gateIn");b.disabled=true;
+  try{await loadAuth()}catch(e){b.disabled=false;semNet();return}
+  const pr=new authMod.GoogleAuthProvider();pr.setCustomParameters({prompt:"select_account"});
+  try{await authMod.signInWithPopup(fbAuth,pr)}
+  catch(e){const c=(e&&e.code)||"";
+    if(c==="auth/popup-blocked"||c==="auth/operation-not-supported-in-this-environment"){try{localStorage.setItem(LKEY,"1")}catch(_){}try{await authMod.signInWithRedirect(fbAuth,pr)}catch(_){gate("Não deu para entrar agora. Tente de novo.",{in:1})}}
+    else if(c!=="auth/popup-closed-by-user"&&c!=="auth/cancelled-popup-request")gate("Não deu para entrar ("+(c||"erro")+"). Tente de novo.",{in:1})}
+  finally{b.disabled=false}};
+$("gateRetry").onclick=()=>{if(me)checkAccess();else pedeEntrar()};
 $("gateOut").onclick=()=>{authMod&&authMod.signOut(fbAuth)};
-$("gateLocal").onclick=()=>{authorized=true;$("gate").hidden=true};
+/* sem internet: usa as dinâmicas só neste aparelho, sem banco (nada é gravado no placar online nem no telão de outro aparelho) */
+$("gateLocal").onclick=()=>{localOnly=true;authorized=true;$("gate").hidden=true};
 document.addEventListener("click",e=>{if(e.target.closest("#acctOut"))authMod&&authMod.signOut(fbAuth)});
 const FB_URL="https://firestore.googleapis.com/v1/projects/dinamica-igreja/databases/(default)/documents/placar/atual?key=AIzaSyAnaFkM7z1zUAaBirRyHxCOZlUe22QAbYs";
 let pending=0,pushQ=Promise.resolve(),seeded=false,cloudOk=null;
