@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Dinâmica Igreja</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
@@ -902,11 +904,11 @@ function route(){
   $("home").hidden=$("game").hidden=$("who").hidden=$("verse").hidden=$("mim").hidden=$("quiz").hidden=true;vStop();mStop();
   {const NL="";if(NL!==wLv){wLv=NL;order=[]}vLv=NL;mLv=NL}
   let sec="home";
-  if(LISTS[h]){view="list";sec="game";cur=h;hint=load(h+"-dica",-1);hl=load(h+"-dical",0);hOpen=hint>=0;if(h==="discipulos"&&!load("disc-ordem2",false)){save("discipulos",[]);save("disc-ordem2",true)}used=load(h,[]);hidden=load(h+"-hide",false);mix=load(h+"-mix",false);perm=load(h+"-perm",null);if(mix&&(!perm||perm.length!==total())){perm=newPerm(total());save(h+"-perm",perm)}}
+  if(Object.hasOwn(LISTS,h)){view="list";sec="game";cur=h;hint=load(h+"-dica",-1);hl=load(h+"-dical",0);hOpen=hint>=0;if(h==="discipulos"&&!load("disc-ordem2",false)){save("discipulos",[]);save("disc-ordem2",true)}used=load(h,[]);hidden=load(h+"-hide",false);mix=load(h+"-mix",false);perm=load(h+"-perm",null);if(mix&&(!perm||perm.length!==total())){perm=newPerm(total());save(h+"-perm",perm)}}
   else if(h==="quem-sou-eu"){view="who";sec="who";if(!order.length)shuffle();shown=1;revealed=false}
   else if(h==="ache-o-verso"){view="verse";sec="verse";vShown=false;vT0=0;vStopAt=0;{const ix=vIdx(VERSO[vPos][3]);if(!ix.includes(vPos))vPos=ix[0]}}
   else if(h==="mimica"){view="mim";sec="mim";mCat=-1;mW=-1;mOk=false;mSeen=false;mT0=0;mStopAt=0}
-  else if(QZ[h]){view="quiz";sec="quiz";qStart(h)}
+  else if(Object.hasOwn(QZ,h)){view="quiz";sec="quiz";qStart(h)}
   else view="home";
   $(sec).hidden=false;
   const slot=document.querySelector(`#${sec} .slot`);if(slot)slot.appendChild($("score"));
@@ -935,7 +937,7 @@ const int=(v,max)=>{v=Number(v);return Number.isInteger(v)&&v>=0&&(max==null||v<
 const num=v=>Number.isFinite(Number(v))?Number(v):0;
 function clean(st){if(!st||typeof st!=="object")return null;
   const pl=a=>(Array.isArray(a)?a:[]).slice(0,100).map(p=>({name:String((p&&p.name)||"").slice(0,40),pts:Math.max(0,num(p&&p.pts)|0),team:String((p&&p.team)||"").slice(0,30)}));
-  const L=LISTS[st.cur]?st.cur:null,N=L?LISTS[L].groups.reduce((a,g)=>a+g.items.length,0):0;
+  const L=typeof st.cur==="string"&&Object.hasOwn(LISTS,st.cur)?st.cur:null,N=L?LISTS[L].groups.reduce((a,g)=>a+g.items.length,0):0;
   const w=st.who&&typeof st.who==="object"?st.who:null,m=st.mim&&typeof st.mim==="object"?st.mim:{},v=st.verse&&typeof st.verse==="object"?st.verse:{};
   const mc=int(m.c,MIM.length);
   return {view:["home","list","who","verse","mim","quiz"].includes(st.view)?st.view:"home",cur:L,
@@ -1030,7 +1032,7 @@ function renderTV(){
   let title="",count="",body="";
   if(s.tvOn===false){
     body=`<div class="tvhome tvoff">${document.querySelector(".logo").outerHTML}<h1 class="brand">DINÂMICA<small>IGREJA</small></h1></div>`;
-  }else if(s.view==="list"&&LISTS[s.cur]){
+  }else if(s.view==="list"&&s.cur&&Object.hasOwn(LISTS,s.cur)){
     const L=LISTS[s.cur],[c,f,th]=L.tv,u=new Set(s.used||[]),key=s.cur,old=new Set(tvPrev[key]||[]);let i=0;
     title=`Dinâmica ${L.n} · ${L.title}`;const tot=L.groups.reduce((a,g)=>a+g.items.length,0);count=`${u.size} falados · ${tot-u.size} disponíveis`;
     const all=L.groups.flatMap(g=>g.items),said=(s.used||[]).filter(k=>all[k]!=null),n=said.length;
