@@ -128,3 +128,9 @@ A página inteira é o arquivo `index.html`: HTML, CSS e JS num arquivo só, sem
 - **Confete e pódio (12/12):** botão 🎉 ao lado do líder (equipes e membros) → `cf={n:Date.now(),name,k}` → `confetti()` (canvas) no celular e no telão, com o nome em destaque. Botões "🏆 Pódio das equipes/membros" (a partir de 2) → `pod={k,on}`: tela `#podPh` no celular e pódio no telão (`podHTML`, 3º→2º→1º subindo, confete automático); 4º em diante em lista.
 
 - **Vídeo explicativo (12/12):** `prototipo-redesign/video-quem-sou-eu.mp4` (fora do git), 40 s vertical, sem áudio. Narração gerada na ElevenLabs (voz Gabriel, flow 2N5zVkT7fRWiQDJdnkTn), não baixada porque o host elevenlabsusercontent.com está bloqueado. A animação já segue o tempo da narração: basta juntar o áudio a partir do 0 s.
+
+## Atualização 19/12/2026
+- **Edição de Natal** no início (grupo próprio, antes do nível fácil): 22 Quem disse isso? (`natal-quem-disse`, usa o modo `ASK`), 23 Mímica do presépio (`#mimica-natal`, categoria `presepio` em `MIM`, só ela aparece; a Mímica normal continua com 3 categorias), 24 Linha do tempo do nascimento (`natal-linha`, usa `LIN`). Textos da ARA.
+- **Visual:** cartões do menu com desenhos coloridos (`DIL`/`DIC`), nome na cor do nível, nível difícil roxo (#7b2cbf); botões da barra com ícones desenhados (máscara SVG). No celular cada botão mostra ícone + palavra (`data-short`).
+- **Offline:** `sw.js` guarda a página, as fontes e o SDK do Firebase no primeiro acesso; depois o site abre sem internet no mesmo navegador. Aparece o aviso “Site já carregado. Modo offline ativado.” (`#offBar`, não aparece no telão). Placar online e login só sincronizam com internet. Sem internet, a tela de entrada sempre oferece “Usar só neste aparelho”. Ao mudar `sw.js`, troque o nome do `CACHE`.
+- `manifest.webmanifest` e `icon.svg` permitem instalar como app.

@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dinâmica Igreja</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e3b43">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -91,6 +94,7 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
 .big:disabled{opacity:.4;cursor:default}
 .note{color:var(--soft);font-size:14px;text-align:center;margin-top:18px}
 .projrow{max-width:1100px;margin:0 auto 22px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.projrow{justify-content:center}
 .projrow span{flex:1 1 260px;color:var(--soft);font-size:15px}
 .btn.proj{border-color:var(--gold);color:var(--gold)}
 .cloud{margin:-4px 0 12px;font-size:14px;font-weight:700;color:var(--soft)}.cloud::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#9aa;margin-right:8px}
@@ -222,8 +226,27 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
 #qLv,#wLv,#vLv,#mLv{display:none!important}
 .mlv{grid-column:1/-1;margin:18px 0 0;padding:12px 18px;border-radius:14px;color:#fff}.mlv:first-child{margin-top:0}
 .mlv h2{margin:0;font:800 24px Cinzel,serif}.mlv p{margin:2px 0 0;font-size:15px;opacity:.9}
-.mlv-f{background:#1f9d55}.mlv-m{background:#e07a12}.mlv-d{background:#d7263d}
-.card.lvc-f{border-left:8px solid #1f9d55}.card.lvc-m{border-left:8px solid #e07a12}.card.lvc-d{border-left:8px solid #d7263d}
+.mlv-f{background:#1f9d55}.mlv-m{background:#e07a12}.mlv-d{background:#7b2cbf}.mlv-n{background:linear-gradient(120deg,#b3202f,#1f7a3d)}
+.card.lvc-n{--lc:#b3202f;--lt:light-dark(#b3202f,#ff8b98)}.card.lvc-n .cn{color:light-dark(#b3202f,#ff8b98)}
+.card.lvc-f{--lc:#1f9d55;--lt:light-dark(#15803d,#4ade80)}.card.lvc-m{--lc:#e07a12;--lt:light-dark(#c2410c,#fb923c)}.card.lvc-d{--lc:#7b2cbf;--lt:light-dark(#6d28d9,#c4b5fd)}
+.menu .card{position:relative;gap:18px;padding:18px 48px 18px 18px;border-width:1px;border-radius:16px;min-height:104px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 18px light-dark(rgba(13,42,48,.06),rgba(0,0,0,.25));transition:transform .15s,border-color .15s,box-shadow .15s}
+.menu .card:hover{border-color:var(--lc,var(--deep2));transform:translateY(-3px);box-shadow:0 10px 26px light-dark(rgba(13,42,48,.12),rgba(0,0,0,.4))}
+.menu .card::after{content:"";position:absolute;right:20px;top:50%;width:10px;height:10px;border-top:2px solid var(--soft);border-right:2px solid var(--soft);transform:translateY(-50%) rotate(45deg);opacity:.6;transition:right .15s,opacity .15s,border-color .15s}
+.menu .card:hover::after{right:16px;opacity:1;border-color:var(--lt,var(--soft))}
+.menu .card .num{width:52px;height:52px;border-radius:14px;background:light-dark(rgba(13,42,48,.04),rgba(255,255,255,.04));color:var(--soft);border:1px solid var(--line);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;opacity:.85;transition:color .15s,border-color .15s}
+.menu .card .num{display:grid;place-items:center}
+ .menu .card .num svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+ .menu .card .num{--ic:var(--lc,var(--deep));color:#fff;opacity:1;border:0;background:linear-gradient(150deg,color-mix(in srgb,var(--ic) 72%,#fff) 0%,var(--ic) 48%,color-mix(in srgb,var(--ic) 70%,#000) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.22),0 6px 14px color-mix(in srgb,var(--ic) 38%,transparent);transition:transform .15s,box-shadow .15s}
+ .menu .card .num svg{stroke-width:1.8;filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.35))}
+ .menu .card .num.ill,.menu .card:hover .num.ill{background:none;box-shadow:none;overflow:hidden;border:1px solid var(--line)}
+ .menu .card .num.ill svg{width:100%;height:100%;stroke:none;filter:none}
+ .menu .card:hover .num.ill{transform:translateY(-2px)}
+ .menu .card:hover .num{color:#fff;transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(0,0,0,.22),0 10px 20px color-mix(in srgb,var(--ic) 50%,transparent)}
+.menu .card b{font-size:19px;line-height:1.25;margin-bottom:4px}
+.menu .card .dn{color:var(--soft);font-weight:700;font-size:15px}
+.menu .card .d{line-height:1.45}
+.mlv{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:14px 20px;border-radius:16px;margin-top:26px;box-shadow:0 6px 18px rgba(0,0,0,.15)}.mlv p{margin:0}
+.card.lvc-f .cn{color:light-dark(#15803d,#4ade80)}.card.lvc-m .cn{color:light-dark(#c2410c,#fb923c)}.card.lvc-d .cn{color:light-dark(#6d28d9,#c4b5fd)}
 .lvhome{max-width:1100px;margin:0 auto 22px;text-align:center;padding:16px;border:2px solid var(--line);border-radius:18px;background:var(--tile)}
 .lvhome h2{font:800 22px Cinzel,serif;margin:0 0 12px}.lvhome .lvbar{margin:0}.lvhome .hnums button{min-width:120px;font-size:20px;min-height:60px}.lvhome .note{margin:10px 0 0}
 .cat.on{background:var(--gold);border-color:var(--gold);color:#0d2a30}
@@ -259,7 +282,36 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
 #gate p{font-size:18px;line-height:1.4;margin:0}
 #gate .big{width:100%}
 #acct button{background:none;border:0;color:var(--red);font-weight:800;text-decoration:underline;padding:0 4px}
+@media(min-width:601px){.bar .btn[data-ic]:not([id^=back])::before{content:attr(data-ic);margin-right:7px;font-size:1.05em}
+.bar{padding:14px max(4vw,16px);gap:12px 8px;box-shadow:0 8px 24px rgba(0,0,0,.22);border-bottom:1px solid rgba(255,255,255,.1)}
+.bar h2{flex:1 1 calc(100% - 380px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
+.bar .count{order:2;padding:5px 14px;border-radius:999px;background:rgba(242,193,78,.14);border:1px solid rgba(242,193,78,.35);font-size:15px}
+.bar .btn:not([id^=back]){order:3}
+.bar .btn{min-height:40px;padding:6px 14px;font-size:15px;border-width:1px;border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.06);border-radius:10px;transition:background .15s,border-color .15s}
+.bar .btn:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.5)}
+.bar .btn.proj{margin-left:auto;border-color:var(--gold)}
+.bar .btn.on,.bar .btn#hintBtn[aria-expanded=true]{background:var(--gold);color:#0d2a30;border-color:var(--gold)}
+.bar .btn.tvt-btn[aria-pressed=false]{background:#d7263d;border-color:#d7263d}
+.tile{transition:background .2s,transform .1s,border-color .15s,box-shadow .15s}
+.tile:not(.used):hover{border-color:var(--deep2);box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.grp{letter-spacing:.04em;padding-bottom:6px;border-bottom:1px solid var(--line)}}
 @media(max-width:600px){.bar{padding:6px 8px;gap:5px}.bar .btn{min-height:34px;min-width:34px;padding:2px 6px;font-size:0;border-radius:10px}.bar .btn[data-ic]::before{content:attr(data-ic);font-size:15px}.bar h2{font-size:16px;flex:1 1 calc(100% - 60px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar .btn:not([id^=back]){order:3}.count{font-size:12px;order:2;flex:1 1 auto}}
+.bar [id^=back]{--icc:#9fd3e0}.bar #hintBtn{--icc:#f7d046}.bar #undo{--icc:#5fb2f0}.bar #reset{--icc:#f59a5b}.bar [data-proj]{--icc:#4fd1c5}.bar [data-tvtoggle]{--icc:#6fd68f}.bar [data-tvtoggle][aria-pressed=false]{--icc:#fff}.bar [id^=full]{--icc:#c3a1ff}.bar .btn.on,.bar #hintBtn[aria-expanded=true]{--icc:currentColor}
+.bar [id^=back]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M12 19l-7-7 7-7'/%3E%3C/svg%3E")}
+.bar #hintBtn{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h6M10 22h4M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14'/%3E%3C/svg%3E")}
+.bar #undo{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14 4 9l5-5'/%3E%3Cpath d='M4 9h10.5a5.5 5.5 0 0 1 0 11H11'/%3E%3C/svg%3E")}
+.bar #reset{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E")}
+.bar [data-proj]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='3' width='20' height='14' rx='2'/%3E%3Cpath d='M8 21h8M12 17v4'/%3E%3C/svg%3E")}
+.bar [data-tvtoggle]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
+.bar [data-tvtoggle][aria-pressed=false]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.88 9.88a3 3 0 1 0 4.24 4.24M10.73 5.08A10.4 10.4 0 0 1 12 5c7 0 10 7 10 7a13 13 0 0 1-1.67 2.68M6.61 6.61A13.5 13.5 0 0 0 2 12s3 7 10 7a9.7 9.7 0 0 0 5.39-1.61M2 2l20 20'/%3E%3C/svg%3E")}
+.bar [id^=full]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3'/%3E%3C/svg%3E")}
+@media(min-width:601px){.bar .btn[data-ic]:not([id^=back])::before{content:"";display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:8px;background:var(--icc,currentColor);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}}
+@media(max-width:600px){.bar .btn[data-ic]::before{content:"";display:inline-block;width:18px;height:18px;vertical-align:middle;background:var(--icc,currentColor);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}}
+/* celular: cada botão da barra mostra o desenho e uma palavra, para ninguém errar o toque */
+@media(max-width:600px){.bar .btn[data-short]{min-height:40px;padding:4px 10px;display:inline-flex;align-items:center;gap:6px}.bar .btn[data-short]::after{content:attr(data-short);font-size:13px;font-weight:800;white-space:nowrap;line-height:1}}
+/* aviso de modo offline */
+#offBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;max-width:min(560px,94vw);background:#fff4d6;color:#5a4300;border:2px solid #f2c14e;border-radius:14px;padding:10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:15px;font-weight:800;text-align:center;line-height:1.35}
+#offBar small{display:block;font-weight:700;font-size:13px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (orientation:portrait){
   #tv{--u:min(2.4vw,1.25vh)}
@@ -302,23 +354,23 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
   </header>
   <div class="band">
     <div class="projrow"><button class="big gold" data-proj>Projetar no monitor 2</button>
-      <span>Abre uma segunda janela para o telão. Arraste para o monitor 2 e clique nela para tela cheia. Tudo o que você marcar aqui aparece lá.<br>Telão em <b>outro aparelho</b>? Abra nele: <b id="tvLink"></b></span></div>
+      <span hidden>Abre uma segunda janela para o telão. Arraste para o monitor 2 e clique nela para tela cheia. Tudo o que você marcar aqui aparece lá.<br>Telão em <b>outro aparelho</b>? Abra nele: <b id="tvLink"></b></span></div>
     <nav class="menu" id="menu" aria-label="Escolha a dinâmica"></nav>
-    <p class="note">Toque numa dinâmica para abrir. O que você marcar fica guardado neste aparelho até apertar “Recomeçar”.</p>
+    <p class="note">Toque numa dinâmica para abrir. O que você marcar fica guardado neste aparelho até apertar “Recomeçar”.<br>Versículos e referências: Almeida Revista e Atualizada (ARA).</p>
   </div>
 </section>
 
 <section id="game" hidden>
   <div class="bar">
-    <button class="btn" id="back" data-ic="←" aria-label="Início">← Início</button>
+    <button class="btn" id="back" data-ic="←" data-short="Início" aria-label="Início">← Início</button>
     <h2 id="gTitle"></h2>
     <span class="count" id="gCount"></span>
-    <button class="btn" id="hintBtn" data-ic="💡" aria-expanded="false">Dica</button>
-    <button class="btn" id="undo" data-ic="↶" aria-label="Desfazer">Desfazer</button>
-    <button class="btn" id="reset" data-ic="⟲" aria-label="Recomeçar">Recomeçar</button>
-    <button class="btn proj" data-proj data-ic="🖥️" aria-label="Projetar no monitor 2">Projetar no monitor 2</button>
-    <button class="btn tvt-btn" data-tvtoggle data-ic="📺" aria-pressed="true">Telão: mostrando</button>
-    <button class="btn" id="full" data-ic="⛶" aria-label="Tela cheia">Tela cheia</button>
+    <button class="btn" id="hintBtn" data-ic="💡" data-short="Dica" aria-expanded="false">Dica</button>
+    <button class="btn" id="undo" data-ic="↶" data-short="Desfazer" aria-label="Desfazer">Desfazer</button>
+    <button class="btn" id="reset" data-ic="⟲" data-short="Recomeçar" aria-label="Recomeçar">Recomeçar</button>
+    <button class="btn proj" data-proj data-ic="🖥️" data-short="Abrir telão" aria-label="Projetar no monitor 2">Projetar no monitor 2</button>
+    <button class="btn tvt-btn" data-tvtoggle data-ic="📺" data-short="Telão ligado" aria-pressed="true">Telão: mostrando</button>
+    <button class="btn" id="full" data-ic="⛶" data-short="Tela cheia" aria-label="Tela cheia">Tela cheia</button>
   </div>
   <div class="wrap hpanel" id="hPanel" hidden></div>
   <div class="wrap" id="gBody"></div>
@@ -327,12 +379,12 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
 
 <section id="who" hidden>
   <div class="bar">
-    <button class="btn" id="back2" data-ic="←" aria-label="Início">← Início</button>
+    <button class="btn" id="back2" data-ic="←" data-short="Início" aria-label="Início">← Início</button>
     <h2>Quem sou eu?</h2>
     <span class="count" id="wCount"></span>
-    <button class="btn proj" data-proj data-ic="🖥️" aria-label="Projetar no monitor 2">Projetar no monitor 2</button>
-    <button class="btn tvt-btn" data-tvtoggle data-ic="📺" aria-pressed="true">Telão: mostrando</button>
-    <button class="btn" id="full2" data-ic="⛶" aria-label="Tela cheia">Tela cheia</button>
+    <button class="btn proj" data-proj data-ic="🖥️" data-short="Abrir telão" aria-label="Projetar no monitor 2">Projetar no monitor 2</button>
+    <button class="btn tvt-btn" data-tvtoggle data-ic="📺" data-short="Telão ligado" aria-pressed="true">Telão: mostrando</button>
+    <button class="btn" id="full2" data-ic="⛶" data-short="Tela cheia" aria-label="Tela cheia">Tela cheia</button>
   </div>
   <div class="wrap who">
     <div class="hnums lvbar" id="wLv" aria-label="Nível"></div>
@@ -350,12 +402,12 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
 
 <section id="verse" hidden>
   <div class="bar">
-    <button class="btn" id="back3" data-ic="←" aria-label="Início">← Início</button>
+    <button class="btn" id="back3" data-ic="←" data-short="Início" aria-label="Início">← Início</button>
     <h2>Ache o verso</h2>
     <span class="count" id="vCount"></span>
-    <button class="btn proj" data-proj data-ic="🖥️" aria-label="Projetar no monitor 2">Projetar no monitor 2</button>
-    <button class="btn tvt-btn" data-tvtoggle data-ic="📺" aria-pressed="true">Telão: mostrando</button>
-    <button class="btn" id="full3" data-ic="⛶" aria-label="Tela cheia">Tela cheia</button>
+    <button class="btn proj" data-proj data-ic="🖥️" data-short="Abrir telão" aria-label="Projetar no monitor 2">Projetar no monitor 2</button>
+    <button class="btn tvt-btn" data-tvtoggle data-ic="📺" data-short="Telão ligado" aria-pressed="true">Telão: mostrando</button>
+    <button class="btn" id="full3" data-ic="⛶" data-short="Tela cheia" aria-label="Tela cheia">Tela cheia</button>
   </div>
   <div class="wrap who">
     <div class="hnums lvbar" id="vLv" aria-label="Nível"></div>
@@ -399,12 +451,12 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
 
 <section id="mim" hidden>
   <div class="bar">
-    <button class="btn" id="back4" data-ic="←" aria-label="Início">← Início</button>
-    <h2>Mímica</h2>
+    <button class="btn" id="back4" data-ic="←" data-short="Início" aria-label="Início">← Início</button>
+    <h2 id="mTitle">Mímica</h2>
     <span class="count" id="mCount"></span>
-    <button class="btn proj" data-proj data-ic="🖥️" aria-label="Projetar no monitor 2">Projetar no monitor 2</button>
-    <button class="btn tvt-btn" data-tvtoggle data-ic="📺" aria-pressed="true">Telão: mostrando</button>
-    <button class="btn" id="full4" data-ic="⛶" aria-label="Tela cheia">Tela cheia</button>
+    <button class="btn proj" data-proj data-ic="🖥️" data-short="Abrir telão" aria-label="Projetar no monitor 2">Projetar no monitor 2</button>
+    <button class="btn tvt-btn" data-tvtoggle data-ic="📺" data-short="Telão ligado" aria-pressed="true">Telão: mostrando</button>
+    <button class="btn" id="full4" data-ic="⛶" data-short="Tela cheia" aria-label="Tela cheia">Tela cheia</button>
   </div>
   <div class="wrap who">
     <div class="hnums lvbar" id="mLv" aria-label="Nível"></div>
@@ -428,12 +480,12 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
 
 <section id="quiz" hidden>
   <div class="bar">
-    <button class="btn" id="back5" data-ic="←" aria-label="Início">← Início</button>
+    <button class="btn" id="back5" data-ic="←" data-short="Início" aria-label="Início">← Início</button>
     <h2 id="qTitle">Dinâmica</h2>
     <span class="count" id="qCount"></span>
-    <button class="btn proj" data-proj data-ic="🖥️" aria-label="Projetar no monitor 2">Projetar no monitor 2</button>
-    <button class="btn tvt-btn" data-tvtoggle data-ic="📺" aria-pressed="true">Telão: mostrando</button>
-    <button class="btn" id="full5" data-ic="⛶" aria-label="Tela cheia">Tela cheia</button>
+    <button class="btn proj" data-proj data-ic="🖥️" data-short="Abrir telão" aria-label="Projetar no monitor 2">Projetar no monitor 2</button>
+    <button class="btn tvt-btn" data-tvtoggle data-ic="📺" data-short="Telão ligado" aria-pressed="true">Telão: mostrando</button>
+    <button class="btn" id="full5" data-ic="⛶" data-short="Tela cheia" aria-label="Tela cheia">Tela cheia</button>
   </div>
   <div class="wrap who">
     <div class="hnums" id="qLv" hidden style="justify-content:center;margin-bottom:14px" aria-label="Nível"></div>
@@ -463,6 +515,7 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
   <button id="tvTip">Clique aqui para tela cheia (ou aperte F11)</button>
 </section>
 <div id="toast" role="status" hidden></div>
+<div id="offBar" role="status" hidden>✔ Site já carregado. Modo offline ativado.<small>As dinâmicas e o telão funcionam sem internet. O placar online e o login voltam quando a internet voltar.</small></div>
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT">
   <div class="gbox">
     <h1 class="brand" id="gateT">DINÂMICA<small>IGREJA</small></h1>
@@ -550,8 +603,10 @@ const MIMT={
 pessoa:["“Noé era homem justo e íntegro entre os seus contemporâneos; Noé andava com Deus.”","“Deus, do meio da sarça, o chamou e disse: Moisés! Moisés! Ele respondeu: Eis-me aqui!”","“Tomou Samuel o chifre do azeite e o ungiu no meio de seus irmãos; e, daquele dia em diante, o Espírito do SENHOR se apossou de Davi.”","“Saiu do arraial dos filisteus um homem guerreiro, cujo nome era Golias, de Gate, da altura de seis côvados e um palmo.”","“Nunca subiu navalha à minha cabeça, porque sou nazireu de Deus, desde o ventre de minha mãe; se vier a ser rapado, ir-se-á de mim a minha força.”","“Deparou o SENHOR um grande peixe, para que tragasse a Jonas; e esteve Jonas três dias e três noites no ventre do peixe.”","“Então, o rei ordenou que trouxessem a Daniel e o lançassem na cova dos leões.”","“Um homem, chamado Zaqueu, maioral dos publicanos e rico… subiu a um sicômoro a fim de vê-lo.”","“Também eu te digo que tu és Pedro, e sobre esta pedra edificarei a minha igreja.”","“Sai da tua terra, da tua parentela e da casa de teu pai e vai para a terra que te mostrarei.”","“Então, caiu fogo do SENHOR, e consumiu o holocausto, e a lenha, e as pedras, e a terra, e ainda lambeu a água que estava no rego.”","“E deu o homem o nome de Eva a sua mulher, por ser a mãe de todos os seres humanos.”","“Então, formou o SENHOR Deus ao homem do pó da terra e lhe soprou nas narinas o fôlego de vida, e o homem passou a ser alma vivente.”","“Naqueles dias, apareceu João Batista pregando no deserto da Judeia.”","“Subitamente uma luz do céu brilhou ao seu redor, e, caindo por terra, ouviu uma voz que lhe dizia: Saulo, Saulo, por que me persegues?”","“Irei ter com o rei, ainda que é contra a lei; se perecer, pereci.”","“Dá, pois, ao teu servo coração compreensivo para julgar a teu povo, para que prudentemente discirna entre o bem e o mal.”","“Aonde quer que fores, irei eu e, onde quer que pousares, ali pousarei eu; o teu povo é o meu povo, o teu Deus é o meu Deus.”","“Maria, não temas; porque achaste graça diante de Deus. Eis que conceberás e darás à luz um filho, a quem chamarás pelo nome de Jesus.”","“Israel amava mais a José que a todos os seus filhos… e fez-lhe uma túnica talar de mangas compridas.”","“E sonhou: Eis posta na terra uma escada cujo topo atingia o céu; e os anjos de Deus subiam e desciam por ela.”","“Abraão edificou ali um altar, sobre ele dispôs a lenha, amarrou Isaque, seu filho, e o deitou no altar, em cima da lenha.”","“Sê forte e corajoso; não temas, nem te espantes, porque o SENHOR, teu Deus, é contigo por onde quer que andares.”","“Espada pelo SENHOR e por Gideão!”","“Samuel, Samuel! Este respondeu: Fala, porque o teu servo ouve.”","“O SENHOR o deu e o SENHOR o tomou; bendito seja o nome do SENHOR!”","“Desceu e mergulhou no Jordão sete vezes… e a sua carne se tornou como a carne de uma criança, e ficou limpo.”","“Clamou em alta voz: Lázaro, vem para fora! Saiu aquele que estivera morto.”","“Põe aqui o dedo e vê as minhas mãos… não sejas incrédulo, mas crente.”","“Aproximando-se de Jesus, lhe disse: Salve, Mestre! E o beijou.”"],
 historia:["“Disse o SENHOR a Noé: Entra na arca, tu e toda a tua casa.” (7:1)","“Tu vens contra mim com espada, e com lança, e com escudo; eu, porém, vou contra ti em nome do SENHOR dos Exércitos.” (17:45)","“Falou, pois, o SENHOR ao peixe, e este vomitou a Jonas na terra.” (2:10)","“O meu Deus enviou o seu anjo e fechou a boca aos leões, para que não me fizessem dano.” (6:22)","“O SENHOR, por um forte vento oriental… fez retirar-se o mar, que se tornou terra seca, e as águas foram divididas.” (14:21)","“Ruíram as muralhas, e o povo subiu à cidade, cada qual em frente de si, e a tomaram.” (6:20)","“Vinha ele ainda longe, quando seu pai o avistou, e, compadecido dele, correndo, o abraçou, e beijou.” (15:20)","“Certo samaritano, que seguia o seu caminho, passou-lhe perto e, vendo-o, compadeceu-se dele.” (10:33)","“E Pedro, descendo do barco, andou por sobre as águas e foi ter com Jesus.” (14:29)","“Está aí um rapaz que tem cinco pães de cevada e dois peixinhos; mas isto que é para tanta gente?” (6:9)","“Zaqueu, desce depressa, pois me convém ficar hoje em tua casa.” (19:5)","“Chamou-se-lhe, por isso, o nome de Babel, porque ali confundiu o SENHOR a linguagem de toda a terra.” (11:9)","“E disse: Morra eu com os filisteus. E inclinou-se com força, e a casa caiu.” (16:30)","“Alegrai-vos comigo, porque já achei a minha ovelha perdida.” (15:6)","“E ela deu à luz o seu filho primogênito, enfaixou-o e o deitou numa manjedoura.” (2:7)","“E venderam José por vinte siclos de prata aos ismaelitas.” (37:28)","“Vai, lava-te no tanque de Siloé… Ele foi, lavou-se e voltou vendo.” (9:7)","“Este é o meu Filho amado, em quem me comprazo.” (3:17)","“No princípio, criou Deus os céus e a terra.” (1:1)","“Tomou-lhe do fruto e comeu e deu também ao marido, e ele comeu.” (3:6)","“Estando eles no campo, sucedeu que se levantou Caim contra Abel, seu irmão, e o matou.” (4:8)","“Deus proverá para si, meu filho, o cordeiro para o holocausto.” (22:8)","“Na verdade, o SENHOR está neste lugar, e eu não o sabia.” (28:16)","“Esta lhe chamou Moisés e disse: Porque das águas o tirei.” (2:10)","“A sarça ardia no fogo e a sarça não se consumia.” (3:2)","“O SENHOR é Deus! O SENHOR é Deus!” (18:39)","“Eu, porém, vejo quatro homens soltos, que andam passeando dentro do fogo, sem nenhum dano.” (3:25)","“Acalma-te, emudece! O vento se aquietou, e fez-se grande bonança.” (4:39)","“Jesus chorou.” (11:35)","“Começou a lavar os pés aos discípulos e a enxugar-lhos com a toalha com que estava cingido.” (13:5)"],
 objeto:["“Faze uma arca de tábuas de cipreste.”","“Escolheu para si cinco seixos lisos do ribeiro… e, lançando mão da sua funda, foi-se chegando ao filisteu.”","“Davi tomava a harpa e a dedilhava; então, Saul sentia alívio.”","“Que é isso que tens na mão? Respondeu-lhe: Uma vara.”","“Sê fiel até à morte, e dar-te-ei a coroa da vida.”","“Gritou, pois, o povo, e os sacerdotes tocaram as trombetas.”","“Nem se acende uma candeia para colocá-la debaixo do alqueire, mas no velador.”","“Apanharam grande quantidade de peixes; e rompiam-se-lhes as redes.”","“Tomou um cesto de junco, calafetou-o com betume e piche e, pondo nele o menino, largou-o no carriçal à beira do rio.”","“A espada do Espírito, que é a palavra de Deus.”","“Eu sou o pão da vida.”","“As duas tábuas do Testemunho, tábuas de pedra, escritas pelo dedo de Deus.”","“Eis posta na terra uma escada cujo topo atingia o céu.”","“E fez-lhe uma túnica talar de mangas compridas.”","“As ondas se arremessavam contra o barco, de modo que o mesmo já estava a encher-se de água.”","“Eis que saía Rebeca… com o seu cântaro ao ombro.”","“Tira as sandálias dos pés, porque o lugar em que estás é terra santa.”","“Tomou dali uma pedra e com a funda lha atirou e feriu o filisteu na testa.”","“Um homem cireneu, chamado Simão, a quem obrigaram a carregar-lhe a cruz.”","“Tecendo uma coroa de espinhos, puseram-lha na cabeça.”","“Embraçando sempre o escudo da fé.”","“Tomai também o capacete da salvação.”","“Trazei depressa a melhor roupa, vesti-o, ponde-lhe um anel no dedo e sandálias nos pés.”","“Veio uma mulher trazendo um vaso de alabastro com preciosíssimo perfume de nardo puro.”","“Qual é a mulher que, tendo dez dracmas, se perder uma, não acende a candeia, varre a casa e a procura diligentemente?”","“Cortou um pau, e lançou-o ali, e fez flutuar o ferro.”","“Dar-te-ei as chaves do reino dos céus.”","“Fez Moisés uma serpente de bronze e a pôs sobre uma haste.”","“Porei nas nuvens o meu arco; será por sinal da aliança entre mim e a terra.”","“A qual temos por âncora da alma, segura e firme.”"]};
+MIM.push(["presepio","⭐","Presépio",["Maria","José","O menino Jesus na manjedoura","O anjo Gabriel","Pastor","Ovelha","Mago","Estrela de Belém","Burrinho","Camelo","Rei Herodes","Coro de anjos","Simeão com o bebê no colo","Ouro, incenso e mirra","Zacarias mudo","Viagem a Belém","Não há lugar na hospedaria","Isabel"],["Lucas 1:30","Mateus 1:24","Lucas 2:12","Lucas 1:26","Lucas 2:8","João 10:11","Mateus 2:1","Mateus 2:9","Isaías 1:3","Isaías 60:6","Mateus 2:3","Lucas 2:13","Lucas 2:28","Mateus 2:11","Lucas 1:20","Lucas 2:4","Lucas 2:7","Lucas 1:41"]]);const NATM=MIM.length-1;let mOnly=-1;
+MIMT.presepio=["“Maria, não temas; porque achaste graça diante de Deus.”","“Despertado José do sono, fez como lhe ordenara o anjo do Senhor e recebeu sua mulher.”","“Encontrareis uma criança envolta em faixas e deitada em manjedoura.”","“No sexto mês, foi o anjo Gabriel enviado, da parte de Deus, para uma cidade da Galileia, chamada Nazaré.”","“Havia, naquela mesma região, pastores que viviam nos campos e guardavam o seu rebanho durante as vigílias da noite.”","“Eu sou o bom pastor. O bom pastor dá a vida pelas ovelhas.”","“Eis que vieram uns magos do Oriente a Jerusalém.”","“E eis que a estrela que viram no Oriente os precedia, até que, chegando, parou sobre onde estava o menino.”","“O boi conhece o seu possuidor, e o jumento, o dono da sua manjedoura.” (A Bíblia não cita o burrinho no nascimento; ele vem da tradição do presépio.)","“A multidão de camelos te cobrirá… trarão ouro e incenso.”","“Tendo ouvido isso, alarmou-se o rei Herodes, e, com ele, toda a Jerusalém.”","“E, subitamente, apareceu com o anjo uma multidão da milícia celestial, louvando a Deus.”","“Simeão o tomou nos braços e louvou a Deus.”","“E, abrindo os seus tesouros, entregaram-lhe suas ofertas: ouro, incenso e mirra.”","“Ficarás mudo e não poderás falar até ao dia em que estas coisas venham a realizar-se.”","“José também subiu da Galileia, da cidade de Nazaré, para a Judeia, à cidade de Davi, chamada Belém.”","“Porque não havia lugar para eles na hospedaria.”","“Ouvindo esta a saudação de Maria, a criança lhe estremeceu no ventre; então, Isabel ficou possuída do Espírito Santo.”"];
 MIM.forEach(m=>m[5]=MIMT[m[0]]);
-const MLV={"pessoa": "fffffffmfmmffmmmmdfmddmddddmdm", "historia": "ffffmmmmmmfddffddfffmddmddmmmd", "objeto": "fmfmffdfmffmfmfmmffmmmmdddddfd"};MIM.forEach(m=>m[6]=MLV[m[0]]);
+const MLV={"presepio":"ffffffffmffmmmdmmd","pessoa": "fffffffmfmmffmmmmdfmddmddddmdm", "historia": "ffffmmmmmmfddffddfffmddmddmmmd", "objeto": "fmfmffdfmffmfmfmmffmmmmdddddfd"};MIM.forEach(m=>m[6]=MLV[m[0]]);
 const WLV="fffffmfmmmmddmfmddfdd";WHO.forEach((w,i)=>w[3]=WLV[i]||"m");
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -575,11 +630,13 @@ const QZ={
   "vf-doutrinas":{n:18,ic:"⚖️",t:"Verdadeiro ou falso: doutrinas",d:"Afirmações sobre as crenças adventistas: verdadeiro ou falso?",lv:1,note:"Todos respondem levantando a mão ou um cartão V/F antes de você revelar.",items:[["Jesus prometeu que voltaria.", true, "“Virei outra vez e vos receberei para mim mesmo.”", "João 14:3", "f"], ["O sábado bíblico é o sétimo dia da semana.", true, "“O sétimo dia é o sábado do Senhor, teu Deus.”", "Êxodo 20:10", "f"], ["Deus criou o mundo em seis dias e descansou no sétimo.", true, "Deus abençoou e santificou o sétimo dia.", "Gênesis 2:2 – 3", "f"], ["Jesus aboliu os Dez Mandamentos.", false, "Jesus disse que não veio revogar a lei, mas cumprir.", "Mateus 5:17", "f"], ["Na volta de Jesus, todo olho o verá.", true, "Ele vem com as nuvens, e todo olho o verá.", "Apocalipse 1:7", "f"], ["Jesus foi batizado com água jogada na cabeça.", false, "Jesus “saiu da água”: foi batismo por imersão.", "Mateus 3:16", "f"], ["Dízimo quer dizer a décima parte.", true, "Deus pede: “Trazei todos os dízimos à casa do tesouro”.", "Malaquias 3:10", "f"], ["O nosso corpo é templo do Espírito Santo.", true, "Por isso cuidamos da saúde.", "1 Coríntios 6:19", "f"], ["O casamento foi criado por Deus ainda no Éden.", true, "“Deixa o homem pai e mãe e se une à sua mulher.”", "Gênesis 2:24", "f"], ["Quando uma pessoa morre, a alma vai direto para o céu ou para o inferno.", false, "“Os mortos não sabem coisa nenhuma”; a morte é como um sono até a ressurreição.", "Eclesiastes 9:5; João 11:11", "m"], ["Jesus chamou a morte de Lázaro de sono.", true, "“Nosso amigo Lázaro adormeceu, mas vou para despertá-lo.”", "João 11:11", "m"], ["A volta de Jesus será secreta, e só alguns vão perceber.", false, "Será como o relâmpago que sai do oriente e se mostra até no ocidente.", "Mateus 24:27", "m"], ["A Bíblia chama o porco de animal imundo.", true, "Tem unhas fendidas, mas não rumina.", "Levítico 11:7", "m"], ["Os mortos em Cristo ressuscitarão quando Jesus voltar.", true, "O Senhor descerá do céu, e os mortos em Cristo ressuscitarão primeiro.", "1 Tessalonicenses 4:16", "m"], ["O sábado foi dado só para os judeus.", false, "Foi santificado na criação, antes de existir judeu; Jesus disse que foi feito por causa do homem.", "Gênesis 2:3; Marcos 2:27", "m"], ["Jesus é o nosso sumo sacerdote no santuário do céu.", true, "Ele é ministro do verdadeiro tabernáculo que o Senhor erigiu.", "Hebreus 8:1 – 2", "m"], ["O dom de profecia acabou com os apóstolos.", false, "Deus prometeu derramar o seu Espírito nos últimos dias; o testemunho de Jesus é o espírito da profecia.", "Joel 2:28; Apocalipse 19:10", "m"], ["O fogo do inferno vai queimar para sempre, sem nunca acabar.", false, "Os ímpios serão consumidos e virarão cinza; o castigo é eterno no resultado.", "Malaquias 4:1 – 3", "d"], ["Durante o milênio, os salvos estarão com Jesus no céu.", true, "Reinarão com Cristo durante mil anos.", "Apocalipse 20:4; João 14:3", "d"], ["Satanás ficará preso por mil anos.", true, "Foi amarrado e lançado no abismo por mil anos (estudo adventista: a terra desolada).", "Apocalipse 20:1 – 3", "d"], ["Somos salvos pelas nossas boas obras.", false, "Somos salvos pela graça, mediante a fé; as boas obras são fruto da salvação.", "Efésios 2:8 – 10", "d"], ["O ser humano foi criado com uma alma imortal.", false, "Só Deus tem imortalidade; os salvos a recebem na volta de Jesus.", "1 Timóteo 6:16; 1 Coríntios 15:53", "d"], ["O Espírito Santo é uma pessoa da Divindade.", true, "Jesus mandou batizar em nome do Pai, do Filho e do Espírito Santo.", "Mateus 28:19", "d"], ["A purificação do santuário de Daniel 8:14 fala do santuário do céu.", true, "Estudo adventista: as 2.300 tardes e manhãs terminaram em 1844, quando começou o juízo no lugar santíssimo.", "Daniel 8:14; Hebreus 9:23", "d"], ["O batismo deve vir depois de a pessoa crer.", true, "“Quem crer e for batizado será salvo.”", "Marcos 16:16", "d"]]},
   "daniel-2-7":{n:19,ic:"🗿",t:"Daniel 2 e 7",d:"A estátua, os animais e os reinos na ordem certa.",lv:1,note:"Toque nos itens na ordem que a equipe falar e aperte “Conferir ordem”. Se errar, o telão treme e mostra o que está fora do lugar.",items:[["Estátua de Daniel 2: de cima para baixo", [["Cabeça de ouro", "Daniel 2:32"], ["Peito e braços de prata", "Daniel 2:32"], ["Ventre e quadris de bronze", "Daniel 2:32"], ["Pernas de ferro", "Daniel 2:33"], ["Pés de ferro e de barro", "Daniel 2:33"]], "f"], ["Vida de Daniel", [["Levado para a Babilônia", "Daniel 1:1 – 6"], ["Recusa a comida do rei", "Daniel 1:8"], ["Explica o sonho da estátua", "Daniel 2:19"], ["Lê a escrita na parede", "Daniel 5:25"], ["Lançado na cova dos leões", "Daniel 6:16"]], "f"], ["O sonho de Nabucodonosor", [["O rei tem um sonho e fica perturbado", "Daniel 2:1"], ["Daniel ora com os amigos", "Daniel 2:17 – 18"], ["Deus revela o sonho a Daniel", "Daniel 2:19"], ["Uma pedra fere a estátua nos pés", "Daniel 2:34"], ["A pedra vira um monte que enche a terra", "Daniel 2:35"]], "m"], ["Os animais de Daniel 7", [["Leão com asas de águia", "Daniel 7:4"], ["Urso", "Daniel 7:5"], ["Leopardo com quatro asas e quatro cabeças", "Daniel 7:6"], ["Animal terrível com dez chifres", "Daniel 7:7"], ["Chifre pequeno", "Daniel 7:8"]], "m"], ["Reinos da estátua (estudo adventista)", [["Babilônia · ouro", "Daniel 2:38"], ["Medo-Pérsia · prata", "Daniel 2:39; 5:28"], ["Grécia · bronze", "Daniel 2:39; 8:21"], ["Roma · ferro", "Daniel 2:40"], ["Reinos divididos · ferro e barro", "Daniel 2:41 – 43"]], "m"], ["Daniel 7: a cena do juízo", [["Quatro animais sobem do mar", "Daniel 7:3"], ["O chifre pequeno fala com insolência", "Daniel 7:8"], ["Tronos são postos e o Ancião de Dias se assenta", "Daniel 7:9"], ["Os livros são abertos", "Daniel 7:10"], ["O Filho do Homem recebe o reino", "Daniel 7:13 – 14"]], "d"], ["Reinos de Daniel 7 (estudo adventista)", [["Babilônia · leão", "Daniel 7:4"], ["Medo-Pérsia · urso", "Daniel 7:5"], ["Grécia · leopardo", "Daniel 7:6"], ["Roma · animal terrível", "Daniel 7:7"], ["O reino é dado aos santos", "Daniel 7:27"]], "d"], ["70 semanas e 2.300 tardes e manhãs (estudo adventista)", [["Ordem para restaurar Jerusalém · 457 a.C.", "Daniel 9:25"], ["Batismo de Jesus, o Ungido · 27 d.C.", "Daniel 9:25"], ["Morte de Jesus · 31 d.C.", "Daniel 9:26 – 27"], ["Evangelho vai aos gentios · 34 d.C.", "Atos 8:4"], ["Fim das 2.300 tardes e manhãs · 1844", "Daniel 8:14"]], "d"]]},
   "tres-anjos":{n:20,ic:"👼",t:"As 3 mensagens angélicas",d:"Apocalipse 14: qual anjo disse isso?",lv:1,note:"Leia a frase ou a pergunta e deixe as equipes responderem antes de revelar.",items:[["“Temei a Deus e dai-lhe glória.”", "1º anjo", "Apocalipse 14:7", "", "f"], ["“Caiu, caiu a grande Babilônia.”", "2º anjo", "Apocalipse 14:8", "", "f"], ["“Se alguém adora a besta e a sua imagem…”", "3º anjo", "Apocalipse 14:9", "", "f"], ["Qual anjo voava pelo meio do céu com um evangelho eterno?", "1º anjo", "Apocalipse 14:6", "", "f"], ["Em que capítulo do Apocalipse estão as três mensagens?", "Apocalipse 14", "Apocalipse 14:6 – 12", "", "f"], ["“Adorai aquele que fez o céu, e a terra, e o mar, e as fontes das águas.”", "1º anjo", "Apocalipse 14:7", "Lembra o 4º mandamento, que fala do Criador e do sábado (Êxodo 20:11).", "m"], ["“Pois é chegada a hora do seu juízo.”", "1º anjo", "Apocalipse 14:7", "", "m"], ["“…que tem dado a beber a todas as nações do vinho da fúria da sua prostituição.”", "2º anjo", "Apocalipse 14:8", "", "m"], ["“…e recebe a sua marca na fronte ou sobre a mão.”", "3º anjo", "Apocalipse 14:9", "", "m"], ["Para quem o evangelho eterno deve ser pregado?", "A toda nação, e tribo, e língua, e povo", "Apocalipse 14:6", "", "m"], ["“Aqui está a perseverança dos santos, os que guardam os mandamentos de Deus e a fé em Jesus.” Onde aparece?", "Logo depois da mensagem do 3º anjo", "Apocalipse 14:12", "", "d"], ["O que João vê logo depois das três mensagens?", "Alguém semelhante a filho de homem sobre uma nuvem branca, para a ceifa da terra", "Apocalipse 14:14 – 16", "", "d"], ["Que outro capítulo repete “Caiu, caiu a grande Babilônia”?", "Apocalipse 18", "Apocalipse 18:2", "", "d"], ["No Apocalipse, o que é o contrário da marca da besta?", "O selo de Deus na fronte", "Apocalipse 7:3; 14:1", "Estudo adventista: o sábado é sinal entre Deus e o seu povo (Ezequiel 20:12).", "d"], ["Como Apocalipse 12 descreve o povo de Deus do fim?", "Os que guardam os mandamentos de Deus e têm o testemunho de Jesus", "Apocalipse 12:17", "Crença Fundamental 13: o remanescente e a sua missão.", "d"]]},
+  "natal-quem-disse":{n:22,ic:"🎄",t:"Quem disse isso?",d:"Natal: uma fala da história do nascimento de Jesus. Quem falou?",note:"Leia a fala em voz alta e deixe as equipes dizerem quem falou antes de revelar. Trechos da Almeida Revista e Atualizada.",items:[["“Alegra-te, muito favorecida! O Senhor é contigo.”", "O anjo Gabriel", "Lucas 1:28", "Disse a Maria, em Nazaré."], ["“Como será isto, pois não tenho relação com homem algum?”", "Maria", "Lucas 1:34", "Perguntou ao anjo Gabriel."], ["“Bendita és tu entre as mulheres, e bendito o fruto do teu ventre!”", "Isabel", "Lucas 1:42", "Disse a Maria, quando ela chegou à sua casa."], ["“A minha alma engrandece ao Senhor, e o meu espírito se alegrou em Deus, meu Salvador.”", "Maria", "Lucas 1:46 – 47", "É o começo do cântico de Maria."], ["“Zacarias, não temas, porque a tua oração foi ouvida.”", "O anjo Gabriel", "Lucas 1:13", "Disse a Zacarias, no templo."], ["“Como saberei isto? Pois eu sou velho, e minha mulher, avançada em dias.”", "Zacarias", "Lucas 1:18", "Por não crer, ficou mudo até João nascer."], ["“José, filho de Davi, não temas receber Maria, tua mulher.”", "O anjo do Senhor", "Mateus 1:20", "Falou com José num sonho."], ["“Não temais; eis aqui vos trago boa-nova de grande alegria, que o será para todo o povo.”", "O anjo do Senhor", "Lucas 2:10", "Disse aos pastores, de noite, no campo."], ["“Glória a Deus nas maiores alturas, e paz na terra entre os homens, a quem ele quer bem.”", "A multidão de anjos", "Lucas 2:13 – 14", "Louvaram a Deus diante dos pastores."], ["“Vamos até Belém e vejamos os acontecimentos que o Senhor nos deu a saber.”", "Os pastores", "Lucas 2:15", "Disseram uns aos outros depois que os anjos voltaram ao céu."], ["“Onde está o recém-nascido Rei dos judeus? Porque vimos a sua estrela no Oriente e viemos para adorá-lo.”", "Os magos", "Mateus 2:2", "Perguntaram em Jerusalém."], ["“Em Belém da Judeia, porque assim está escrito por intermédio do profeta.”", "Os principais sacerdotes e escribas", "Mateus 2:5", "Responderam ao rei Herodes."], ["“Ide informar-vos cuidadosamente a respeito do menino; e, quando o tiverdes encontrado, avisai-me, para eu também ir adorá-lo.”", "O rei Herodes", "Mateus 2:8", "Disse aos magos, mas queria matar o menino."], ["“Agora, Senhor, podes despedir em paz o teu servo, segundo a tua palavra; porque os meus olhos já viram a tua salvação.”", "Simeão", "Lucas 2:29 – 30", "Disse com o menino Jesus nos braços, no templo."], ["“Dispõe-te, toma o menino e sua mãe, foge para o Egito e permanece lá até que eu te avise.”", "O anjo do Senhor", "Mateus 2:13", "Avisou José num sonho, depois que os magos foram embora."]]},
+  "natal-linha":{n:24,ic:"⭐",t:"Linha do tempo do nascimento",d:"Natal: as cenas vêm embaralhadas. Coloque na ordem certa!",note:"Toque nas cenas na ordem que a equipe falar (tocar de novo desmarca) e aperte “Conferir ordem”. Se estiver errado, o telão treme e as cenas fora do lugar ficam vermelhas; troque e confira de novo até acertar.",items:[["O nascimento de Jesus", [["O anjo Gabriel visita Maria", "Lucas 1:26 – 31"], ["Maria visita Isabel", "Lucas 1:39 – 40"], ["José e Maria viajam para Belém", "Lucas 2:4 – 5"], ["Jesus nasce e é deitado numa manjedoura", "Lucas 2:7"], ["Os anjos anunciam aos pastores", "Lucas 2:8 – 11"], ["Jesus é apresentado no templo", "Lucas 2:22"], ["Os magos visitam o menino", "Mateus 2:11"]]], ["Antes do nascimento", [["Gabriel aparece a Zacarias no templo", "Lucas 1:11 – 13"], ["Isabel fica grávida", "Lucas 1:24"], ["Gabriel visita Maria no sexto mês", "Lucas 1:26 – 31"], ["Maria vai à casa de Isabel", "Lucas 1:39 – 40"], ["Nasce João Batista", "Lucas 1:57"]]], ["A noite dos pastores", [["Os pastores vigiam o rebanho à noite", "Lucas 2:8"], ["O anjo aparece e a glória do Senhor brilha", "Lucas 2:9"], ["O anjo anuncia o Salvador", "Lucas 2:10 – 11"], ["Uma multidão de anjos louva a Deus", "Lucas 2:13 – 14"], ["Os pastores vão depressa a Belém", "Lucas 2:16"], ["Contam o que ouviram sobre o menino", "Lucas 2:17 – 18"]]], ["A viagem dos magos", [["Os magos veem a estrela no Oriente", "Mateus 2:2"], ["Chegam a Jerusalém perguntando pelo Rei", "Mateus 2:1 – 2"], ["Herodes reúne os sacerdotes e escribas", "Mateus 2:4"], ["A estrela os guia até onde estava o menino", "Mateus 2:9"], ["Oferecem ouro, incenso e mirra", "Mateus 2:11"], ["Voltam por outro caminho", "Mateus 2:12"]]], ["A fuga para o Egito", [["Os magos visitam o menino", "Mateus 2:11"], ["Um anjo avisa José num sonho", "Mateus 2:13"], ["A família foge de noite para o Egito", "Mateus 2:14"], ["O rei Herodes morre", "Mateus 2:19"], ["A família volta e mora em Nazaré", "Mateus 2:21 – 23"]]]]},
   "batismo-ceia":{n:21,ic:"💧",t:"Batismo e Santa Ceia",d:"Perguntas sobre o batismo, o lava-pés e a Ceia do Senhor.",lv:1,note:"Leia a pergunta e deixe as equipes responderem antes de revelar.",items:[["Em que rio Jesus foi batizado?", "No rio Jordão", "Mateus 3:13", "", "f"], ["Quem batizou Jesus?", "João Batista", "Mateus 3:13", "", "f"], ["O que desceu sobre Jesus como pomba no batismo?", "O Espírito de Deus", "Mateus 3:16", "", "f"], ["Na Santa Ceia, o pão representa o quê?", "O corpo de Jesus", "1 Coríntios 11:24", "", "f"], ["Na Santa Ceia, o cálice representa o quê?", "O sangue de Jesus, a nova aliança", "1 Coríntios 11:25", "", "f"], ["Por que o batismo bíblico é por imersão?", "Jesus “saiu da água”, e o batismo é como um sepultamento com Cristo", "Mateus 3:16; Romanos 6:4", "", "m"], ["Em nome de quem Jesus mandou batizar?", "Do Pai, do Filho e do Espírito Santo", "Mateus 28:19", "", "m"], ["O que Jesus fez antes da Ceia e pediu que fizéssemos também?", "Lavou os pés dos discípulos", "João 13:14 – 15", "", "m"], ["Qual discípulo não queria que Jesus lavasse os seus pés?", "Pedro", "João 13:8", "", "m"], ["Na Ceia, anunciamos a morte do Senhor até quando?", "Até que ele venha", "1 Coríntios 11:26", "", "m"], ["Quem Filipe batizou no caminho de Jerusalém a Gaza?", "O eunuco etíope", "Atos 8:26 – 38", "", "d"], ["No Pentecostes, Pedro disse: “Arrependei-vos, e cada um de vós seja…”", "Batizado em nome de Jesus Cristo", "Atos 2:38", "", "d"], ["Quantas pessoas foram batizadas no dia de Pentecostes?", "Quase três mil", "Atos 2:41", "", "d"], ["O que Paulo diz que o batismo representa?", "Morrer para o pecado e ressurgir para uma nova vida", "Romanos 6:3 – 4", "", "d"], ["O que cada um deve fazer antes de participar da Ceia?", "Examinar-se a si mesmo", "1 Coríntios 11:28", "", "d"]]}
 };
 const qWords=it=>it[1].split(" ");
 const qSteps=(g,it)=>g==="quem-disse"||g==="parabolas"||g==="que-lugar"?4:g==="complete-o-versiculo"?qWords(it).length:g==="onde-esta-escrito"?1:g==="palavra-embaralhada"?2:0;
-const LIN=g=>g==="linha-do-tempo"||g==="daniel-2-7",VF=g=>g==="verdadeiro-ou-falso"||g==="vf-doutrinas",ASK=g=>["sabado-santuario","tres-anjos","batismo-ceia"].includes(g);
+const LIN=g=>g==="linha-do-tempo"||g==="daniel-2-7"||g==="natal-linha",VF=g=>g==="verdadeiro-ou-falso"||g==="vf-doutrinas",ASK=g=>["sabado-santuario","tres-anjos","batismo-ceia","natal-quem-disse"].includes(g);
 /* níveis: o último item de cada pergunta é "f", "m" ou "d" */
 const LVN={f:"Fácil",m:"Médio",d:"Difícil"},lvlOf=it=>{const x=it[it.length-1];return LVN[x]?x:""};
 const QLV={"parabolas": "fdfffmmmfdmdddffffmmmd", "quem-disse": "mffmmfmmmfdffddd", "linha-do-tempo": "mffmffmdd", "verdadeiro-ou-falso": "fdfmfmmffmmmddffffmfdmddd", "complete-o-versiculo": "ffffmfmmmmmddmfddfmd", "onde-esta-escrito": "fffmmmfmmdmmmmddmdddfddf", "palavra-embaralhada": "fmffmfffmfmmfmmmdmfdddddmmfmdf", "que-lugar": "ffmfmmmffmmfddddmmdd", "sabado-santuario": "ffmmmddfmmdmddfffmmd"};for(const g in QLV){QZ[g].lv=1;QZ[g].items.forEach((it,i)=>it.push(QLV[g][i]))}
@@ -590,11 +647,59 @@ const qTxt=it=>`Qual é ${it[2]==="Milagre"?"o milagre":it[2]==="Lugar"?"o lugar
 const qScr=w=>{const W=w.toUpperCase(),a=[...W];let s=7;for(const c of W)s=(Math.imul(s,31)+c.charCodeAt(0))>>>0;const r=()=>(s=(Math.imul(s,1103515245)+12345)>>>0)/4294967296;
   for(let t=0;t<20;t++){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(a.join("")!==W)break}return a.join(" ")};
 /* menu */
-const menuItems=[...Object.entries(LISTS).map(([k,l])=>[k,l.n,l.title,l.desc]),["quem-sou-eu",5,"Quem sou eu?","Dicas do extremamente difícil ao fácil."],["ache-o-verso",7,"Ache o verso","Temas: Apocalipse, Santuário, Discípulos, Novo e Antigo Testamento."],["mimica",8,"Mímica","Pessoa, história ou objeto: imite sem falar!"],...Object.entries(QZ).map(([k,q])=>[k,q.n,q.t,q.d])].sort((a,b)=>a[1]-b[1]);
+const menuItems=[...Object.entries(LISTS).map(([k,l])=>[k,l.n,l.title,l.desc]),["quem-sou-eu",5,"Quem sou eu?","Dicas do extremamente difícil ao fácil."],["ache-o-verso",7,"Ache o verso","Temas: Apocalipse, Santuário, Discípulos, Novo e Antigo Testamento."],["mimica",8,"Mímica","Pessoa, história ou objeto: imite sem falar!"],["mimica-natal",23,"Mímica do presépio","Natal: imite um personagem do presépio, como o pastor, o mago ou a estrela."],...Object.entries(QZ).map(([k,q])=>[k,q.n,q.t,q.d])].sort((a,b)=>a[1]-b[1]);
 /* nível de cada dinâmica (pelo número) */
-const DLV={2:"f",4:"f",8:"f",9:"f",12:"f",15:"f",1:"m",3:"m",5:"m",7:"m",10:"m",13:"m",16:"m",21:"m",6:"d",11:"d",14:"d",17:"d",18:"d",19:"d",20:"d"};
-const DLVT={f:["🟢","Nível fácil","Para começar, crianças e visitantes"],m:["🟡","Nível médio","Para quem já conhece as histórias da Bíblia"],d:["🔴","Nível difícil","Para quem estuda a Bíblia e as doutrinas"]};
-$("menu").innerHTML=["f","m","d"].map(L=>`<div class="mlv mlv-${L}"><h2>${DLVT[L][0]} ${DLVT[L][1]}</h2><p>${DLVT[L][2]}</p></div>`+menuItems.filter(([,n])=>(DLV[n]||"m")===L).map(([k,n,t,d])=>`<button class="card lvc-${L}" data-go="${k}"><span class="num">${n}</span><span><b>Dinâmica ${n} · ${esc(t)}</b><span class="d">${esc(d)}</span></span></button>`).join("")).join("");
+/* ícone de cada dinâmica no cartão do menu (traço fino) */
+const DIC={"livros":'<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2zM22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>',
+"pragas":'<path d="M2 20h20M12 4 3 20M12 4l9 16M12 4l2 16"/><circle cx="19" cy="5" r="1.6"/>',
+"discipulos":'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+"mandamentos":'<path d="M3 20V8a4 4 0 0 1 8 0v12zM13 20V8a4 4 0 0 1 8 0v12zM5.5 10h3M5.5 13.5h3M15.5 10h3M15.5 13.5h3"/>',
+"quem-sou-eu":'<circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0 1 11-5.7M17 14.5a2.2 2.2 0 1 1 3.1 2c-.7.4-1.1.9-1.1 1.6M19 21h.01"/>',
+"profetas":'<path d="M6 3h12a2 2 0 0 1 2 2v12M6 3a2 2 0 0 0-2 2v2h4V5a2 2 0 0 0-2-2zM8 7v12a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-2H10v2M11 8h5M11 12h5"/>',
+"ache-o-verso":'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+"mimica":'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-.5A6.5 6.5 0 0 1 4 17l-1.6-3.2a1.5 1.5 0 0 1 2.6-1.4L8 16"/>',
+"parabolas":'<path d="M12 21v-9M12 12C12 7 8 5 4 5c0 4 3 7 8 7zM12 14c0-4 3-7 8-7 0 4-3 7-8 7z"/>',
+"quem-disse":'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12zM9 10v2M15 10v2"/>',
+"linha-do-tempo":'<path d="M3 12h1M8 12h2M14 12h2M20 12h1"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/>',
+"verdadeiro-ou-falso":'<path d="m3 12 3 3 5-6M14 9l6 6M20 9l-6 6"/>',
+"complete-o-versiculo":'<path d="M4 6h16M4 11h8M4 16h5"/><path d="M15 11h5M12 16h8" stroke-dasharray="2 2.2"/>',
+"onde-esta-escrito":'<path d="M6 3h12v18l-6-4-6 4z"/>',
+"palavra-embaralhada":'<path d="M3 7h3a5 5 0 0 1 4 2l4 6a5 5 0 0 0 4 2h3M3 17h3a5 5 0 0 0 4-2M14 9a5 5 0 0 1 4-2h3M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+"que-lugar":'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+"sabado-santuario":'<path d="M3 20V10l9-6 9 6v10zM10 20v-5h4v5"/>',
+"vf-doutrinas":'<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6zM9 12l2 2 4-4"/>',
+"daniel-2-7":'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',
+"tres-anjos":'<path d="M3 10v4h4l9 5V5L7 10zM19 9a4 4 0 0 1 0 6"/>',
+"batismo-ceia":'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>'};
+/* desenho colorido de cada dinâmica no cartão do menu */
+const DB=c=>`<rect width="48" height="48" fill="${c}"/>`;
+const DIL={"livros":DB("#cfe8ff")+'<rect x="8" y="12" width="7" height="26" rx="1" fill="#d94f4f"/><rect x="16" y="9" width="8" height="29" rx="1" fill="#2f6fd6"/><rect x="25" y="14" width="6" height="24" rx="1" fill="#2fa36b"/><rect x="32" y="11" width="8" height="27" rx="1" fill="#e8a33a" transform="rotate(8 36 38)"/><rect x="5" y="38" width="38" height="4" fill="#8a5a2b"/>',
+"pragas":DB("#ffd28a")+'<circle cx="37" cy="11" r="5" fill="#fff3b0"/><path d="M4 36 18 14l14 22z" fill="#d9a441"/><path d="M18 14l14 22h-6z" fill="#b5812a"/><path d="M26 36l10-14 10 14z" fill="#c99433"/><rect y="36" width="48" height="12" fill="#e9b85c"/><path d="M0 42c8-3 16 3 24 0s16 3 24 0v6H0z" fill="#3a8fc9"/>',
+"discipulos":DB("#ffe7c7")+'<circle cx="13" cy="21" r="6" fill="#f2c49b"/><path d="M4 42a9 9 0 0 1 18 0z" fill="#7a5cc4"/><circle cx="35" cy="21" r="6" fill="#d9a07a"/><path d="M26 42a9 9 0 0 1 18 0z" fill="#2f9e8f"/><circle cx="24" cy="17" r="7" fill="#e8b48a"/><path d="M24 10a7 7 0 0 0-7 6h14a7 7 0 0 0-7-6z" fill="#6b4226"/><path d="M13 44a11 11 0 0 1 22 0z" fill="#c9553f"/>',
+"mandamentos":DB("#bfe3ff")+'<path d="M0 40 16 22l10 10 8-8 14 16v8H0z" fill="#8b6b4e"/><path d="M10 38V18a6 6 0 0 1 12 0v20zM26 38V18a6 6 0 0 1 12 0v20z" fill="#e2dccd" stroke="#8d8577" stroke-width="1.2"/><path d="M13 22h6M13 26h6M13 30h6M29 22h6M29 26h6M29 30h6" stroke="#8d8577" stroke-width="1.4"/>',
+"quem-sou-eu":DB("#ffe08a")+'<circle cx="19" cy="20" r="8" fill="#3d3d5c"/><path d="M5 46a14 14 0 0 1 28 0z" fill="#3d3d5c"/><text x="37" y="26" font-size="22" font-weight="800" fill="#e2552d" text-anchor="middle" font-family="sans-serif">?</text>',
+"profetas":DB("#c9e7f0")+'<rect x="12" y="10" width="24" height="28" fill="#f4e2b8"/><rect x="9" y="7" width="30" height="6" rx="3" fill="#c98f4a"/><rect x="9" y="35" width="30" height="6" rx="3" fill="#c98f4a"/><path d="M16 19h16M16 24h16M16 29h11" stroke="#8a6a3a" stroke-width="1.6" stroke-linecap="round"/>',
+"ache-o-verso":DB("#d6f0e0")+'<path d="M5 14c6-2 13-1 19 2v24c-6-3-13-4-19-2zM43 14c-6-2-13-1-19 2v24c6-3 13-4 19-2z" fill="#fff" stroke="#6b8f7a" stroke-width="1.2"/><circle cx="30" cy="26" r="7" fill="#bfe3ff" fill-opacity=".75" stroke="#3a4a5a" stroke-width="2.5"/><path d="m35 31 6 6" stroke="#3a4a5a" stroke-width="3.5" stroke-linecap="round"/>',
+"mimica":DB("#ffcf6b")+'<rect x="10" y="36" width="28" height="12" fill="#fff"/><path d="M10 40h28M10 45h28" stroke="#222" stroke-width="2.4"/><path d="M14 12h20v12a10 10 0 0 1-20 0z" fill="#fff"/><rect x="12" y="7" width="24" height="6" rx="2" fill="#222"/><circle cx="19.5" cy="20" r="1.8" fill="#222"/><circle cx="28.5" cy="20" r="1.8" fill="#222"/><path d="M19.5 15.5v-1.5M28.5 15.5v-1.5" stroke="#222" stroke-width="1.2"/><path d="M20 27q4 3 8 0" stroke="#d62d4a" stroke-width="2" fill="none" stroke-linecap="round"/>',
+"parabolas":DB("#bfe8ff")+'<circle cx="37" cy="11" r="5" fill="#ffd34d"/><rect y="34" width="48" height="14" fill="#8a5a2b"/><path d="M24 35V20" stroke="#2f8f3a" stroke-width="2.5"/><path d="M24 27c-7 0-10-5-10-9 6 0 10 3 10 9zM24 23c0-6 4-9 10-9 0 5-4 9-10 9z" fill="#3fb34f"/><path d="M6 40h3M15 43h3M33 41h3M40 44h3" stroke="#c9935a" stroke-width="1.6" stroke-linecap="round"/>',
+"quem-disse":DB("#ffe0ec")+'<path d="M7 6h20a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H15l-6 5v-5H7a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4z" fill="#ff7aa2"/><path d="M22 20h20a4 4 0 0 1 4 4v9a4 4 0 0 1-4 4h-2v5l-6-5H22a4 4 0 0 1-4-4v-9a4 4 0 0 1 4-4z" fill="#5b8def"/><circle cx="26" cy="28.5" r="1.8" fill="#fff"/><circle cx="32" cy="28.5" r="1.8" fill="#fff"/><circle cx="38" cy="28.5" r="1.8" fill="#fff"/>',
+"linha-do-tempo":DB("#e6e1ff")+'<path d="M4 26h40" stroke="#5a4fb0" stroke-width="3"/><path d="M10 21v-9h7l-2 2.5 2 2.5h-7M24 31v9h7l-2-2.5 2-2.5h-7M38 21v-9h7l-2 2.5 2 2.5h-7" fill="#ffd34d" stroke="#5a4fb0" stroke-width="1.2"/><circle cx="10" cy="26" r="5" fill="#ff8a3d"/><circle cx="24" cy="26" r="5" fill="#2fbf8f"/><circle cx="38" cy="26" r="5" fill="#ff5d73"/>',
+"verdadeiro-ou-falso":DB("#f2f2f2")+'<circle cx="15" cy="24" r="11" fill="#2fbf6a"/><circle cx="33" cy="24" r="11" fill="#e8484f"/><path d="m10 24 4 4 6-7M29 20l8 8M37 20l-8 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+"complete-o-versiculo":DB("#d9ecff")+'<rect x="7" y="7" width="26" height="34" rx="2" fill="#fff"/><path d="M11 14h18M11 19h18M11 24h7" stroke="#8aa0b8" stroke-width="2"/><path d="M21 24h8" stroke="#ff8a3d" stroke-width="2" stroke-dasharray="2.5 2"/><path d="m27 40 3-8 12-12 5 5-12 12z" fill="#ffc83d"/><path d="m27 40 3-8 5 5z" fill="#f4d9b0"/>',
+"onde-esta-escrito":DB("#ffeacc")+'<rect x="11" y="6" width="26" height="34" rx="3" fill="#7a3b2e"/><rect x="14" y="6" width="23" height="31" rx="2" fill="#9c4a38"/><path d="M25.5 13v15M20.5 18h10" stroke="#ffd34d" stroke-width="2.5"/><path d="M31 37v8l2.5-2 2.5 2v-8z" fill="#e8484f"/>',
+"palavra-embaralhada":DB("#e0f4ff")+'<g font-family="sans-serif" font-weight="800" font-size="12" text-anchor="middle"><g transform="rotate(-10 12 14)"><rect x="4" y="6" width="16" height="16" rx="3" fill="#ffc83d"/><text x="12" y="18.5" fill="#5a3b00">D</text></g><g transform="rotate(8 34 16)"><rect x="26" y="8" width="16" height="16" rx="3" fill="#ff7aa2"/><text x="34" y="20.5" fill="#fff">E</text></g><g transform="rotate(6 16 35)"><rect x="8" y="27" width="16" height="16" rx="3" fill="#5b8def"/><text x="16" y="39.5" fill="#fff">U</text></g><g transform="rotate(-7 35 35)"><rect x="27" y="27" width="16" height="16" rx="3" fill="#2fbf8f"/><text x="35" y="39.5" fill="#fff">S</text></g></g>',
+"que-lugar":DB("#bfe6c6")+'<path d="M0 34c10-6 18 4 28-2s14-4 20-2v18H0z" fill="#7cc5e8"/><path d="M4 14c5-3 9 2 14-1" stroke="#5a7a5a" stroke-width="1.5" stroke-dasharray="2 2" fill="none"/><path d="M24 40s-10-9-10-17a10 10 0 0 1 20 0c0 8-10 17-10 17z" fill="#e8484f"/><circle cx="24" cy="23" r="4" fill="#fff"/>',
+"sabado-santuario":DB("#ffd9a8")+'<circle cx="24" cy="30" r="13" fill="#ff9f5a"/><rect y="36" width="48" height="12" fill="#e8c98a"/><path d="M6 40V26h36v14z" fill="#f4efe6"/><path d="M14 40V20h20v20z" fill="#b08bd9"/><path d="M12 20l12-7 12 7z" fill="#8a64c0"/><rect x="21" y="30" width="6" height="10" fill="#5a3b8a"/>',
+"vf-doutrinas":DB("#dde7ff")+'<path d="M24 6 10 11v11c0 9 6 15 14 19 8-4 14-10 14-19V11z" fill="#3e6fd8"/><path d="M24 6v35c8-4 14-10 14-19V11z" fill="#2e57b5"/><path d="m17 23 5 5 9-9" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+"daniel-2-7":DB("#3a2a5c")+'<path d="M8 34 6 15l10 8 8-12 8 12 10-8-2 19z" fill="#ffc83d"/><rect x="8" y="34" width="32" height="5" fill="#e0a520"/><circle cx="24" cy="26" r="2.5" fill="#e8484f"/><circle cx="16" cy="29" r="2" fill="#4fc3f7"/><circle cx="32" cy="29" r="2" fill="#4fc3f7"/>',
+"tres-anjos":DB("#bfe3ff")+'<ellipse cx="14" cy="38" rx="12" ry="6" fill="#fff"/><ellipse cx="34" cy="40" rx="14" ry="6" fill="#fff"/><path d="M8 21h14l14-8v20l-14-8H8z" fill="#ffc83d"/><rect x="5" y="20" width="4" height="6" rx="1" fill="#e0a520"/><path d="M40 17l4-3M41 23h5M40 29l4 3" stroke="#e0a520" stroke-width="2" stroke-linecap="round"/>',
+"natal-quem-disse":DB("#ffe1e1")+'<path d="M7 8h26a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H19l-7 6v-6H7a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z" fill="#c62f3b"/><path d="M20 11l2 4.5 4.8.4-3.7 3.1 1.2 4.7L20 21.2l-4.3 2.5 1.2-4.7-3.7-3.1 4.8-.4z" fill="#ffd34d"/><circle cx="38" cy="38" r="6" fill="#2f8f4e"/><path d="M35 38h6M38 35v6" stroke="#fff" stroke-width="1.6"/>',
+"mimica-natal":DB("#1d2f5c")+'<circle cx="8" cy="10" r="1" fill="#fff"/><circle cx="40" cy="8" r="1.2" fill="#fff"/><circle cx="12" cy="30" r=".9" fill="#fff"/><path d="M24 5l3.5 8 8.5.7-6.5 5.5 2 8.3L24 23l-7.5 4.5 2-8.3-6.5-5.5 8.5-.7z" fill="#ffd34d"/><path d="M24 27v12" stroke="#ffd34d" stroke-width="1.5" stroke-dasharray="2 2"/><path d="M6 48l9-9 9 9zM24 48l9-9 9 9z" fill="#8a5a2b"/>',
+"natal-linha":DB("#e6f4ea")+'<path d="M4 32h40" stroke="#b3202f" stroke-width="3"/><circle cx="10" cy="32" r="4" fill="#ffd34d"/><circle cx="24" cy="32" r="4" fill="#2f8f4e"/><circle cx="38" cy="32" r="4" fill="#b3202f"/><path d="M16 13h16l-3 9H19z" fill="#c98f4a"/><path d="M16 13l-3-5M32 13l3-5" stroke="#8a5a2b" stroke-width="2" stroke-linecap="round"/><path d="M19 13c2-4 8-4 10 0z" fill="#f4e2b8"/>',
+"batismo-ceia":DB("#d6ecff")+'<path d="M0 34c6-3 10 3 16 0s10 3 16 0 10 3 16 0v14H0z" fill="#4a9fe0"/><path d="M27 9h14l-2 10a5 5 0 0 1-10 0z" fill="#8e2a4a"/><path d="M34 24v6M30 30h8" stroke="#c9a24a" stroke-width="2.4"/><path d="M5 24c0-7 17-7 17 0z" fill="#d9a05a"/><path d="M10 20l1 2M14 19v2M18 20l-1 2" stroke="#a8702e" stroke-width="1.4"/>'};
+const DLV={22:"n",23:"n",24:"n",2:"f",4:"f",8:"f",9:"f",12:"f",15:"f",1:"m",3:"m",5:"m",7:"m",10:"m",13:"m",16:"m",21:"m",6:"d",11:"d",14:"d",17:"d",18:"d",19:"d",20:"d"};
+const DLVT={n:["🎄","Edição de Natal","O nascimento de Jesus em três dinâmicas"],f:["🟢","Nível fácil","Para começar, crianças e visitantes"],m:["🟡","Nível médio","Para quem já conhece as histórias da Bíblia"],d:["🟣","Nível difícil","Para quem estuda a Bíblia e as doutrinas"]};
+$("menu").innerHTML=["n","f","m","d"].map(L=>`<div class="mlv mlv-${L}"><h2>${DLVT[L][0]} ${DLVT[L][1]}</h2><p>${DLVT[L][2]}</p></div>`+menuItems.filter(([,n])=>(DLV[n]||"m")===L).map(([k,n,t,d])=>`<button class="card lvc-${L}" data-go="${k}"><span class="num${DIL[k]?" ill":""}" aria-hidden="true">${DIL[k]?`<svg viewBox="0 0 48 48">${DIL[k]}</svg>`:DIC[k]?`<svg viewBox="0 0 24 24">${DIC[k]}</svg>`:n}</span><span><b><span class="dn">Dinâmica ${n} · </span><span class="cn">${esc(t)}</span></b><span class="d">${esc(d)}</span></span></button>`).join("")).join("");
 $("menu").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)location.hash=b.dataset.go});
 
 /* lista com marcação */
@@ -619,7 +724,7 @@ function fitList(){const L=LISTS[cur],b=$("gBody");b.classList.toggle("fit",!!L.
 addEventListener("resize",()=>{if(!TV&&view==="list"){clearTimeout(fitList.t);fitList.t=setTimeout(()=>{fitList.k="";renderList()},200)}});
 let cur=null,used=[],hint=-1,hl=0,hOpen=false,hidden=false,mix=false,perm=null,tvOn=load("tvon",true);
 function newPerm(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function renderTvBtns(){document.querySelectorAll("[data-tvtoggle]").forEach(b=>{b.textContent=tvOn?"Telão: mostrando":"Telão: pausado";b.setAttribute("aria-label",b.textContent);b.dataset.ic=tvOn?"📺":"🚫📺";b.setAttribute("aria-pressed",tvOn)})}
+function renderTvBtns(){document.querySelectorAll("[data-tvtoggle]").forEach(b=>{b.textContent=tvOn?"Telão: mostrando":"Telão: pausado";b.setAttribute("aria-label",b.textContent);b.dataset.ic=tvOn?"📺":"🚫📺";b.dataset.short=tvOn?"Telão ligado":"Telão pausado";b.setAttribute("aria-pressed",tvOn)})}
 document.addEventListener("click",e=>{if(e.target.closest("[data-tvtoggle]")){tvOn=!tvOn;save("tvon",tvOn);renderTvBtns();publish()}});
 renderTvBtns();
 function total(){return LISTS[cur].groups.reduce((a,g)=>a+g.items.length,0)}
@@ -650,8 +755,8 @@ $("gBody").addEventListener("click",e=>{const b=e.target.closest(".tile");if(!b)
 $("undo").onclick=()=>{used.pop();save(cur,used);renderList()};
 let confirmT=0;
 $("reset").onclick=()=>{hint=-1;const b=$("reset");
-  if(!confirmT){b.textContent="Toque de novo para limpar";b.dataset.ic="⟲ Toque de novo";confirmT=setTimeout(()=>{confirmT=0;b.textContent="Recomeçar";b.dataset.ic="⟲"},2500);return}
-  clearTimeout(confirmT);confirmT=0;b.textContent="Recomeçar";b.dataset.ic="⟲";used=[];save(cur,used);renderList()};
+  if(!confirmT){b.textContent="Toque de novo para limpar";b.dataset.ic="⟲ Toque de novo";b.dataset.short="Toque de novo";confirmT=setTimeout(()=>{confirmT=0;b.textContent="Recomeçar";b.dataset.ic="⟲";b.dataset.short="Recomeçar"},2500);return}
+  clearTimeout(confirmT);confirmT=0;b.textContent="Recomeçar";b.dataset.ic="⟲";b.dataset.short="Recomeçar";used=[];save(cur,used);renderList()};
 
 /* quem sou eu */
 let order=[],pos=0,shown=1,revealed=false;
@@ -709,10 +814,10 @@ function mDraw(c){const words=MIM[c][3],k=MIM[c][0],pool=mPool(c);let u=(mUsed[k
   mW=free[Math.floor(Math.random()*free.length)];u.push(mW);mUsed[k]=u;save("mimica-usados",mUsed);mCur[k]=mW;save("mimica-atual",mCur);
   mCat=c;mSeen=false;mOk=false;mStop();mT0=0;mStopAt=0;renderMim()}
 function renderMim(){
-  $("mCats").innerHTML=MIM.map(([k,ic,nm],i)=>`<button class="cat${i===mCat?" on":""}" data-c="${i}" aria-pressed="${i===mCat}"><span aria-hidden="true">${ic}</span>${nm}</button>`).join("");
+  $("mCats").innerHTML=MIM.map(([k,ic,nm],i)=>(mOnly>=0?i!==mOnly:i===NATM)?"":`<button class="cat${i===mCat?" on":""}" data-c="${i}" aria-pressed="${i===mCat}"><span aria-hidden="true">${ic}</span>${nm}</button>`).join("");
   const has=mCat>=0;$("mWord").hidden=!has;
   $("mLv").innerHTML=lvBar(mLv);
-  $("mCatName").textContent=has?`${MIM[mCat][2]} · ${MIM[mCat][1]}`:"Escolha pessoa, história ou objeto";
+  $("mCatName").textContent=has?`${MIM[mCat][2]} · ${MIM[mCat][1]}`:(mOnly>=0?"Toque em Presépio para sortear um personagem":"Escolha pessoa, história ou objeto");
   if(has){const show=mSeen||mOk;$("mWord").className="secret"+(show?"":" cov");$("mWord").innerHTML=show?`${esc(MIM[mCat][3][mW])}<small class="rf" style="display:block;font:700 16px 'Nunito Sans',sans-serif;color:#cfe3e1;margin-top:6px">${esc(MIM[mCat][4][mW])}</small><small style="display:block;font:italic 600 17px/1.35 'Nunito Sans',sans-serif;color:#fff;margin-top:8px">${esc(MIM[mCat][5][mW]||"")}</small>`:"Toque aqui para ver a palavra (só quem vai imitar)"}
   const pl=has?mPool(mCat):[],ua=has?(mUsed[MIM[mCat][0]]||[]):[],u=pl.filter(i=>ua.includes(i)).length;
   $("mCount").textContent=has?`${u} de ${pl.length} usadas`:"";
@@ -842,7 +947,7 @@ let fbApp=null,fbAuth=null,authMod=null,me=null,authorized=false,onAuthorized=[]
 async function fbInit(){if(fbApp)return fbApp;const {initializeApp}=await import(FBV+"firebase-app.js");fbApp=initializeApp(FB_CFG);return fbApp}
 async function token(){try{return me?await me.getIdToken():null}catch(e){return null}}
 async function aFetch(url,opt={}){const t=await token();const h={...(opt.headers||{})};if(t)h.authorization="Bearer "+t;return fetch(url,{...opt,headers:h})}
-function gate(msg,btns={}){$("gate").hidden=false;$("gateMsg").textContent=msg;$("gateIn").hidden=!btns.in;$("gateOut").hidden=!btns.out;$("gateLocal").hidden=!btns.local}
+function gate(msg,btns={}){$("gate").hidden=false;$("gateMsg").textContent=msg;$("gateIn").hidden=!btns.in;$("gateOut").hidden=!btns.out;$("gateLocal").hidden=!btns.local&&navigator.onLine}
 function letIn(){if(authorized)return;authorized=true;$("gate").hidden=true;showAcct();onAuthorized.splice(0).forEach(f=>f())}
 function showAcct(){const a=$("acct");if(!a)return;a.hidden=!me;if(me)a.innerHTML=`Conectado como ${esc(me.email||"")}<button type="button" id="acctOut">Sair</button>`}
 async function checkAccess(){gate("Verificando acesso…");
@@ -905,7 +1010,7 @@ function route(){
   if(LISTS[h]){view="list";sec="game";cur=h;hint=load(h+"-dica",-1);hl=load(h+"-dical",0);hOpen=hint>=0;if(h==="discipulos"&&!load("disc-ordem2",false)){save("discipulos",[]);save("disc-ordem2",true)}used=load(h,[]);hidden=load(h+"-hide",false);mix=load(h+"-mix",false);perm=load(h+"-perm",null);if(mix&&(!perm||perm.length!==total())){perm=newPerm(total());save(h+"-perm",perm)}}
   else if(h==="quem-sou-eu"){view="who";sec="who";if(!order.length)shuffle();shown=1;revealed=false}
   else if(h==="ache-o-verso"){view="verse";sec="verse";vShown=false;vT0=0;vStopAt=0;{const ix=vIdx(VERSO[vPos][3]);if(!ix.includes(vPos))vPos=ix[0]}}
-  else if(h==="mimica"){view="mim";sec="mim";mCat=-1;mW=-1;mOk=false;mSeen=false;mT0=0;mStopAt=0}
+  else if(h==="mimica"||h==="mimica-natal"){view="mim";sec="mim";mOnly=h==="mimica-natal"?NATM:-1;$("mTitle").textContent=mOnly>=0?"Mímica do presépio":"Mímica";mCat=-1;mW=-1;mOk=false;mSeen=false;mT0=0;mStopAt=0}
   else if(QZ[h]){view="quiz";sec="quiz";qStart(h)}
   else view="home";
   $(sec).hidden=false;
@@ -1059,7 +1164,7 @@ function renderTV(){
       :`<div class="tvwho${n>1?" sm":""}">Quem sou eu?</div>`+(n>1?`<ol class="tvlist sm">${hints.slice(0,last).map((h,i)=>`<li>${lt(i)}${esc(h)}</li>`).join("")}</ol>`:"")+
        (last>=0?`<div class="tvhint lv${last}${flying.has(hid)?" hold":""}" data-sp="${hid}"><span class="lvt">Dica ${last+1} · ${NIV[last]}</span><br>${esc(hints[last])}</div>`:""))+`</div>`;
   }else if(s.view==="mim"&&s.mim){
-    const m=s.mim,C=MIM[m.c],pm=tvPrev.mim;title="Dinâmica 8 · Mímica";
+    const m=s.mim,C=MIM[m.c],pm=tvPrev.mim;title=m.c===NATM?"Dinâmica 23 · Mímica do presépio":"Dinâmica 8 · Mímica";
     if(!C){body=`<div class="tvc"><div class="tvwho">Mímica</div><p class="tvwait">Escolha: pessoa, história ou objeto</p></div>`}
     else{const wd=C[3][m.w],id=`mim:${m.c}:${m.w}`;count=C[2];
       if(pm&&m.ok&&!(pm.ok&&pm.c===m.c&&pm.w===m.w)){spotNext={id,text:wd,ref:C[4][m.w],ms:2400};flying.add(id)}
@@ -1145,6 +1250,15 @@ if(TV){
   setTimeout(()=>$("tvTip").classList.add("fade"),10000);
 }else{started=true;addEventListener("hashchange",route);route()}
 startAuth();
+}
+</script>
+<script>
+/* modo offline: guarda o site no aparelho no primeiro acesso e avisa quando estiver sem internet */
+{
+  if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
+  const tv=new URLSearchParams(location.search).has("telao"),bar=document.getElementById("offBar");
+  const upd=()=>{if(bar)bar.hidden=tv||navigator.onLine};
+  addEventListener("online",upd);addEventListener("offline",upd);upd();
 }
 </script>
 </body>
