@@ -341,14 +341,6 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
 .nqexp{font:400 calc(2.4*var(--u))/1.4 "Nunito Sans",sans-serif;color:#e8f1f0;margin-top:1vh;text-wrap:balance}
 .lnh{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:calc(1*var(--u));margin:1vh 0 2vh}
 .lnh .tvcat{margin:0}
-.tbar{display:flex;flex-direction:column;align-items:center;gap:10px;margin:14px auto;padding:12px 14px;max-width:640px;border:2px solid var(--line);border-radius:16px;background:var(--tile)}
-.tbl{font:800 17px/1.2 "Nunito Sans",sans-serif;color:var(--ink);display:flex;align-items:center;gap:12px}
-.tbl .clock{margin:0;font-size:30px}
-.tbb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
-.tbtn{min-height:52px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);font:800 16px/1.1 "Nunito Sans",sans-serif;cursor:pointer;padding:6px}
-.tbtn.go{background:var(--gold);border-color:var(--gold);color:#0d2a30}
-.tbtn:disabled{opacity:.4;cursor:default}
-@media (max-width:520px){.tbb{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -493,9 +485,9 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
       <button class="secret cov" id="mWord" hidden></button>
       <button class="clock" id="mClock" title="Tocar para começar a contar do zero">0:00</button>
     </div>
-    <div class="tbar" id="mTbar"><div class="tbl">⏱ Tempo</div><div class="tbb"><button class="tbtn go" id="mGo2" type="button">▶ Valendo!</button><button class="tbtn" id="mPa" type="button">⏸ Pausar</button><button class="tbtn" id="mCo" type="button">⏵ Continuar</button><button class="tbtn" id="mZe" type="button">⟲ Zerar</button></div></div>
-    <button id="mStart" hidden></button>
     <div class="row">
+      <button class="big gold" id="mStart">Valendo!</button>
+      <button class="big" id="mPause" type="button">⏸ Pausar</button>
       <button class="big red" id="mOk">Acertou!</button>
       <button class="big" id="mNext">Outra palavra</button>
     </div>
@@ -517,7 +509,7 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
   <div class="wrap who">
     <div class="hnums" id="qLv" hidden style="justify-content:center;margin-bottom:14px" aria-label="Nível"></div>
     <div class="row" id="qZeroRow" hidden style="margin:0 0 14px"><button class="big" id="qZero" type="button">⟲ Zerar palavras</button></div>
-    <div id="qTimeRow" hidden><div class="tbar"><div class="tbl">⏱ Tempo <span class="clock" id="qClock">0:00</span></div><div class="tbb"><button class="tbtn go" id="qGo" type="button">▶ Valendo!</button><button class="tbtn" id="qPa" type="button">⏸ Pausar</button><button class="tbtn" id="qCo" type="button">⏵ Continuar</button><button class="tbtn" id="qZe" type="button">⟲ Zerar</button></div></div></div>
+    <div class="row" id="qTimeRow" hidden style="margin:0 0 14px;align-items:center;justify-content:center;gap:14px"><button class="big gold" id="qGo" type="button">⏱ Valendo!</button><button class="big" id="qPause" type="button">⏸ Pausar</button><span class="clock" id="qClock" style="margin:0">0:00</span></div>
     <div class="stage" id="qStage"></div>
     <ol class="hints" id="qList"></ol>
     <button class="secret cov" id="qSecret"></button>
@@ -867,16 +859,13 @@ function renderMim(){
   if(has){const show=mSeen||mOk;$("mWord").className="secret"+(show?"":" cov");$("mWord").innerHTML=show?`${esc(MIM[mCat][3][mW])}<small class="rf" style="display:block;font:700 16px 'Nunito Sans',sans-serif;color:#cfe3e1;margin-top:6px">${esc(MIM[mCat][4][mW])}</small><small style="display:block;font:italic 600 17px/1.35 'Nunito Sans',sans-serif;color:#fff;margin-top:8px">${esc(MIM[mCat][5][mW]||"")}</small>`:"Toque aqui para ver a palavra (só quem vai imitar)"}
   const pl=has?mPool(mCat):[],ua=has?(mUsed[MIM[mCat][0]]||[]):[],u=pl.filter(i=>ua.includes(i)).length;
   $("mCount").textContent=has?`${u} de ${pl.length} usadas`:"";
-  $("mStart").disabled=!has||mOk;$("mGo2").disabled=!has||mOk;$("mPa").disabled=!mT0||!!mStopAt||mOk;$("mCo").disabled=!mT0||!mStopAt||mOk;$("mZe").disabled=!mT0;$("mOk").disabled=!has||mOk;$("mNext").disabled=!has;
+  $("mStart").disabled=!has||mOk;$("mPause").disabled=!mT0||mOk;$("mPause").textContent=mT0&&mStopAt&&!mOk?"▶ Continuar":"⏸ Pausar";$("mOk").disabled=!has||mOk;$("mNext").disabled=!has;
   $("mClock").textContent=clockText(mT0,mStopAt);publish();
 }
 $("mCats").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b)mPick(+b.dataset.c)});
 $("mWord").onclick=()=>{if(mOk)return;mSeen=!mSeen;renderMim()};
 $("mStart").onclick=()=>{clearInterval(mTimer);mSeen=false;mT0=Date.now();mStopAt=0;mTimer=setInterval(()=>{$("mClock").textContent=clockText(mT0,0)},250);renderMim()};
-$("mGo2").onclick=()=>$("mStart").click();
-$("mPa").onclick=()=>{if(!mT0||mStopAt||mOk)return;mStopAt=Date.now();clearInterval(mTimer);mTimer=0;renderMim()};
-$("mCo").onclick=()=>{if(!mT0||!mStopAt||mOk)return;mT0+=Date.now()-mStopAt;mStopAt=0;clearInterval(mTimer);mTimer=setInterval(()=>{$("mClock").textContent=clockText(mT0,0)},250);renderMim()};
-$("mZe").onclick=()=>{clearInterval(mTimer);mTimer=0;mT0=0;mStopAt=0;renderMim()};
+$("mPause").onclick=()=>{if(!mT0||mOk)return;if(!mStopAt){mStopAt=Date.now();clearInterval(mTimer);mTimer=0}else{mT0+=Date.now()-mStopAt;mStopAt=0;clearInterval(mTimer);mTimer=setInterval(()=>{$("mClock").textContent=clockText(mT0,0)},250)}renderMim()};
 $("mOk").onclick=()=>{mStop();mOk=true;renderMim()};
 $("mNext").onclick=()=>{if(mCat>=0)mDraw(mCat)};
 let mZeroT=0;
@@ -900,7 +889,7 @@ function qItem(){clearInterval(qTimer);qT0=0;qStop=0;qSt=0;qRv=false;qSeen=false
   if(LIN(qG)){const n=it[1].length;do{qPerm=qShuf(n)}while(n>1&&qPerm.every((v,i)=>v===i))}else qPerm=null;
   save("qz-"+qG,{ord:qOrd,pos:qPos})}
 function renderQuiz(){const Q=QZ[qG],it=Q.items[qOrd[qPos]],N=qOrd.length,stp=qSteps(qG,it);
-  $("qTitle").textContent=Q.t;$("qCount").textContent=`${qPos+1} de ${N}`;$("qZeroRow").hidden=qG!=="natal-quem-disse";$("qTimeRow").hidden=qG!=="natal-quem-disse"&&!LIN(qG);$("qClock").textContent=clockText(qT0,qStop);$("qGo").disabled=qRv;$("qPa").disabled=!qT0||!!qStop||qRv;$("qCo").disabled=!qT0||!qStop||qRv;$("qZe").disabled=!qT0;
+  $("qTitle").textContent=Q.t;$("qCount").textContent=`${qPos+1} de ${N}`;$("qZeroRow").hidden=qG!=="natal-quem-disse";$("qTimeRow").hidden=qG!=="natal-quem-disse"&&!LIN(qG);$("qClock").textContent=clockText(qT0,qStop);$("qGo").disabled=qRv;$("qPause").disabled=!qT0||qRv;$("qPause").textContent=qT0&&qStop&&!qRv?"▶ Continuar":"⏸ Pausar";
   const LV=Q.lv?"":"";$("qLv").hidden=!Q.lv;if(Q.lv)$("qLv").innerHTML=lvBar(LV);$("qNote").textContent=Q.note;
   let st="",li="",sec="";
   if(qG==="parabolas"||CLU(qG)){st=qRv?`<div class="small">${esc(it[2])}</div><div class="ans">${esc(it[0])}</div><div class="small">${esc(it[1])}</div>`:`<div class="small">${qTxt(it)}</div><div class="q">?</div>`;li=qClues(it[3],qSt,qRv);sec=it[0]}
@@ -930,9 +919,7 @@ function qCheck(){const f=QZ[qG].items[qOrd[qPos]][1];if(qSel.length<f.length||q
 $("qList").addEventListener("click",e=>{const b=e.target.closest("[data-pk]");if(!b||qRv||!LIN(qG))return;const j=+b.dataset.pk;
   qWrong=[];qSel=qSel.includes(j)?qSel.filter(x=>x!==j):[...qSel,j];renderQuiz()});
 $("qShow").onclick=()=>{if(qT0&&!qStop)qStop=Date.now();clearInterval(qTimer);qRv=true;renderQuiz()};
-$("qPa").onclick=()=>{if(!qT0||qStop||qRv)return;qStop=Date.now();clearInterval(qTimer);renderQuiz()};
-$("qCo").onclick=()=>{if(!qT0||!qStop||qRv)return;qT0+=Date.now()-qStop;qStop=0;clearInterval(qTimer);qTimer=setInterval(()=>{$("qClock").textContent=clockText(qT0,0)},250);renderQuiz()};
-$("qZe").onclick=()=>{clearInterval(qTimer);qT0=0;qStop=0;renderQuiz()};
+$("qPause").onclick=()=>{if(!qT0||qRv)return;if(!qStop){qStop=Date.now();clearInterval(qTimer)}else{qT0+=Date.now()-qStop;qStop=0;clearInterval(qTimer);qTimer=setInterval(()=>{$("qClock").textContent=clockText(qT0,0)},250)}renderQuiz()};
 $("qGo").onclick=()=>{clearInterval(qTimer);qT0=Date.now();qStop=0;qTimer=setInterval(()=>{$("qClock").textContent=clockText(qT0,0)},250);renderQuiz()};
 let qZeroT=0;
 $("qZero").onclick=()=>{const b=$("qZero");
