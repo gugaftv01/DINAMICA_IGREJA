@@ -1249,7 +1249,7 @@ function renderTV(){
     else if(SCR(z.g)){const hid=`qzc:${z.g}:${z.i}:${z.st}`;
       if(pz&&!z.rv&&same&&z.st>pz.st){spotNext={id:hid,text:z.st>=2?"Começa com "+it[0][0]:it[1],tag:"Dica",cls:"hint",ms:2400};flying.add(hid)}
       if(newRv){spotNext={id:aid,text:it[0],ref:it[2],cls:"sans",ms:2400};flying.add(aid)}
-      body=`<div class="tvc">${head}<div class="tvans" style="letter-spacing:.12em">${esc(qScr(it[0]))}</div>`+(z.rv?`<div class="tvans${hold(aid)}" data-sp="${aid}" style="color:#f2c14e">${esc(it[0])}</div><div class="tvref">${esc(it[2])}</div>`:"")+
+      body=`<div class="tvc"><div class="tvans" style="letter-spacing:.12em">${esc(qScr(it[0]))}</div>`+(z.rv?`<div class="tvans${hold(aid)}" data-sp="${aid}" style="color:#f2c14e">${esc(it[0])}</div><div class="tvref">${esc(it[2])}</div>`:"")+
         (z.st>=1&&!z.rv?`<div class="tvhint lv2${hold(hid)}" data-sp="${hid}"><span class="lvt">Dica</span><br>${esc(it[1])}${z.st>=2?`<div class="tvold" style="opacity:1">Começa com ${esc(it[0][0])}</div>`:""}</div>`:"")+`</div>`}
     else if(ASK(z.g)){if(newRv){spotNext={id:aid,text:it[1],ref:it[2],cls:"sans",ms:2600};flying.add(aid)}
       if(z.g==="natal-quem-disse"){title="";body=`<div class="tvc nqd"><div class="nqq">Quem disse isso? <span class="tvclock nqclk" id="tvClock">${tvClk(z)}</span></div><div class="nqbox nqfala">${esc(it[0])}${z.rv?`<div class="nqref">${esc(it[2])}</div>`:""}</div>`+(z.rv?`<div class="nqbox nqresp"><div class="nqlab">Quem disse</div><div class="tvans nqwho${hold(aid)}" data-sp="${aid}">${esc(it[1])}</div>${it[3]?`<div class="nqexp">${esc(it[3])}</div>`:""}</div>`:"")+`</div>`}else
