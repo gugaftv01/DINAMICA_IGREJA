@@ -344,6 +344,11 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
 .plist li.lead,.plist li.team.lead{background:#f2c14e;border-color:#d9a21f;color:#0d2a30}
 .plist li.lead .nm,.plist li.lead .pt,.plist li.lead small{color:#0d2a30}
 .lnh .nqclk{font-size:calc(2.8*var(--u))!important;padding:.1em .5em}
+.scrw .sl{display:inline-block;margin:0 .1em;will-change:transform}
+.scrw.gold{color:#f2c14e;text-shadow:0 0 calc(2*var(--u)) rgba(242,193,78,.45)}
+.scrw.gold .sl{animation:scrfloat 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*.12s)}
+@keyframes scrfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.4vh)}}
+.scrref{transition:opacity .5s}.scrref.late{opacity:0}
 </style>
 </head>
 <body>
@@ -1181,6 +1186,7 @@ let badNext=false;
 function badFlash(){const d=document.createElement("div");d.className="badflash";d.innerHTML=`⏳ TEMPO ERRADO!<small>Ordem errada — tentem de novo</small>`;$("tv").append(d);
   const m=$("tvMain");m.classList.remove("shake2","scramble");void m.offsetWidth;m.classList.add("shake2","scramble");
   clearTimeout(badFlash.t);badFlash.t=setTimeout(()=>{m.classList.remove("shake2","scramble");d.remove()},1700)}
+let scrFlip=null,scrBusy=false;const scrDone=new Set();
 function renderTV(){
   const s=tvState||{view:"home",players:[]};
   let title="",count="",body="";
@@ -1248,8 +1254,11 @@ function renderTV(){
       body=`<div class="tvc">${head}<div class="tvquote">“${esc(it[0])}”</div>`+(z.rv?`<div class="tvans${hold(aid)}" data-sp="${aid}">${esc(it[2])}</div>`:z.st?`<div class="tvhint lv2${hold(bid)}" data-sp="${bid}"><span class="lvt">Livro</span><br>${esc(it[1])}</div>`:`<div class="tvsmall">Em que livro? Em que capítulo?</div>`)+`</div>`}
     else if(SCR(z.g)){const hid=`qzc:${z.g}:${z.i}:${z.st}`;
       if(pz&&!z.rv&&same&&z.st>pz.st){spotNext={id:hid,text:z.st>=2?"Começa com "+it[0][0]:it[1],tag:"Dica",cls:"hint",ms:2400};flying.add(hid)}
-      if(newRv){spotNext={id:aid,text:it[0],ref:it[2],cls:"sans",ms:2400};flying.add(aid)}
-      body=`<div class="tvc"><div class="tvans" style="letter-spacing:.12em">${esc(qScr(it[0]))}</div>`+(z.rv?`<div class="tvans${hold(aid)}" data-sp="${aid}" style="color:#f2c14e">${esc(it[0])}</div><div class="tvref">${esc(it[2])}</div>`:"")+
+      const S=qScr(it[0]).split(" "),C=[...it[0].toUpperCase()],used=[],src=C.map(c=>{const j=S.findIndex((x,k)=>x===c&&!used.includes(k));used.push(j);return j});
+      if(newRv){const old=[...document.querySelectorAll("#tvMain .scrw .sl")].map(e=>e.getBoundingClientRect());if(old.length===S.length)scrFlip={old,src}}
+      const L=z.rv?C:S;
+      const sid=`${z.g}:${z.i}`,done=scrDone.has(sid)||(z.rv&&!newRv&&!scrFlip&&!scrBusy);if(z.rv&&done)scrDone.add(sid);if(!z.rv)scrDone.delete(sid);
+      body=`<div class="tvc"><div class="tvans scrw${z.rv&&done?" gold":""}" data-sid="${sid}">${L.map((c,k)=>`<span class="sl" style="--i:${k}">${esc(c)}</span>`).join("")}</div>`+(z.rv?`<div class="tvref scrref${done?"":" late"}">${esc(it[2])}</div>`:"")+
         (z.st>=1&&!z.rv?`<div class="tvhint lv2${hold(hid)}" data-sp="${hid}"><span class="lvt">Dica</span><br>${esc(it[1])}${z.st>=2?`<div class="tvold" style="opacity:1">Começa com ${esc(it[0][0])}</div>`:""}</div>`:"")+`</div>`}
     else if(ASK(z.g)){if(newRv){spotNext={id:aid,text:it[1],ref:it[2],cls:"sans",ms:2600};flying.add(aid)}
       if(z.g==="natal-quem-disse"){title="";body=`<div class="tvc nqd"><div class="nqq">Quem disse isso? <span class="tvclock nqclk" id="tvClock">${tvClk(z)}</span></div><div class="nqbox nqfala">${esc(it[0])}${z.rv?`<div class="nqref">${esc(it[2])}</div>`:""}</div>`+(z.rv?`<div class="nqbox nqresp"><div class="nqlab">Quem disse</div><div class="tvans nqwho${hold(aid)}" data-sp="${aid}">${esc(it[1])}</div>${it[3]?`<div class="nqexp">${esc(it[3])}</div>`:""}</div>`:"")+`</div>`}else
@@ -1272,7 +1281,12 @@ function renderTV(){
   tvPrev.pod=s.pod?{...s.pod}:null;
   const cfNew=s.cf&&s.cf.n&&tvPrev.cfn!=null&&s.cf.n!==tvPrev.cfn&&s.tvOn!==false;tvPrev.cfn=s.cf?s.cf.n:0;
   if(cfNew){confetti();if(s.cf.name&&!podOn){spotNext={id:"cf:"+s.cf.n,text:"🎉 "+s.cf.name,tag:s.cf.k==="t"?"Equipe vencedora":"Vencedor",cls:"sans",ms:3000}}}
-  $("tvTitle").textContent=title;$("tvCount").textContent=count;$("tvMain").innerHTML=body;
+  $("tvTitle").textContent=title;$("tvCount").textContent=count;if(!(body===renderTV.lastBody&&body.includes("scrw")))$("tvMain").innerHTML=body;renderTV.lastBody=body;
+  {const w=document.querySelector("#tvMain .scrw");if(w&&scrFlip){scrBusy=true;const f=scrFlip,sid=w.dataset.sid,ls=[...w.querySelectorAll(".sl")];
+    ls.forEach((e,k)=>{const o=f.old[f.src[k]],n=e.getBoundingClientRect();if(o){e.style.transition="none";e.style.transform=`translate(${o.left-n.left}px,${o.top-n.top}px)`}});
+    w.offsetWidth;ls.forEach((e,k)=>{e.style.transition=`transform .9s cubic-bezier(.5,0,.2,1) ${k*.06}s`;e.style.transform=""});
+    setTimeout(()=>{scrBusy=false;scrDone.add(sid);ls.forEach(e=>{e.style.transition="";e.style.transform=""});w.classList.add("gold");const r=document.querySelector("#tvMain .scrref");if(r)r.classList.remove("late")},900+ls.length*60+100)}
+   scrFlip=null}
   {const nq=document.querySelector(".nqd");if(nq){let k=1;const room=()=>innerHeight-nq.getBoundingClientRect().top-innerHeight*.03;nq.style.setProperty("--k",k);while(nq.scrollHeight>room()&&k>.45){k-=.05;nq.style.setProperty("--k",k.toFixed(2))}}}
   const fg=document.querySelector(".tvgrid.fit");
   if(fg){const k=[s.cur,(s.used||[]).length,innerWidth,innerHeight,s.hint,s.hl].join("|"),u=Math.min(innerWidth,tall()?innerHeight*.52:innerHeight*1.78)/100;
