@@ -815,7 +815,7 @@ $("wNext").onclick=()=>{pos++;if(pos>=order.length)shuffle();shown=1;revealed=fa
 
 /* ache o verso */
 let vDone=load("verso-feitos",[]);
-let vPos=0,vShown=false,vT0=0,vStopAt=0,vTimer=0;
+let vPj=false,vPos=0,vShown=false,vT0=0,vStopAt=0,vTimer=0;
 const fmt=ms=>{const s=Math.max(0,Math.floor(ms/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
 const clockText=(t0,stop)=>t0?fmt((stop||Date.now())-t0):"0:00";
 function vStop(){clearInterval(vTimer);vTimer=0;if(vT0&&!vStopAt){vStopAt=Date.now();publish()}}
@@ -825,18 +825,18 @@ function renderVerse(){
   const [w,mean,refs,ti]=VERSO[vPos],T=TEMAS[ti],idx=vIdx(ti).map(i=>[VERSO[i],i]);$("vLv").innerHTML=lvBar(vLv);
   $("vTemas").innerHTML=TEMAS.map(([k,ic,nm],i)=>(vOnly?i!==NATV:i===NATV)?"":`<button class="cat${i===ti?" on":""}" data-t="${i}" aria-pressed="${i===ti}"><span aria-hidden="true">${ic}</span>${nm}</button>`).join("");
   $("vWords").innerHTML=idx.map(([x,i])=>`<button data-v="${i}" class="${i===vPos?"on":vDone.includes(i)?"done":""}" aria-pressed="${i===vPos}">${esc(x[0])}</button>`).join("");
-  $("vWhere").textContent=T[3];
+  $("vWhere").textContent="";$("vWhere").hidden=true;
   $("vCount").textContent=`${T[2]} · palavra ${Math.max(1,idx.findIndex(([,i])=>i===vPos)+1)} de ${idx.length}`;$("vWord").textContent=w;
   $("vList").innerHTML=vShown?refs.map(([r,t])=>`<li><b>${esc(r)}</b>“${esc(t)}”</li>`).join(""):"";
   $("vMean").textContent=vShown?mean:"";$("vShow").disabled=vShown;$("vClock").textContent=clockText(vT0,vStopAt);publish();
 }
 $("vStart").onclick=()=>{clearInterval(vTimer);vT0=Date.now();vStopAt=0;$("vClock").textContent="0:00";vTimer=setInterval(()=>{$("vClock").textContent=clockText(vT0,0)},250);publish()};
 $("vShow").onclick=()=>{vStop();vShown=true;renderVerse()};
-function vGo(i){vStop();if(vT0&&!vDone.includes(vPos)){vDone.push(vPos);save("verso-feitos",vDone)}vT0=0;vStopAt=0;vPos=i;vShown=false;renderVerse()}
-$("vNext").onclick=()=>{const idx=vIdx(VERSO[vPos][3]);vGo(idx[(idx.indexOf(vPos)+1)%idx.length])};
+function vGo(i){vPj=false;vStop();if(vT0&&!vDone.includes(vPos)){vDone.push(vPos);save("verso-feitos",vDone)}vT0=0;vStopAt=0;vPos=i;vShown=false;renderVerse()}
+$("vNext").onclick=()=>{const idx=vIdx(VERSO[vPos][3]);vGo(idx[(idx.indexOf(vPos)+1)%idx.length]);vPj=true;publish()};
 $("vTemas").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b)vGo(vIdx(+b.dataset.t)[0])});
 $("vLv").addEventListener("click",e=>{const b=e.target.closest("[data-lv]");if(!b)return;vLv=b.dataset.lv;save("verso-lv",vLv);const idx=vIdx(VERSO[vPos][3]);if(idx.includes(vPos))renderVerse();else vGo(idx[0])});
-$("vWords").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b)vGo(+b.dataset.v)});
+$("vWords").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b){vGo(+b.dataset.v);vPj=true;publish()}});
 $("full3").onclick=fs;$("vClock").onclick=()=>$("vStart").click();
 
 /* mímica */
@@ -1057,7 +1057,7 @@ function route(){
   let sec="home";
   if(LISTS[h]){view="list";sec="game";cur=h;hint=load(h+"-dica",-1);hl=load(h+"-dical",0);hOpen=hint>=0;if(h==="discipulos"&&!load("disc-ordem2",false)){save("discipulos",[]);save("disc-ordem2",true)}used=load(h,[]);hidden=load(h+"-hide",false);mix=load(h+"-mix",false);perm=load(h+"-perm",null);if(mix&&(!perm||perm.length!==total())){perm=newPerm(total());save(h+"-perm",perm)}}
   else if(h==="quem-sou-eu"){view="who";sec="who";if(!order.length)shuffle();shown=1;revealed=false}
-  else if(h==="ache-o-verso"||h==="natal-verso"){view="verse";sec="verse";vOnly=h==="natal-verso";vShown=false;vT0=0;vStopAt=0;{const t0=VERSO[vPos][3],ti=vOnly?NATV:(t0===NATV?0:t0),ix=vIdx(ti);if(!ix.includes(vPos))vPos=ix[0]}$("vTitle").textContent=vOnly?"Ache o verso de Natal":"Ache o verso"}
+  else if(h==="ache-o-verso"||h==="natal-verso"){view="verse";sec="verse";vOnly=h==="natal-verso";vPj=false;vShown=false;vT0=0;vStopAt=0;{const t0=VERSO[vPos][3],ti=vOnly?NATV:(t0===NATV?0:t0),ix=vIdx(ti);if(!ix.includes(vPos))vPos=ix[0]}$("vTitle").textContent=vOnly?"Ache o verso de Natal":"Ache o verso"}
   else if(h==="mimica"||h==="mimica-natal"){view="mim";sec="mim";mOnly=h==="mimica-natal"?1:-1;$("mTitle").textContent=mOnly>=0?"Mímica de Natal":"Mímica";mCat=-1;mW=-1;mOk=false;mSeen=false;mT0=0;mStopAt=0}
   else if(QZ[h]){view="quiz";sec="quiz";qStart(h)}
   else view="home";
@@ -1070,7 +1070,7 @@ function route(){
 /* sincronização com o monitor 2 */
 function publish(){
   if(TV||!started)return;
-  const st={view,cur,used,hint,hl,hidden,mix,perm,tvOn,cf,pod,who:order.length?{i:order[pos],n:order.length,pos,shown,revealed}:null,verse:{pos:vPos,shown:vShown,t0:vT0,stop:vStopAt},mim:{c:mCat,w:mW,ok:mOk,t0:mT0,stop:mStopAt},qz:qG?{g:qG,i:qOrd[qPos],n:qOrd.length,pos:qPos,st:qSt,rv:qRv,p:qPerm,sel:qSel,wr:qWrong,win:qWin,err:qErr,t0:qT0,stop:qStop}:null,players,teams,ts:Date.now()};
+  const st={view,cur,used,hint,hl,hidden,mix,perm,tvOn,cf,pod,who:order.length?{i:order[pos],n:order.length,pos,shown,revealed}:null,verse:{pos:vPos,shown:vShown,t0:vT0,stop:vStopAt,p:vPj},mim:{c:mCat,w:mW,ok:mOk,t0:mT0,stop:mStopAt},qz:qG?{g:qG,i:qOrd[qPos],n:qOrd.length,pos:qPos,st:qSt,rv:qRv,p:qPerm,sel:qSel,wr:qWrong,win:qWin,err:qErr,t0:qT0,stop:qStop}:null,players,teams,ts:Date.now()};
   save("live",st);try{bc&&bc.postMessage(st)}catch(e){}
   if(!userActed||remoteRender)return;
   clearTimeout(publish.t);publish.t=setTimeout(()=>pushLive(st),60);
@@ -1094,7 +1094,7 @@ function clean(st){if(!st||typeof st!=="object")return null;
   return {view:["home","list","who","verse","mim","quiz"].includes(st.view)?st.view:"home",cur:L,
     used:(Array.isArray(st.used)?st.used:[]).map(k=>int(k,N)).filter(k=>k>=0),hint:L?int(st.hint,N):-1,hl:Math.max(0,int(st.hl,4)),tvOn:st.tvOn!==false,
     who:w&&int(w.i,WHO.length)>=0?{i:int(w.i,WHO.length),n:Math.max(0,int(w.n,WHO.length+1)),pos:Math.max(0,int(w.pos,WHO.length)),shown:Math.max(0,int(w.shown,10)),revealed:!!w.revealed}:null,
-    verse:{pos:Math.max(0,int(v.pos,VERSO.length)),shown:!!v.shown,t0:num(v.t0),stop:num(v.stop)},
+    verse:{pos:Math.max(0,int(v.pos,VERSO.length)),shown:!!v.shown,t0:num(v.t0),stop:num(v.stop),p:!!v.p},
     mim:{c:mc,w:mc>=0?int(m.w,MIM[mc][3].length):-1,ok:!!m.ok,t0:num(m.t0),stop:num(m.stop)},
     cf:{n:num(st.cf&&st.cf.n),name:String((st.cf&&st.cf.name)||"").slice(0,40),k:st.cf&&st.cf.k==="t"?"t":"p"},pod:{k:st.pod&&st.pod.k==="t"?"t":"p",on:!!(st.pod&&st.pod.on)},
     qz:(()=>{const q=st.qz&&typeof st.qz==="object"?st.qz:null,Q=q&&Object.hasOwn(QZ,q.g)?QZ[q.g]:null;if(!Q)return null;const i=int(q.i,Q.items.length);if(i<0)return null;
@@ -1258,8 +1258,8 @@ function renderTV(){
     tvPrev.qz={g:z.g,i:z.i,st:z.st,rv:z.rv,err:z.err||0};
   }else if(s.view==="verse"&&s.verse){
     const [w,mean,refs,ti]=VERSO[s.verse.pos]||VERSO[0],T=TEMAS[ti];title=ti===NATV?"Dinâmica 26 · Ache o verso de Natal":"Dinâmica 7 · Ache o verso";count=T[2];
-    const go=s.verse.t0||s.verse.shown;
-    body=`<div class="tvc"><div class="tvcat"><span aria-hidden="true">${T[1]}</span>${esc(T[2])}</div><div class="tvsmall">${esc(T[3])}</div>${go?`<div class="tvans">${esc(w)}</div>`:`<div class="tvq">?</div>`}<div class="tvclock" id="tvClock">${tvClk(s.verse)}</div>`+
+    const go=s.verse.t0||s.verse.shown||s.verse.p;
+    body=`<div class="tvc"><div class="tvcat"><span aria-hidden="true">${T[1]}</span>${esc(T[2])}</div>${go?`<div class="tvans">${esc(w)}</div>`:`<div class="tvq">?</div>`}<div class="tvclock" id="tvClock">${tvClk(s.verse)}</div>`+
       (s.verse.shown?`<ol class="tvlist">${refs.map(([r,t])=>`<li><b>${esc(r)}</b>“${esc(t)}”</li>`).join("")}</ol><p class="tvsmall">${esc(mean)}</p>`:"")+`</div>`;
   }else{
     body=`<div class="tvhome">${document.querySelector(".logo").outerHTML}<h1 class="brand">DINÂMICA<small>IGREJA</small></h1></div>`;
