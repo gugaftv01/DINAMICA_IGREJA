@@ -329,6 +329,14 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
   .tvhint{max-width:94vw}
   .tvt{min-height:7vh;padding:1vh 1.5vw}
 }
+.nqd{display:flex;flex-direction:column;align-items:center;gap:3.5vh;padding-top:2vh}
+.nqbox{width:min(100%,calc(84*var(--u)));box-sizing:border-box;border-radius:calc(1.6*var(--u));padding:3.5vh calc(4*var(--u));box-shadow:0 calc(.8*var(--u)) calc(3*var(--u)) rgba(0,0,0,.3)}
+.nqfala{background:rgba(255,255,255,.1);border:calc(.3*var(--u)) solid #f2c14e;font:700 calc(4.2*var(--u))/1.4 "Nunito Sans",system-ui,sans-serif;text-transform:none;letter-spacing:0;text-wrap:balance;color:#fff}
+.nqresp{background:rgba(0,0,0,.22);border:calc(.2*var(--u)) solid rgba(255,255,255,.35)}
+.nqlab{font:700 calc(1.8*var(--u))/1.2 "Nunito Sans",sans-serif;text-transform:uppercase;letter-spacing:.12em;color:#f2c14e;margin-bottom:1vh}
+.nqwho{font:800 calc(5*var(--u))/1.15 "Nunito Sans",sans-serif;margin:0 0 1.2vh}
+.nqref{font:700 calc(2.4*var(--u))/1.3 "Nunito Sans",sans-serif;color:#cfe3e1}
+.nqexp{font:400 calc(2.4*var(--u))/1.4 "Nunito Sans",sans-serif;color:#e8f1f0;margin-top:1vh;text-wrap:balance}
 </style>
 </head>
 <body>
@@ -1229,7 +1237,8 @@ function renderTV(){
       body=`<div class="tvc">${head}<div class="tvans" style="letter-spacing:.12em">${esc(qScr(it[0]))}</div>`+(z.rv?`<div class="tvans${hold(aid)}" data-sp="${aid}" style="color:#f2c14e">${esc(it[0])}</div><div class="tvref">${esc(it[2])}</div>`:"")+
         (z.st>=1&&!z.rv?`<div class="tvhint lv2${hold(hid)}" data-sp="${hid}"><span class="lvt">Dica</span><br>${esc(it[1])}${z.st>=2?`<div class="tvold" style="opacity:1">Começa com ${esc(it[0][0])}</div>`:""}</div>`:"")+`</div>`}
     else if(ASK(z.g)){if(newRv){spotNext={id:aid,text:it[1],ref:it[2],cls:"sans",ms:2600};flying.add(aid)}
-      body=`<div class="tvc">${head}<div class="tvquote${z.g==="natal-quem-disse"?" box":""}">${esc(it[0])}</div>`+(z.rv?`<div class="tvans${hold(aid)}" data-sp="${aid}">${esc(it[1])}</div><div class="tvref">${esc(it[2])}</div>${it[3]?`<div class="tvsmall">${esc(it[3])}</div>`:""}`:"")+`</div>`}
+      if(z.g==="natal-quem-disse"){title="";body=`<div class="tvc nqd"><div class="nqbox nqfala">${esc(it[0])}</div>`+(z.rv?`<div class="nqbox nqresp"><div class="nqlab">Quem disse</div><div class="tvans nqwho${hold(aid)}" data-sp="${aid}">${esc(it[1])}</div><div class="nqref">${esc(it[2])}</div>${it[3]?`<div class="nqexp">${esc(it[3])}</div>`:""}</div>`:"")+`</div>`}else
+      body=`<div class="tvc">${head}<div class="tvquote">${esc(it[0])}</div>`+(z.rv?`<div class="tvans${hold(aid)}" data-sp="${aid}">${esc(it[1])}</div><div class="tvref">${esc(it[2])}</div>${it[3]?`<div class="tvsmall">${esc(it[3])}</div>`:""}`:"")+`</div>`}
     else if(VF(z.g)){if(newRv){spotNext={id:aid,text:it[1]?"VERDADEIRO":"FALSO",ref:it[2],cls:it[1]?"":"no",ms:2400};flying.add(aid)}
       body=`<div class="tvc">${head}<div class="tvquote">${esc(it[0])}</div>`+(z.rv?`<div class="tvverd ${it[1]?"ok":"no"}${hold(aid)}" data-sp="${aid}">${it[1]?"✅ VERDADEIRO":"❌ FALSO"}</div><div class="tvsmall">${esc(it[2])}</div>${it[3]!=="—"?`<div class="tvref">${esc(it[3])}</div>`:""}`:"")+`</div>`}
     else{const w=qWords(it),k=Math.min(z.st,w.length);if(newRv){spotNext={id:aid,text:it[1],ref:it[2],ms:2600};flying.add(aid)}
