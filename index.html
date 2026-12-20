@@ -330,6 +330,7 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
   .tvt{min-height:7vh;padding:1vh 1.5vw}
 }
 .nqd{display:flex;flex-direction:column;align-items:center;gap:3.5vh;padding-top:1vh}
+.nqclk{display:inline-block;margin-left:calc(2*var(--u));padding:.2em .6em;border:calc(.25*var(--u)) solid #f2c14e;border-radius:calc(1.2*var(--u));font-size:calc(3.8*var(--u));vertical-align:middle}
 .nqq{font:800 calc(4.6*var(--u))/1.15 "Nunito Sans",system-ui,sans-serif;color:#f2c14e;margin-bottom:-1vh}
 .nqbox{width:min(100%,calc(84*var(--u)));box-sizing:border-box;border-radius:calc(1.6*var(--u));padding:3.5vh calc(4*var(--u));box-shadow:0 calc(.8*var(--u)) calc(3*var(--u)) rgba(0,0,0,.3)}
 .nqfala{background:rgba(255,255,255,.1);border:calc(.3*var(--u)) solid #f2c14e;font:700 calc(4.2*var(--u))/1.4 "Nunito Sans",system-ui,sans-serif;text-transform:none;letter-spacing:0;text-wrap:balance;color:#fff}
@@ -505,6 +506,7 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
   <div class="wrap who">
     <div class="hnums" id="qLv" hidden style="justify-content:center;margin-bottom:14px" aria-label="Nível"></div>
     <div class="row" id="qZeroRow" hidden style="margin:0 0 14px"><button class="big" id="qZero" type="button">⟲ Zerar palavras</button></div>
+    <div class="row" id="qTimeRow" hidden style="margin:0 0 14px;align-items:center;justify-content:center;gap:14px"><button class="big gold" id="qGo" type="button">⏱ Valendo!</button><span class="clock" id="qClock" style="margin:0">0:00</span></div>
     <div class="stage" id="qStage"></div>
     <ol class="hints" id="qList"></ol>
     <button class="secret cov" id="qSecret"></button>
@@ -872,18 +874,18 @@ $("mZero").onclick=()=>{const b=$("mZero");
 $("full4").onclick=fs;$("mClock").onclick=()=>{if(mCat>=0&&!mOk)$("mStart").click()};
 
 /* dinâmicas 9 a 13 */
-let qG=null,qOrd=[],qPos=0,qSt=0,qRv=false,qSeen=false,qPerm=null,qSel=[],qWrong=[],qWin=false,qErr=0;
+let qT0=0,qStop=0,qTimer=0,qG=null,qOrd=[],qPos=0,qSt=0,qRv=false,qSeen=false,qPerm=null,qSel=[],qWrong=[],qWin=false,qErr=0;
 const qClues=(cl,st,rv)=>cl.map((h,i)=>`<li class="lv${i}${i<=st||rv?"":" hide"}"><span class="lvb">${NIV[i]}</span><span class="tx">${i<=st||rv?esc(h):"escondida"}</span><span class="pts">${NPTS[i]} pt${NPTS[i]>1?"s":""}</span></li>`).join("");
 const qShuf=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function qPool(g){const Q=QZ[g],L=Q.lv?"":"";const a=Q.items.map((_,i)=>i).filter(i=>!L||lvlOf(Q.items[i])===L);return a.length?a:Q.items.map((_,i)=>i)}
 const qMix=a=>qShuf(a.length).map(k=>a[k]);
 function qStart(g){qG=g;const sv=load("qz-"+g,null),pool=qPool(g),N=pool.length;
   if(sv&&Array.isArray(sv.ord)&&sv.ord.length===N&&sv.ord.every(i=>pool.includes(i))){qOrd=sv.ord;qPos=Math.min(sv.pos|0,N-1)}else{qOrd=qMix(pool);qPos=0}qItem()}
-function qItem(){qSt=0;qRv=false;qSeen=false;qSel=[];qWrong=[];qWin=false;qErr=0;const it=QZ[qG].items[qOrd[qPos]];
+function qItem(){clearInterval(qTimer);qT0=0;qStop=0;qSt=0;qRv=false;qSeen=false;qSel=[];qWrong=[];qWin=false;qErr=0;const it=QZ[qG].items[qOrd[qPos]];
   if(LIN(qG)){const n=it[1].length;do{qPerm=qShuf(n)}while(n>1&&qPerm.every((v,i)=>v===i))}else qPerm=null;
   save("qz-"+qG,{ord:qOrd,pos:qPos})}
 function renderQuiz(){const Q=QZ[qG],it=Q.items[qOrd[qPos]],N=qOrd.length,stp=qSteps(qG,it);
-  $("qTitle").textContent=Q.t;$("qCount").textContent=`${qPos+1} de ${N}`;$("qZeroRow").hidden=qG!=="natal-quem-disse";
+  $("qTitle").textContent=Q.t;$("qCount").textContent=`${qPos+1} de ${N}`;$("qZeroRow").hidden=qG!=="natal-quem-disse";$("qTimeRow").hidden=qG!=="natal-quem-disse";$("qClock").textContent=clockText(qT0,qStop);$("qGo").disabled=qRv;
   const LV=Q.lv?"":"";$("qLv").hidden=!Q.lv;if(Q.lv)$("qLv").innerHTML=lvBar(LV);$("qNote").textContent=Q.note;
   let st="",li="",sec="";
   if(qG==="parabolas"||CLU(qG)){st=qRv?`<div class="small">${esc(it[2])}</div><div class="ans">${esc(it[0])}</div><div class="small">${esc(it[1])}</div>`:`<div class="small">${qTxt(it)}</div><div class="q">?</div>`;li=qClues(it[3],qSt,qRv);sec=it[0]}
@@ -912,7 +914,8 @@ function qCheck(){const f=QZ[qG].items[qOrd[qPos]][1];if(qSel.length<f.length||q
   if(qWrong.length){const l=$("qList");l.classList.remove("shake2","scramble");void l.offsetWidth;l.classList.add("shake2","scramble");setTimeout(()=>l.classList.remove("shake2","scramble"),1000)}}
 $("qList").addEventListener("click",e=>{const b=e.target.closest("[data-pk]");if(!b||qRv||!LIN(qG))return;const j=+b.dataset.pk;
   qWrong=[];qSel=qSel.includes(j)?qSel.filter(x=>x!==j):[...qSel,j];renderQuiz()});
-$("qShow").onclick=()=>{qRv=true;renderQuiz()};
+$("qShow").onclick=()=>{if(qT0&&!qStop)qStop=Date.now();clearInterval(qTimer);qRv=true;renderQuiz()};
+$("qGo").onclick=()=>{clearInterval(qTimer);qT0=Date.now();qStop=0;qTimer=setInterval(()=>{$("qClock").textContent=clockText(qT0,0)},250);renderQuiz()};
 let qZeroT=0;
 $("qZero").onclick=()=>{const b=$("qZero");
   if(!qZeroT){b.textContent="Toque de novo para zerar";qZeroT=setTimeout(()=>{qZeroT=0;b.textContent="⟲ Zerar palavras"},2500);return}
@@ -1059,7 +1062,7 @@ function route(){
 /* sincronização com o monitor 2 */
 function publish(){
   if(TV||!started)return;
-  const st={view,cur,used,hint,hl,hidden,mix,perm,tvOn,cf,pod,who:order.length?{i:order[pos],n:order.length,pos,shown,revealed}:null,verse:{pos:vPos,shown:vShown,t0:vT0,stop:vStopAt},mim:{c:mCat,w:mW,ok:mOk,t0:mT0,stop:mStopAt},qz:qG?{g:qG,i:qOrd[qPos],n:qOrd.length,pos:qPos,st:qSt,rv:qRv,p:qPerm,sel:qSel,wr:qWrong,win:qWin,err:qErr}:null,players,teams,ts:Date.now()};
+  const st={view,cur,used,hint,hl,hidden,mix,perm,tvOn,cf,pod,who:order.length?{i:order[pos],n:order.length,pos,shown,revealed}:null,verse:{pos:vPos,shown:vShown,t0:vT0,stop:vStopAt},mim:{c:mCat,w:mW,ok:mOk,t0:mT0,stop:mStopAt},qz:qG?{g:qG,i:qOrd[qPos],n:qOrd.length,pos:qPos,st:qSt,rv:qRv,p:qPerm,sel:qSel,wr:qWrong,win:qWin,err:qErr,t0:qT0,stop:qStop}:null,players,teams,ts:Date.now()};
   save("live",st);try{bc&&bc.postMessage(st)}catch(e){}
   if(!userActed||remoteRender)return;
   clearTimeout(publish.t);publish.t=setTimeout(()=>pushLive(st),60);
@@ -1088,7 +1091,7 @@ function clean(st){if(!st||typeof st!=="object")return null;
     cf:{n:num(st.cf&&st.cf.n),name:String((st.cf&&st.cf.name)||"").slice(0,40),k:st.cf&&st.cf.k==="t"?"t":"p"},pod:{k:st.pod&&st.pod.k==="t"?"t":"p",on:!!(st.pod&&st.pod.on)},
     qz:(()=>{const q=st.qz&&typeof st.qz==="object"?st.qz:null,Q=q&&Object.hasOwn(QZ,q.g)?QZ[q.g]:null;if(!Q)return null;const i=int(q.i,Q.items.length);if(i<0)return null;
       const n=LIN(q.g)?Q.items[i][1].length:0,p=n?(Array.isArray(q.p)?q.p:[]).map(k=>int(k,n)):null;
-      return {g:q.g,i,n:Math.max(0,int(q.n,Q.items.length+1)),pos:Math.max(0,int(q.pos,Q.items.length)),st:Math.max(0,int(q.st,60)),rv:!!q.rv,sel:n&&Array.isArray(q.sel)?[...new Set(q.sel.map(k=>int(k,n)).filter(k=>k>=0))]:[],wr:n&&Array.isArray(q.wr)?q.wr.map(k=>int(k,n)).filter(k=>k>=0):[],win:!!q.win,err:Math.max(0,int(q.err,1e6)),p:p&&p.length===n&&new Set(p).size===n&&p.every(k=>k>=0)?p:p?[...Array(n).keys()]:null}})(),
+      return {g:q.g,i,n:Math.max(0,int(q.n,Q.items.length+1)),pos:Math.max(0,int(q.pos,Q.items.length)),st:Math.max(0,int(q.st,60)),rv:!!q.rv,sel:n&&Array.isArray(q.sel)?[...new Set(q.sel.map(k=>int(k,n)).filter(k=>k>=0))]:[],wr:n&&Array.isArray(q.wr)?q.wr.map(k=>int(k,n)).filter(k=>k>=0):[],win:!!q.win,err:Math.max(0,int(q.err,1e6)),t0:num(q.t0),stop:num(q.stop),p:p&&p.length===n&&new Set(p).size===n&&p.every(k=>k>=0)?p:p?[...Array(n).keys()]:null}})(),
     players:pl(st.players),teams:pl(st.teams).map(t=>({name:t.name,pts:t.pts})),ts:num(st.ts)}}
 function applyLive(raw){try{const st=clean(JSON.parse(raw||"null"));if(st&&(!tvState||!tvState.ts||st.ts>tvState.ts)){tvState=st;renderTV()}}catch(e){}}
 /* escuta ao vivo pelo SDK do Firebase (o banco avisa na hora); se não carregar, fica só a consulta */
@@ -1238,7 +1241,7 @@ function renderTV(){
       body=`<div class="tvc">${head}<div class="tvans" style="letter-spacing:.12em">${esc(qScr(it[0]))}</div>`+(z.rv?`<div class="tvans${hold(aid)}" data-sp="${aid}" style="color:#f2c14e">${esc(it[0])}</div><div class="tvref">${esc(it[2])}</div>`:"")+
         (z.st>=1&&!z.rv?`<div class="tvhint lv2${hold(hid)}" data-sp="${hid}"><span class="lvt">Dica</span><br>${esc(it[1])}${z.st>=2?`<div class="tvold" style="opacity:1">Começa com ${esc(it[0][0])}</div>`:""}</div>`:"")+`</div>`}
     else if(ASK(z.g)){if(newRv){spotNext={id:aid,text:it[1],ref:it[2],cls:"sans",ms:2600};flying.add(aid)}
-      if(z.g==="natal-quem-disse"){title="";body=`<div class="tvc nqd"><div class="nqq">Quem disse isso?</div><div class="nqbox nqfala">${esc(it[0])}</div>`+(z.rv?`<div class="nqbox nqresp"><div class="nqlab">Quem disse</div><div class="tvans nqwho${hold(aid)}" data-sp="${aid}">${esc(it[1])}</div><div class="nqref">${esc(it[2])}</div>${it[3]?`<div class="nqexp">${esc(it[3])}</div>`:""}</div>`:"")+`</div>`}else
+      if(z.g==="natal-quem-disse"){title="";body=`<div class="tvc nqd"><div class="nqq">Quem disse isso? <span class="tvclock nqclk" id="tvClock">${tvClk(z)}</span></div><div class="nqbox nqfala">${esc(it[0])}</div>`+(z.rv?`<div class="nqbox nqresp"><div class="nqlab">Quem disse</div><div class="tvans nqwho${hold(aid)}" data-sp="${aid}">${esc(it[1])}</div><div class="nqref">${esc(it[2])}</div>${it[3]?`<div class="nqexp">${esc(it[3])}</div>`:""}</div>`:"")+`</div>`}else
       body=`<div class="tvc">${head}<div class="tvquote">${esc(it[0])}</div>`+(z.rv?`<div class="tvans${hold(aid)}" data-sp="${aid}">${esc(it[1])}</div><div class="tvref">${esc(it[2])}</div>${it[3]?`<div class="tvsmall">${esc(it[3])}</div>`:""}`:"")+`</div>`}
     else if(VF(z.g)){if(newRv){spotNext={id:aid,text:it[1]?"VERDADEIRO":"FALSO",ref:it[2],cls:it[1]?"":"no",ms:2400};flying.add(aid)}
       body=`<div class="tvc">${head}<div class="tvquote">${esc(it[0])}</div>`+(z.rv?`<div class="tvverd ${it[1]?"ok":"no"}${hold(aid)}" data-sp="${aid}">${it[1]?"✅ VERDADEIRO":"❌ FALSO"}</div><div class="tvsmall">${esc(it[2])}</div>${it[3]!=="—"?`<div class="tvref">${esc(it[3])}</div>`:""}`:"")+`</div>`}
@@ -1282,7 +1285,7 @@ if(TV){
   if(bc){bc.onmessage=e=>{if(e.data&&typeof e.data==="object"){tvState=clean(e.data);renderTV()}};bc.postMessage("ola")}
   onAuthorized.push(()=>{listenLive();pullLive();setInterval(pullLive,500)});
   addEventListener("storage",e=>{if(e.key==="din-live"){try{tvState=clean(JSON.parse(e.newValue));renderTV()}catch(x){}}});
-  setInterval(()=>{const c=$("tvClock");if(!c||!tvState)return;const o=tvState.view==="mim"?tvState.mim:tvState.verse;if(o)c.textContent=tvClk(o)},250);
+  setInterval(()=>{const c=$("tvClock");if(!c||!tvState)return;const o=tvState.view==="mim"?tvState.mim:tvState.view==="quiz"?tvState.qz:tvState.verse;if(o)c.textContent=tvClk(o)},250);
   $("tv").addEventListener("click",()=>{try{document.documentElement.requestFullscreen?.().catch?.(()=>{})}catch(e){}});
   document.addEventListener("fullscreenchange",()=>{$("tvTip").hidden=!!document.fullscreenElement});
   setTimeout(()=>$("tvTip").classList.add("fade"),10000);
