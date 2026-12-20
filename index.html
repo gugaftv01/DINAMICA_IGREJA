@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dinâmica Igreja</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dinâmica">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#0e3b43">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -140,6 +146,7 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
 .hints li.ord small{color:var(--soft);font-weight:700;margin-left:auto;white-space:nowrap}
 .tvemo{font-size:calc(13*var(--u));line-height:1.15;margin:2vh 0}
 .tvquote{font:800 calc(5*var(--u))/1.2 Cinzel,serif;max-width:calc(88*var(--u));margin:1vh auto 2vh}
+.tvquote.box{background:rgba(255,255,255,.1);border:calc(.3*var(--u)) solid #f2c14e;border-radius:calc(1.6*var(--u));padding:3vh calc(3.5*var(--u));box-shadow:0 calc(.8*var(--u)) calc(3*var(--u)) rgba(0,0,0,.3)}
 .tvquote .gap{color:#f2c14e;letter-spacing:.15em}.tvquote b{color:#f2c14e}
 .tvverd{font:800 calc(9*var(--u))/1 "Nunito Sans",sans-serif;margin:1vh 0}.tvverd.ok{color:#4ade80}.tvverd.no{color:#ff8b98}
 .tvlist li i{display:inline-grid;place-items:center;width:calc(3*var(--u));height:calc(3*var(--u));border-radius:50%;background:#f2c14e;color:#0d2a30;font-style:normal;font-weight:800;margin-right:calc(1.2*var(--u))}
@@ -323,12 +330,6 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
   .tvt{min-height:7vh;padding:1vh 1.5vw}
 }
 </style>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Dinâmica">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 <body>
 
@@ -494,6 +495,7 @@ button.clock{display:block;margin:10px auto 0;background:transparent;border:2px 
   </div>
   <div class="wrap who">
     <div class="hnums" id="qLv" hidden style="justify-content:center;margin-bottom:14px" aria-label="Nível"></div>
+    <div class="row" id="qZeroRow" hidden style="margin:0 0 14px"><button class="big" id="qZero" type="button">⟲ Zerar palavras</button></div>
     <div class="stage" id="qStage"></div>
     <ol class="hints" id="qList"></ol>
     <button class="secret cov" id="qSecret"></button>
@@ -643,6 +645,14 @@ const QZ={
   "natal-linha":{n:24,ic:"⭐",t:"Linha do tempo do nascimento",d:"Natal: as cenas vêm embaralhadas. Coloque na ordem certa!",note:"Toque nas cenas na ordem que a equipe falar (tocar de novo desmarca) e aperte “Conferir ordem”. Se estiver errado, o telão treme e as cenas fora do lugar ficam vermelhas; troque e confira de novo até acertar.",items:[["O nascimento de Jesus", [["O anjo Gabriel visita Maria", "Lucas 1:26 – 31"], ["Maria visita Isabel", "Lucas 1:39 – 40"], ["José e Maria viajam para Belém", "Lucas 2:4 – 5"], ["Jesus nasce e é deitado numa manjedoura", "Lucas 2:7"], ["Os anjos anunciam aos pastores", "Lucas 2:8 – 11"], ["Jesus é apresentado no templo", "Lucas 2:22"], ["Os magos visitam o menino", "Mateus 2:11"]]], ["Antes do nascimento", [["Gabriel aparece a Zacarias no templo", "Lucas 1:11 – 13"], ["Isabel fica grávida", "Lucas 1:24"], ["Gabriel visita Maria no sexto mês", "Lucas 1:26 – 31"], ["Maria vai à casa de Isabel", "Lucas 1:39 – 40"], ["Nasce João Batista", "Lucas 1:57"]]], ["A noite dos pastores", [["Os pastores vigiam o rebanho à noite", "Lucas 2:8"], ["O anjo aparece e a glória do Senhor brilha", "Lucas 2:9"], ["O anjo anuncia o Salvador", "Lucas 2:10 – 11"], ["Uma multidão de anjos louva a Deus", "Lucas 2:13 – 14"], ["Os pastores vão depressa a Belém", "Lucas 2:16"], ["Contam o que ouviram sobre o menino", "Lucas 2:17 – 18"]]], ["A viagem dos magos", [["Os magos veem a estrela no Oriente", "Mateus 2:2"], ["Chegam a Jerusalém perguntando pelo Rei", "Mateus 2:1 – 2"], ["Herodes reúne os sacerdotes e escribas", "Mateus 2:4"], ["A estrela os guia até onde estava o menino", "Mateus 2:9"], ["Oferecem ouro, incenso e mirra", "Mateus 2:11"], ["Voltam por outro caminho", "Mateus 2:12"]]], ["A fuga para o Egito", [["Os magos visitam o menino", "Mateus 2:11"], ["Um anjo avisa José num sonho", "Mateus 2:13"], ["A família foge de noite para o Egito", "Mateus 2:14"], ["O rei Herodes morre", "Mateus 2:19"], ["A família volta e mora em Nazaré", "Mateus 2:21 – 23"]]]]},
   "batismo-ceia":{n:21,ic:"💧",t:"Batismo e Santa Ceia",d:"Perguntas sobre o batismo, o lava-pés e a Ceia do Senhor.",lv:1,note:"Leia a pergunta e deixe as equipes responderem antes de revelar.",items:[["Em que rio Jesus foi batizado?", "No rio Jordão", "Mateus 3:13", "", "f"], ["Quem batizou Jesus?", "João Batista", "Mateus 3:13", "", "f"], ["O que desceu sobre Jesus como pomba no batismo?", "O Espírito de Deus", "Mateus 3:16", "", "f"], ["Na Santa Ceia, o pão representa o quê?", "O corpo de Jesus", "1 Coríntios 11:24", "", "f"], ["Na Santa Ceia, o cálice representa o quê?", "O sangue de Jesus, a nova aliança", "1 Coríntios 11:25", "", "f"], ["Por que o batismo bíblico é por imersão?", "Jesus “saiu da água”, e o batismo é como um sepultamento com Cristo", "Mateus 3:16; Romanos 6:4", "", "m"], ["Em nome de quem Jesus mandou batizar?", "Do Pai, do Filho e do Espírito Santo", "Mateus 28:19", "", "m"], ["O que Jesus fez antes da Ceia e pediu que fizéssemos também?", "Lavou os pés dos discípulos", "João 13:14 – 15", "", "m"], ["Qual discípulo não queria que Jesus lavasse os seus pés?", "Pedro", "João 13:8", "", "m"], ["Na Ceia, anunciamos a morte do Senhor até quando?", "Até que ele venha", "1 Coríntios 11:26", "", "m"], ["Quem Filipe batizou no caminho de Jerusalém a Gaza?", "O eunuco etíope", "Atos 8:26 – 38", "", "d"], ["No Pentecostes, Pedro disse: “Arrependei-vos, e cada um de vós seja…”", "Batizado em nome de Jesus Cristo", "Atos 2:38", "", "d"], ["Quantas pessoas foram batizadas no dia de Pentecostes?", "Quase três mil", "Atos 2:41", "", "d"], ["O que Paulo diz que o batismo representa?", "Morrer para o pecado e ressurgir para uma nova vida", "Romanos 6:3 – 4", "", "d"], ["O que cada um deve fazer antes de participar da Ceia?", "Examinar-se a si mesmo", "1 Coríntios 11:28", "", "d"]]}
 };
+/* Edição de Natal: toda referência bíblica mostra a versão, ex.: “Lucas 2:7 ARA” */
+{const A=r=>/ARA$/.test(r)?r:r+" ARA";
+ QZ["natal-embaralhada"].items.forEach(it=>it[2]=A(it[2]));
+ ["natal-lugar","natal-quem-sou"].forEach(g=>QZ[g].items.forEach(it=>it[1]=A(it[1])));
+ QZ["natal-quem-disse"].items.forEach(it=>it[2]=A(it[2]));
+ QZ["natal-linha"].items.forEach(it=>it[1].forEach(f=>f[1]=A(f[1])));
+ TEMAS[TEMAS.length-1][4].forEach(w=>w[2].forEach(v=>v[0]=A(v[0])));
+ MIM[NATM][4]=MIM[NATM][4].map(A);}
 const qWords=it=>it[1].split(" ");
 const qSteps=(g,it)=>g==="quem-disse"||g==="parabolas"||CLU(g)?4:g==="complete-o-versiculo"?qWords(it).length:g==="onde-esta-escrito"?1:SCR(g)?2:0;
 const CLU=g=>["que-lugar","natal-lugar","natal-quem-sou"].includes(g);
@@ -864,7 +874,7 @@ function qItem(){qSt=0;qRv=false;qSeen=false;qSel=[];qWrong=[];qWin=false;qErr=0
   if(LIN(qG)){const n=it[1].length;do{qPerm=qShuf(n)}while(n>1&&qPerm.every((v,i)=>v===i))}else qPerm=null;
   save("qz-"+qG,{ord:qOrd,pos:qPos})}
 function renderQuiz(){const Q=QZ[qG],it=Q.items[qOrd[qPos]],N=qOrd.length,stp=qSteps(qG,it);
-  $("qTitle").textContent=Q.t;$("qCount").textContent=`${qPos+1} de ${N}`;
+  $("qTitle").textContent=Q.t;$("qCount").textContent=`${qPos+1} de ${N}`;$("qZeroRow").hidden=qG!=="natal-quem-disse";
   const LV=Q.lv?"":"";$("qLv").hidden=!Q.lv;if(Q.lv)$("qLv").innerHTML=lvBar(LV);$("qNote").textContent=Q.note;
   let st="",li="",sec="";
   if(qG==="parabolas"||CLU(qG)){st=qRv?`<div class="small">${esc(it[2])}</div><div class="ans">${esc(it[0])}</div><div class="small">${esc(it[1])}</div>`:`<div class="small">${qTxt(it)}</div><div class="q">?</div>`;li=qClues(it[3],qSt,qRv);sec=it[0]}
@@ -894,6 +904,10 @@ function qCheck(){const f=QZ[qG].items[qOrd[qPos]][1];if(qSel.length<f.length||q
 $("qList").addEventListener("click",e=>{const b=e.target.closest("[data-pk]");if(!b||qRv||!LIN(qG))return;const j=+b.dataset.pk;
   qWrong=[];qSel=qSel.includes(j)?qSel.filter(x=>x!==j):[...qSel,j];renderQuiz()});
 $("qShow").onclick=()=>{qRv=true;renderQuiz()};
+let qZeroT=0;
+$("qZero").onclick=()=>{const b=$("qZero");
+  if(!qZeroT){b.textContent="Toque de novo para zerar";qZeroT=setTimeout(()=>{qZeroT=0;b.textContent="⟲ Zerar palavras"},2500);return}
+  clearTimeout(qZeroT);qZeroT=0;b.textContent="⟲ Zerar palavras";qOrd=qMix(qPool(qG));qPos=0;qItem();renderQuiz()};
 $("qSecret").onclick=()=>{qSeen=!qSeen;renderQuiz()};
 $("qNext").onclick=()=>{const N=qOrd.length;if(qPos+1<N)qPos++;else{qOrd=qMix(qPool(qG));qPos=0}qItem();renderQuiz()};
 $("qLv").addEventListener("click",e=>{const b=e.target.closest("[data-lv]");if(!b)return;save("qzlv-"+qG,b.dataset.lv);qOrd=qMix(qPool(qG));qPos=0;qItem();renderQuiz()});
@@ -1215,7 +1229,7 @@ function renderTV(){
       body=`<div class="tvc">${head}<div class="tvans" style="letter-spacing:.12em">${esc(qScr(it[0]))}</div>`+(z.rv?`<div class="tvans${hold(aid)}" data-sp="${aid}" style="color:#f2c14e">${esc(it[0])}</div><div class="tvref">${esc(it[2])}</div>`:"")+
         (z.st>=1&&!z.rv?`<div class="tvhint lv2${hold(hid)}" data-sp="${hid}"><span class="lvt">Dica</span><br>${esc(it[1])}${z.st>=2?`<div class="tvold" style="opacity:1">Começa com ${esc(it[0][0])}</div>`:""}</div>`:"")+`</div>`}
     else if(ASK(z.g)){if(newRv){spotNext={id:aid,text:it[1],ref:it[2],cls:"sans",ms:2600};flying.add(aid)}
-      body=`<div class="tvc">${head}<div class="tvquote">${esc(it[0])}</div>`+(z.rv?`<div class="tvans${hold(aid)}" data-sp="${aid}">${esc(it[1])}</div><div class="tvref">${esc(it[2])}</div>${it[3]?`<div class="tvsmall">${esc(it[3])}</div>`:""}`:"")+`</div>`}
+      body=`<div class="tvc">${head}<div class="tvquote${z.g==="natal-quem-disse"?" box":""}">${esc(it[0])}</div>`+(z.rv?`<div class="tvans${hold(aid)}" data-sp="${aid}">${esc(it[1])}</div><div class="tvref">${esc(it[2])}</div>${it[3]?`<div class="tvsmall">${esc(it[3])}</div>`:""}`:"")+`</div>`}
     else if(VF(z.g)){if(newRv){spotNext={id:aid,text:it[1]?"VERDADEIRO":"FALSO",ref:it[2],cls:it[1]?"":"no",ms:2400};flying.add(aid)}
       body=`<div class="tvc">${head}<div class="tvquote">${esc(it[0])}</div>`+(z.rv?`<div class="tvverd ${it[1]?"ok":"no"}${hold(aid)}" data-sp="${aid}">${it[1]?"✅ VERDADEIRO":"❌ FALSO"}</div><div class="tvsmall">${esc(it[2])}</div>${it[3]!=="—"?`<div class="tvref">${esc(it[3])}</div>`:""}`:"")+`</div>`}
     else{const w=qWords(it),k=Math.min(z.st,w.length);if(newRv){spotNext={id:aid,text:it[1],ref:it[2],ms:2600};flying.add(aid)}
