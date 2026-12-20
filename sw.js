@@ -2,7 +2,7 @@
    No primeiro acesso com internet o navegador guarda a página, as fontes e os arquivos do login.
    Depois o site abre sem internet no mesmo aparelho e navegador.
    O placar online (Firestore) e o login nunca são guardados aqui: só funcionam com internet. */
-const CACHE="dinamica-igreja-v1";
+const CACHE="dinamica-igreja-v2";
 const CORE=["./","./index.html","./manifest.webmanifest","./icon.svg"];
 const EXT=/^https:\/\/(fonts\.googleapis\.com\/|fonts\.gstatic\.com\/|www\.gstatic\.com\/firebasejs\/)/;
 
